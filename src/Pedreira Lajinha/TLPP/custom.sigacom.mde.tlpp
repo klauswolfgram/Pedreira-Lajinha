@@ -364,7 +364,8 @@ Static Function fnMostraTela()
 
     IF lFornecedor
 
-        cArqXML := strtran(cArqXML,'\xmlnfe\' + cChaveNFE + '\',getMV('MV_NGINN'))
+        cArqXML := strtran(cArqXML,'\xmlnfe\' + cChaveNFE + '\',alltrim(getMV('MV_NGINN')) + '\\')
+        
         memowrite(cArqXML,cBufferXML)
 
         sleep(2000)     //-- aguarda dois segundos
