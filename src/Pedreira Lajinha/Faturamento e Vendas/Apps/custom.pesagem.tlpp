@@ -1,0 +1,34 @@
+#include 'totvs.ch'
+#include 'tlpp-core.th'
+
+namespace custom.pesagem
+
+/*/{Protheus.doc} U_GETPESO
+    PPrograma teste para execucao de pesagem
+    @type  Function
+    @author Klaus Wolfgram
+    @since 08/10/2025
+
+    custom.pesagem.U_GETPESO()
+    /*/
+Function U_GETPESO()
+
+    Local cURL  := 'http://totvs.pedreiralajinha.com.br:3000/'
+    Local cPath := 'pesagem'
+    Local cRet  := ''
+    Local oRest := fwRest():new(cURL)
+    Local lRet  := .F.
+    Local jPeso := jsonObject():new()
+
+    oRest:setPath(cPath)
+
+    lret        := oRest:get()
+
+    IF lRet
+
+        cRet    := oRest:getResult()
+        jPeso:fromJson(cRet)
+
+    EndIF
+
+Return

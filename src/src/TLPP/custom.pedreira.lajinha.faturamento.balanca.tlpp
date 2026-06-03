@@ -1,0 +1,204 @@
+#include 'totvs.ch'
+#include 'fileio.ch'
+#include 'fw-tlpp-core.th'
+
+namespace custom.pedreira.lajinha.faturamento.balanca
+
+/*/{Protheus.doc} u_ativaComunicacao
+    Efetua a ativacao da comunicacao com a balanca.
+    @type  Function
+    @author Klaus Wolfgram
+    @since 23/01/2025
+    @version 1.0
+    /*/
+Function u_ativarComunicacao() as Numeric
+
+    Local cPort     as Character
+    Local cConfig   as Character
+    Local xModo     as Variant
+
+    try
+
+        cPort       := getConfigBalanca("PORTA"         ,"COM3")
+        cVelocidade := getConfigBalanca("VELOCIDADE"    ,"4800")
+        cParidade   := getConfigBalanca("PARIDADE"      ,"n"   )
+        cBits       := getConfigBalanca('BITS'          ,'7'   )
+        cStopBits   := getConfigBalanca('STOPBITS'      ,'1'   )
+        cTamBits    := '10000' //getConfigBalanca('TAMANHOBITS'   ,'1000')
+        
+        cConfig     := cVelocidade + ',' + cParidade + ',' + cBits + ',' + cStopBits + ',' + cTamBits //"4800,N,7,1,1000"
+        xModo       := FO_READWRITE
+        nBytes      := 1000
+
+        nHandle     := fOpenPort(cPort,cConfig,xModo)
+
+        IF nHandle == -1
+            userException('Falha ao conectar à balança!')
+        EndIF
+
+    catch e
+
+        IF !empty(e:description)
+            fwAlertError(e:description,'ERRO')
+        EndIF       
+
+    endtry    
+    
+Return nHandle
+
+/*/{Protheus.doc} u_encerrarComunicacao
+    Programa auxiliar para encerrar a comunicacao com a balanca
+    @type  Function
+    @author Klaus Wolfgram
+    @since 23/01/2025
+    @version 1.0
+    /*/
+Function u_encerrarComunicacao(nHandle as Numeric)
+    
+Return lClose := fClose(nHandle)
+
+/*/{Protheus.doc} u_capturarPeso
+    Programa para captura de peso da balanca usando funcao fOpenPort
+    @type  Function
+    @author Klaus Wolfgram
+    @since 23/01/2025
+    @version 1.0
+
+    custom.pedreira.lajinha.faturamento.balanca.u_testeFuncionamento()
+    /*/
+Function u_capturarPeso(nHandle as Numeric) as Numeric
+
+    Local nPeso     as Numeric 
+    Local nBytes    as Numeric
+    Local cTexto    as Character  
+
+    try
+
+        cTexto      := ''
+        nBytes      := 10000
+        nWrite      := fWrite(nHandle,chr(5))
+        
+        sleep(1000)
+        
+        nReads      := fRead(nHandle,@cTexto,nBytes) //msRead(nHandle,@cTexto)
+
+        IF !empty(cTexto)
+            nPos    := at(")1",cTexto)
+            IF nPos > 0
+                cAux    := alltrim(substr(cTexto, nPos + 2,8))
+                nPeso   := if(isNumeric(cAux),val(cAux),0)
+            Else
+                nPos    := at(")3",cTexto)
+                IF nPos > 0
+                    cAux    := alltrim(substr(cTexto, nPos + 2,8))
+                    nPeso   := if(isNumeric(cAux),val(cAux),0) * (-1)
+                Else
+                    nPeso   := 0    
+                EndIF
+            EndIF    
+        EndIF
+
+        nPeso       := nPeso
+
+    catch e
+
+        IF !empty(e:description)
+            fwAlertError(e:description,'ERRO')
+        EndIF    
+
+    endtry
+        
+Return nPeso
+
+/*/{Protheus.doc} getConfigBalanca
+    Programa para retorna as configuracoes de comunicacao com a balanca.
+    @type  Static Function
+    /*/
+Static Function getConfigBalanca(cConf,cDef)
+    
+	Local cTxtConf := 'PORTA:COM3' + CRLF + 'VELOCIDADE:4800' + CRLF + 'PARIDADE:N' + CRLF + 'BITS:7' + CRLF + 'STOPBITS:1'
+	Local cBuffer  := ''
+	Local cRetorno := ''
+	Local nHdl     := 0
+
+	Default cConf  := ''
+	Default cDef   := ''
+
+	IF empty(cConf)
+		Return cDef
+	EndIF
+
+	IF !file('C:\BALANCA\config_balanca.ini')
+
+		IF !existDir('C:\BALANCA\')
+			makedir('C:\BALANCA\')
+		EndIF
+
+		memoWrite('C:\BALANCA\config_balanca.ini',cTxtConf)
+
+	EndIF
+
+	nHdl := FT_FUSE('C:\BALANCA\config_balanca.ini')
+
+	IF nHdl < 0
+		Return cDef
+	EndIF
+
+	FT_FGOTOP()
+
+	do case
+	case cConf == 'PORTA'
+		FT_FGOTOP()
+	case cConf == 'VELOCIDADE'
+		FT_FSKIP()
+	case cConf == 'PARIDADE'
+		FT_FSKIP(2)
+	case cConf == 'BITS'
+		FT_FSKIP(3)
+	case cConf == 'STOPBITS'
+		FT_FSKIP(4)
+	End
+
+	cBuffer  := FT_FREADLN()
+	
+    FT_FUSE()
+
+	cRetorno := substr(cBuffer,AT(':',cBuffer) + 1)
+	cRetorno := iif(empty(cRetorno),cDef,cRetorno)
+
+Return cRetorno
+
+/*/{Protheus.doc} u_testeFuncionamento
+    Teste de funcionamento da balanca
+    @type  Function
+    @author Klaus Wolfgram
+    @since 23/01/2025
+    /*/
+Function u_testeFuncionamento()
+
+    Local lContinua := .T. 
+    Local lRPC      := .T.
+    Local nPeso     := 0
+    Local nHandle   := 0
+    Local nTestes   := 5
+
+    IF type('cEmpAnt') <> 'C'
+        rpcSetType(3)
+        rpcSetEnv('01','0101')
+        lRPC        := .T.
+    EndIF
+
+    nHandle         := u_ativarComunicacao()
+
+    While lContinua
+        nPeso       := u_capturarPeso(nHandle)
+        lContinua   := nTestes-- > 0
+    Enddo
+
+    u_encerrarComunicacao(nHandle) 
+
+    IF lRPC
+        rpcClearEnv()
+    EndIF       
+    
+Return 

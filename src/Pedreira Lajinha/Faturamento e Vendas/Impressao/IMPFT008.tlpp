@@ -1,0 +1,892 @@
+#include 'totvs.ch'
+#include 'rptdef.ch'
+
+/*/{Protheus.doc} U_IMPFT008
+    Programa para impressao de orcamento personalizado em formato PDF
+    @type  Function
+    @author Klaus Wolfgram
+    @since 18/12/2023
+    @version 1.0
+    @see https://tdn.totvs.com/display/framework/fwMsPrinter
+	@see https://tdn.totvs.com/display/framework/Embedded+SQL	
+    @see https://tdn.totvs.com/display/framework/FWSX3Util
+    @see https://tdn.totvs.com/display/framework/aEval
+    @see https://tdn.totvs.com/display/tec/tFileDialog  
+    /*/
+Function U_IMPFT008
+
+    Local cPerg         := padr('IMPFT008',10)			
+	Local bLastError 	:= errorblock({|e| oError := e, fwAlertError(oError:errorstack,'[ERRO]'), lMSG := .T., break(oError)})
+	Local lRPC			:= .F.
+
+	IF type('cFilAnt') <> 'C'
+		
+		RPCSetType(3)
+		RPCSetEnv('01','0101')
+		lRPC 			:= .T.
+		SCJ->(dbSetOrder(1),dbSeek(xFilial(alias())+'000309'))
+
+	EndIF
+
+	Private lMSG		:= .F.
+	Private oError 		:= errorClass():new()
+
+	BEGIN SEQUENCE
+
+		fnGetSX1(@cPerg)        //-- prepara grupo de perguntas
+
+		IF isInCallStack('MATA415') .or. lRPC
+
+			setMvValue(cPerg,'MV_PAR01',SCJ->CJ_FILIAL )
+			setMvValue(cPerg,'MV_PAR02',SCJ->CJ_NUM    )
+			setMvValue(cPerg,'MV_PAR03',SCJ->CJ_NUM    )
+			setMvValue(cPerg,'MV_PAR04',SCJ->CJ_CLIENTE)
+			setMVValue(cPerg,'MV_PAR05',SCJ->CJ_LOJA   )
+			setMvValue(cPerg,'MV_PAR06',SCJ->CJ_CLIENTE)
+			setMVValue(cPerg,'MV_PAR07',SCJ->CJ_LOJA   )    
+
+			pergunte(cPerg,.F.)
+
+		Else
+
+			IF .not. pergunte(cPerg,.T.)
+				return
+			EndIF
+				
+		EndIF    
+
+		fnGeraPDF()
+
+	RECOVER
+
+		cErrorDescr := if(type('oError:description') == 'C',oError:description,'')
+		cErrorStack := if(type('oError:errorstack' ) == 'C',oError:errorstack ,'')
+
+		IF .not. lMSG
+			fwAlertError(cErrorDescr,'[ERRO]')
+		EndIF
+
+	END SEQUENCE
+
+	IF lRPC
+		RPCClearEnv()
+	EndIF	
+
+Return 
+
+/*/{Protheus.doc} fnGeraPDF
+	Funcao auxiliar para geracao dos arquivos PDF
+	@type  Static Function
+	/*/
+Static Function fnGeraPDF
+
+	Local aDados 	:= array(0) as array
+	Local nOpcoes 	:= GETF_LOCALHARD + GETF_RETDIRECTORY 								as numeric
+	Local cMascara  := 'Arquivos PDF (*.pdf)' 											as character
+	Local cTarget 	:= alltrim(tFileDialog(cMascara,'',,'C:\Temp\',.F.,nOpcoes)) + '\' 	as character
+	
+	fwMsgRun(,{|| fnGetOrc(@aDados)			},"Consultando dados...","Aguarde!!")
+	fwMsgRun(,{|| fnProces(@aDados,@cTarget)},"Imprindo..."			,"Aguarde!!")
+	
+Return 
+
+/*/{Protheus.doc} fnProces
+	Funcao auxiliar para processamento dos arquivos PDF
+	@type  Static Function
+	@param aDados	, Array		, Array de objetos json dos orcamentos que serao impressos.
+	@param cTarget	, character	, Diretorio onde o PDF sera gerado	
+	/*/
+Static Function fnProces(aDados,cTarget)
+
+	aEval(aDados,{|x| fnImpOrc(x,cTarget)})
+	
+Return 
+
+/*/{Protheus.doc} fnImpOrc
+	Funcao auxiliar para geracao do arquivo PDF
+	@type  Static Function
+	@param jOrc		, json		, Objeto json com os dados do orcamento a ter seus dados impressos.
+	@param cTarget	, character	, Diretorio onde o PDF sera gerado
+	/*/
+Static Function fnImpOrc(jOrc,cTarget)
+
+	Local cFilePDF 		:= jOrc['FILIAL'] + '_' + jOrc['NUMERO'] + '_' + dtos(date()) + '_' + strtran(time(),":","-") + '.rel'
+	Private oPrinter	:= fwMsPrinter():new(cFilePDF,IMP_PDF,.F.,,.T.)
+	Private oFontB		:= tFont():new('Arial',,-8,,.T.)
+	Private oFontN		:= tFont():new('Arial',,-8,,.F.)
+	Private nTamLin		:= 015
+	Private nLinha		:= 010
+	Private nLimite		:= 2000	
+
+	oPrinter:setPortrait()
+	oPrinter:setResolution(72)
+	oPrinter:setMargin(0,0,0,0)
+	oPrinter:setPapersize(DMPAPER_A4)
+	oPrinter:setParm('-RFS')
+	oPrinter:setViewPDF(.T.)
+	oPrinter:cPathPDF 	:= cTarget
+	oPrinter:startPage()
+
+	fnPrintCab(@jOrc)
+	fnPrintCli(@jOrc)
+	fnPrintPrd(@jOrc)
+	fnPrintObs(@jOrc)
+	fnPrintFim(@jOrc)	
+
+	oPrinter:endpage()
+	oPrinter:preview()
+	
+Return 
+
+/*/{Protheus.doc} fnPrintCab
+	Funcao auxiliar para impressao do cabecalho
+	@type  Static Function
+	@param jOrc, json, Objeto json com os dados do orcamento a ter seus dados impressos.
+	/*/
+Static Function fnPrintCab(jOrc)
+
+	Local oArial14B := tFont():new('Arial',,-14,,.T.)
+	Local oArial11N := tFont():new('Arial',,-11,,.F.)
+	
+	Local cNomeCom := iif(cFilAnt == '0101','PEDREIRA LAJINHA LTDA','WR ENGENHARIA LTDA')
+	Local cNumOrc  := 'Orçamento: ' + jOrc['NUMERO']
+	Local cEmissao := 'Emissão: ' 	+ substr(jOrc['EMISSAO' ],7,2) + '/' + substr(jOrc['EMISSAO' ],5,2) + '/' + substr(jOrc['EMISSAO' ],1,4)
+	Local cValidade:= 'Validade: ' 	+ substr(jOrc['VALIDADE'],7,2) + '/' + substr(jOrc['VALIDADE'],5,2) + '/' + substr(jOrc['VALIDADE'],1,4)
+	Local cCNPJ	   := 'CNPJ: '      + transform(fwArrFilAtu(cEmpAnt,SCJ->CJ_FILIAL)[18],"@R 99.999.999/9999-99")
+	Local cTel 	   := 'Telefone: (27) 3735-1595 | (27) 99517-8366' 
+	Local cEnd 	   := 'Endereço: Estrada de São Francisco, s/n, Empoçado, Afonso Cláudio-ES'
+	Local cVend    := 'Vendedor: ' + jOrc['NOMVEND']
+	Local aAreaSCJ := SCJ->(getArea())
+	Local cRev	   := 'Rev: 01'
+	Local cLogo	   := if(jOrc['FILIAL'] == '0101','\system\PL_LOGO.bmp','\system\WR_LOGO.bmp')
+
+	SCJ->(dbSetOrder(1),dbSeek(jOrc['FILIAL']+jOrc['NUMERO']))
+
+	IF SCJ->(fieldpos('CJ_XREV')) > 0
+		IF .not. empty(SCJ->CJ_XREV)
+			cRev   := 'Rev: ' + SCJ->CJ_XREV
+		EndIF
+	EndIF
+
+	restArea(aAreaSCJ)
+
+	oPrinter:line(nLinha     ,010 ,nLinha     ,580)
+	oPrinter:line(nLinha     ,010 ,nLinha+140 ,010)
+	oPrinter:line(nLinha     ,580 ,nLinha+140 ,580)
+	oPrinter:line(nLinha+140 ,010 ,nLinha+140 ,580)
+//	oPrinter:line(nLinha+010 ,460 ,nLinha+010 ,580)
+//	oPrinter:line(nLinha+060 ,460 ,nLinha+060 ,580)
+//	oPrinter:line(nLinha+010 ,460 ,nLinha+060 ,460)
+
+	oPrinter:sayBitmap(nLinha + 02, 012, cLogo, 150, 070)
+//	oPrinter:sayAlign(nLinha + 020,470,cRev      	,oArial11N,200,010,CLR_BLACK,0,1)
+	oPrinter:sayAlign(nLinha      ,180,cNomeCom	    ,oArial14B,200,010,CLR_BLACK,0,1); nLinha += (nTamLin * 2)
+	oPrinter:sayAlign(nLinha      ,180,cNumOrc 	    ,oArial11N,200,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1)
+	oPrinter:sayAlign(nLinha      ,180,cEmissao 	,oArial11N,200,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1)
+	oPrinter:sayAlign(nLinha      ,180,cValidade 	,oArial11N,200,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1)
+	oPrinter:sayAlign(nLinha      ,020,cCNPJ 	    ,oArial11N,200,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1)
+	oPrinter:sayAlign(nLinha      ,020,cTel 	    ,oArial11N,500,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1)
+	oPrinter:sayAlign(nLinha      ,020,cEnd 	    ,oArial11N,500,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1)
+	oPrinter:sayAlign(nLinha      ,020,cVend 	    ,oArial11N,500,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1)
+	
+Return 
+
+/*/{Protheus.doc} fnPrintCli
+	Funcao auxiliarp para impressao do quadro do cliente
+	@type  Static Function
+	@param jOrc, json, Objeto json com os dados do orcamento a ter seus dados impressos.
+	/*/
+Static Function fnPrintCli(jOrc)
+
+	Local oArial11B := tFont():new('Arial',,-11,,.T.)
+	Local oArial10N := tFont():new('Arial',,-10,,.F.)
+
+	Local cCliente  := 'CLIENTE: ' + jOrc['NOMECLI'] + ' (' + jOrc['CLIENTE'] + '/' + jOrc['LOJA'] + ')'
+	Local cCNPJ		:= 'CNPJ: '    + transform(jOrc['CGC'],"@R 99.999.999/9999-99")
+	Local cContatos := 'Contatos: '+ jOrc['CONTATO' ]
+	Local cEndereco := 'Endereço: '+ jOrc['ENDERECO']
+	Local cEnd1		:= ''
+	Local cEnd2     := ''
+	Local cEmail	:= 'Email: '   + jOrc['EMAIL'   ]
+	Local cTel		:= 'Telefone: '
+	Local cCotCli   := 'Cotação do Cliente: ' + jOrc['COTCLI']
+
+	IF .not. empty(jOrc['CEP'])
+		cEndereco += ', ' + transform(jOrc['CEP'],"@R 99.999-999")
+	EndIF
+
+	IF .not. empty(jOrc['BAIRRO'])
+		cEndereco += ', ' + jOrc['BAIRRO']
+	EndIF	
+
+	IF .not. empty(jOrc['CIDADE'])
+		cEndereco += ', ' + jOrc['CIDADE']
+	EndIF	
+
+	IF .not. empty(jOrc['ESTADO'])
+		cEndereco += ' - ' + jOrc['ESTADO']
+	EndIF	 
+
+	IF Len(cEndereco) > 90
+		cEnd1 := LEFT(cEndereco,90)
+		cEnd2 := SUBSTR(cEndereco,91)
+	Else
+		cEnd1 := cEndereco	
+	EndIF
+
+	IF .not. empty(jOrc['DDD'])
+		cTel += '(' + jOrc['DDD'] + ') '
+	EndIF
+
+	IF .not. empty(jOrc['TELEFONE'])
+		
+		cAuxTel := alltrim(jOrc['TELEFONE'])
+		cAuxTel := strtran(cAuxTel," ","")
+		cAuxTel := strtran(cAuxTel,"-","")
+
+		IF LEFT(cAuxTel,2) == jOrc['DDD']
+			cAuxTel := substr(cAuxTel,3)
+		EndIF
+
+		IF Len(cAuxTel) == 11
+			cAuxPic := "@R (99) 9 9999-9999"
+		ElseIF Len(cAuxTel) == 10
+			cAuxPic := "@R (99) 9999-9999"
+		ElseIF Len(cAuxTel) == 9
+			cAuxPic := "@R 9 9999-9999"
+		ElseIF Len(cAuxTel) == 8
+			cAuxPic := "@R 9999-9999"
+		Else
+			cAuxPic := ""			
+		EndIF	
+
+		cTel += if(empty(cAuxPic),cAuxTel,transform(cAuxTel,cAuxPic))
+
+	EndIF	
+
+	nLinha 			+= nTamLin 
+
+	IF empty(cEnd2)
+		oPrinter:line(nLinha     ,010 ,nLinha     ,580)
+		oPrinter:line(nLinha     ,010 ,nLinha+080 ,010)
+		oPrinter:line(nLinha     ,580 ,nLinha+080 ,580)
+		oPrinter:line(nLinha+080 ,010 ,nLinha+080 ,580)	
+	Else
+		oPrinter:line(nLinha     ,010 ,nLinha     ,580)
+		oPrinter:line(nLinha     ,010 ,nLinha+090 ,010)
+		oPrinter:line(nLinha     ,580 ,nLinha+090 ,580)
+		oPrinter:line(nLinha+090 ,010 ,nLinha+090 ,580)
+	EndIF
+
+	oPrinter:sayAlign(nLinha,020,cCliente	,oArial11B,570,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1)
+	oPrinter:sayAlign(nLinha,020,cCNPJ	    ,oArial10N,200,010,CLR_BLACK,0,1)
+	oPrinter:sayAlign(nLinha,250,cContatos	,oArial10N,200,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1)
+	oPrinter:sayAlign(nLinha,020,cEnd1		,oArial10N,550,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1)
+
+	IF .not. empty(cEnd2)
+		oPrinter:sayAlign(nLinha,070,cEnd2	,oArial10N,550,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1)
+	EndIF
+
+	oPrinter:sayAlign(nLinha,020,cTel		,oArial10N,200,010,CLR_BLACK,0,1)
+	oPrinter:sayAlign(nLinha,250,cEmail	    ,oArial10N,200,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1)
+	oPrinter:sayAlign(nLinha,020,cCotCli	,oArial10N,570,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1)
+
+Return 
+
+/*/{Protheus.doc} fnPrintPrd
+	Funcao auxiliar para impressao do quadro de dados de produtos do orcamento
+	@type  Static Function
+	@param jOrc, json, Objeto json com os dados do orcamento a ter seus dados impressos.
+	/*/
+Static Function fnPrintPrd(jOrc)
+
+	Local oArial11B := tFont():new('Arial',,-11,,.T.)
+	Local oArial10b := tFont():new('Arial',,-10,,.T.)
+	Local oArial10N := tFont():new('Arial',,-10,,.F.)
+	Local cSubTotal := ''
+	Local cFrete    := alltrim(transform(jOrc['FRETE'  ],"@E 999,999,999.99"))
+	Local cDescontos:= alltrim(transform(jOrc['DESCONT'],"@E 999,999,999.99"))
+	Local cTotal    := ''
+	Local cPreco    := ''
+	Local cQuant    := ''
+	Local cValor    := ''
+	Local nSubTotal := 0
+	Local x
+
+	nLinha += nTamLin
+
+	oPrinter:line(nLinha     ,010 ,nLinha     		,580)
+	
+	oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+	oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580)
+	
+	oPrinter:sayAlign(nLinha ,020,'PRODUTOS'   ,oArial11B,200,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1)
+
+	oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+	oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580)		
+	oPrinter:sayAlign(nLinha ,020,'IT.' 	   ,oArial10B,030,010,CLR_BLACK,0,1)
+	oPrinter:sayAlign(nLinha ,050,'CÓDIGO' 	   ,oArial10B,060,010,CLR_BLACK,0,1)
+	oPrinter:sayAlign(nLinha ,110,'DESCRIÇÃO'  ,oArial10B,190,010,CLR_BLACK,0,1)
+	oPrinter:sayAlign(nLinha ,300,'UND.' 	   ,oArial10B,030,010,CLR_BLACK,0,1)
+	oPrinter:sayAlign(nLinha ,330,'VALOR UN.'  ,oArial10B,070,010,CLR_BLACK,1,1)
+	oPrinter:sayAlign(nLinha ,400,'QUANT.'     ,oArial10B,070,010,CLR_BLACK,1,1)
+	oPrinter:sayAlign(nLinha ,470,'VALOR TOTAL',oArial10B,100,010,CLR_BLACK,1,1); nLinha += (nTamLin * 1)
+
+	For x := 1 To Len(jOrc['ITENS'])
+
+		jItem 		:= jOrc['ITENS'][x]
+		nSubTotal 	+= jItem['VALOR']
+
+		oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+		oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580)
+
+		cPreco	:= alltrim(transform(jItem['PRECO'],"@E 999,999,999.99"  ))
+		cQuant  := alltrim(transform(jItem['QUANT'],"@E 999,999,999.99"  ))
+		cValor  := alltrim(transform(jItem['VALOR'],"@E 999,999,999.99"  ))
+		cDescric:= LEFT(jItem['DESCRICAO'],30)
+		
+		oPrinter:sayAlign(nLinha,020,jItem['ITEM'	  ],oArial10N,030,010,CLR_BLACK,0,1)
+		oPrinter:sayAlign(nLinha,050,jItem['PRODUTO'  ],oArial10N,060,010,CLR_BLACK,0,1)
+		oPrinter:sayAlign(nLinha,110,cDescric		   ,oArial10N,190,010,CLR_BLACK,0,1)
+		oPrinter:sayAlign(nLinha,300,jItem['UN'		  ],oArial10N,030,010,CLR_BLACK,0,1)
+		oPrinter:sayAlign(nLinha,330,cPreco			   ,oArial10N,070,010,CLR_BLACK,1,1)
+		oPrinter:sayAlign(nLinha,400,cQuant			   ,oArial10N,070,010,CLR_BLACK,1,1)
+		oPrinter:sayAlign(nLinha,470,cValor			   ,oArial10N,100,010,CLR_BLACK,1,1); nLinha += (nTamLin * 1)
+
+		fnValida()
+
+	Next
+
+	oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+	oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580); nLinha += (nTamLin * 1)	
+
+	nTotal    := nSubTotal + jOrc['FRETE'] - jOrc['DESCONT']
+
+	cSubTotal := alltrim(transform(nSubTotal,"@E 999,999,999.99"))
+	cTotal    := alltrim(transform(nTotal   ,"@E 999,999,999.99"))
+	
+	oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+	oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580)	
+	oPrinter:sayAlign(nLinha ,400,'Subtotal:',oArial10B,070,010,CLR_BLACK,1,1)
+	oPrinter:sayAlign(nLinha ,470,cSubTotal  ,oArial10B,100,010,CLR_BLACK,1,1); nLinha += (nTamLin * 1)
+
+	oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+	oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580)	
+	oPrinter:sayAlign(nLinha ,400,'Frete:'   ,oArial10B,070,010,CLR_BLACK,1,1)
+	oPrinter:sayAlign(nLinha ,470,cFrete  	 ,oArial10B,100,010,CLR_BLACK,1,1); nLinha += (nTamLin * 1)	
+
+	oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+	oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580)
+	oPrinter:sayAlign(nLinha ,400,'Desconto:',oArial10B,070,010,CLR_BLACK,1,1)	
+	oPrinter:sayAlign(nLinha ,470,cDescontos ,oArial10B,100,010,CLR_BLACK,1,1); nLinha += (nTamLin * 1)	
+
+	oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+	oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580)	
+	oPrinter:sayAlign(nLinha ,400,'Total:'   ,oArial10B,070,010,CLR_BLACK,1,1)
+	oPrinter:sayAlign(nLinha ,470,cTotal  	 ,oArial10B,100,010,CLR_BLACK,1,1); nLinha += (nTamLin * 1)	
+
+	oPrinter:line(nLinha     ,010 ,nLinha     		,580)
+
+	IF nLinha >= 900
+
+		oPrinter:endpage()
+		oPrinter:startpage()
+		nLinha := 010
+			
+	EndIF	
+	
+Return 
+
+/*/{Protheus.doc} fnPrintObs
+	Funcao auxiliar para impressao do quadro de observacoes do orcamento
+	@type  Static Function
+	@param jOrc, json, Objeto json com os dados do orcamento a ter seus dados impressos.
+	/*/
+Static Function fnPrintObs(jOrc)
+
+	Local oArial11B := tFont():new('Arial',,-11,,.T.)
+//	Local oArial10b := tFont():new('Arial',,-10,,.T.)
+	Local oArial10N := tFont():new('Arial',,-10,,.F.)
+	Local cCondPagto:= 'Condição de Pagamento: ' + jOrc['CONDICAO']   
+	Local cFormPag1 := ''
+	Local cFormPag2 := ''
+	Local cPrazoEnt := 'Prazo de entrega: Sob demanda.'
+	Local cTipoFret := 'Tipo de frete: '
+
+	IF jOrc['TPFRETE'] == 'C'
+		cTipoFret += 'Contratação do frete por conta do remetente.'
+	ElseIF jOrc['TPFRETE'] == 'F'
+		cTipoFret += 'Contratação do frete por conta do destinatário.'
+	ElseIF jOrc['TPFRETE'] == 'T'
+		cTipoFret += 'Contratação do frete por conta de terceiros.'
+	ElseIF jOrc['TPFRETE'] == 'R'
+		cTipoFret += 'Transporte próprio por conta do remetente.'
+	ElseIF jOrc['TPFRETE'] == 'D'
+		cTipoFret += 'Transporte próprio por conta do destinatário.'		
+	ElseIF jOrc['TPFRETE'] == 'S'
+		cTipoFret += 'Sem frete.'			
+	EndIF	
+
+	cFormPag1		+= 'Forma de pagamento: espécie, PIX, transferência bancária, cartão de débito e boleto bancário (mediante aprovação'
+	cFormPag2		+= 'de cadastro)'
+
+	nLinha += nTamLin
+
+	oPrinter:line(nLinha     ,010 ,nLinha     		,580)
+	
+	oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+	oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580)
+	
+	oPrinter:sayAlign(nLinha ,020,'OBSERVAÇÕES'   ,oArial11B,200,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1); fnValida()
+
+	oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+	oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580)
+	oPrinter:sayAlign(nLinha ,020,cCondPagto 	,oArial10N,550,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1); fnValida()	
+
+	oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+	oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580)	
+	oPrinter:sayAlign(nLinha ,020,cFormPag1 	,oArial10N,550,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1); fnValida()	
+
+	oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+	oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580)	
+	oPrinter:sayAlign(nLinha ,020,cFormPag2 	,oArial10N,550,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1); fnValida()	
+
+	oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+	oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580)	
+	oPrinter:sayAlign(nLinha ,020,cPrazoEnt 	,oArial10N,550,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1); fnValida()	
+
+	oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+	oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580)	
+	oPrinter:sayAlign(nLinha ,020,cTipoFret 	,oArial10N,550,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1)
+
+	oPrinter:line(nLinha     ,010 ,nLinha     		,580)
+
+	IF nLinha >= 900
+
+		oPrinter:endpage()
+		oPrinter:startpage()
+		nLinha := 010
+			
+	EndIF
+	
+Return 
+
+/*/{Protheus.doc} fnPrintFim
+	Funcao auxiliar para impressao do quadro de consideracoes finais do relatorio.
+	@type  Static Function
+	@param jOrc, json, Objeto json com os dados do orcamento a ter seus dados impressos.
+	/*/
+Static Function fnPrintFim(jOrc)
+
+	Local oArial11B := tFont():new('Arial',,-11,,.T.)
+	Local oArial10N := tFont():new('Arial',,-10,,.F.)
+	Local aAreaSCJ  := SCJ->(getArea())
+	Local aAux      := array(0)
+	Local aMsg		:= array(0)
+	Local cLinha	:= ''
+	Local x
+
+	SCJ->(dbSetOrder(1),dbSeek(jOrc['FILIAL']+jOrc['NUMERO']))
+
+	IF empty(SCJ->CJ_XFORMUL)
+		restarea(aAreaSCJ)
+		return
+	EndIF
+
+	IF .not. SM4->(dbSetOrder(1),dbSeek(xFilial(alias(),jOrc['FILIAL'])+SCJ->CJ_XFORMUL))
+		restarea(aAreaSCJ)
+		return
+	EndIF
+
+	IF empty(SM4->M4_XMENSAG)
+		restarea(aAreaSCJ)
+		return
+	EndIF		
+
+	aAux := strToKArr(SM4->M4_XMENSAG,CRLF)
+
+	For x := 1 To Len(aAux)
+
+		cLinha := alltrim(aAux[x])
+		
+		IF Len(cLinha) <= 120
+			aadd(aMsg,cLinha)
+			Loop
+		EndIF
+
+		While .not. empty(cLinha)
+			
+			cAux := LEFT(cLinha,120)
+			nRAT := RAT(" ",cAux)
+			
+			aadd(aMsg,LEFT(cLinha,nRAT))
+			
+			cLinha := substr(cLinha,nRAT + 1)
+
+			IF Len(alltrim(cLinha)) <= 120
+				aadd(aMsg,cLinha)
+				cLinha := ''
+			EndIF
+
+		Enddo			
+
+	Next
+
+	nLinha += nTamLin
+
+	oPrinter:line(nLinha     ,010 ,nLinha     		,580)
+	
+	oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+	oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580)
+	oPrinter:sayAlign(nLinha ,020,'CONDIÇÕES GERAIS'   ,oArial11B,200,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1); fnValida()
+
+	For x := 1 To Len(aMsg)
+		
+		oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+		oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580)
+		oPrinter:sayAlign(nLinha ,020,aMsg[x],;
+		oArial10N,570,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1)
+
+		IF x != Len(aMsg)
+			fnValida()
+		EndIF
+
+	Next
+
+	oPrinter:line(nLinha     ,010 ,nLinha     		,580)
+
+	/*/
+	oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+	oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580)
+	oPrinter:sayAlign(nLinha ,020,'1. Os preços e condições ofertadas neste orçamento serão mantidos pelo prazo de 12 (doze) meses, a contar do seu',;
+	oArial10N,570,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1); fnValida()		
+
+	oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+	oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580)
+	oPrinter:sayAlign(nLinha ,020,'aceite. Após, serão reajustados conforme novas tratativas. ',;
+	oArial10N,570,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1); fnValida()
+
+	oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+	oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580)
+	oPrinter:sayAlign(nLinha ,020,'2. O valor do frete poderá sofrer variação em caso de oscilações bruscas de insumos no mercado, mediante prévia',;
+	oArial10N,570,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1); fnValida()	
+
+	oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+	oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580)
+	oPrinter:sayAlign(nLinha ,020,'comunicação ao cliente. ',;
+	oArial10N,570,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1); fnValida()
+
+	oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+	oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580)
+	oPrinter:sayAlign(nLinha ,020,'3. Entrega condicionada a acesso para veículo tipo [XXXXX].',;
+	oArial10N,570,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1); fnValida()		
+
+	oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+	oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580)
+	oPrinter:sayAlign(nLinha ,020,'4. Necessário aceite via e-mail ou Whatsapp para confirmação do orçamento. Em caso de expiração da validade sem ',;
+	oArial10N,570,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1); fnValida()	
+
+	oPrinter:line(nLinha     ,010 ,nLinha + nTamLin ,010)
+	oPrinter:line(nLinha     ,580 ,nLinha + nTamLin ,580)
+	oPrinter:sayAlign(nLinha ,020,'manifestação, as condições propostas automaticamente perderão efeito e vinculação .',;
+	oArial10N,570,010,CLR_BLACK,0,1); nLinha += (nTamLin * 1)
+
+	oPrinter:line(nLinha     ,010 ,nLinha     		,580)
+	/*/			
+		
+Return 
+
+/*/{Protheus.doc} fnValida
+	Valida se chegou ao fim da pagina, encerra e inicia uma nova.
+	@type  Static Function
+	/*/
+Static Function fnValida
+
+	IF nLinha >= 800
+
+		oPrinter:line(nLinha     ,010 ,nLinha     		,580)
+		oPrinter:endpage()
+		oPrinter:startpage()
+			
+		nLinha := 010
+			
+		oPrinter:line(nLinha     ,010 ,nLinha     		,580)
+
+	EndIF
+	
+Return 
+
+/*/{Protheus.doc} fnGetOrc
+	Funcao auxiliar para recuperar os dados dos orcamentos a serem impressos
+	@type  Static Function
+	@param aDados, array, Array em que serao gravados os objetos json que representam os orcamentos a serem impressos
+	/*/
+Static Function fnGetOrc(aDados)
+
+	Local cAliasSQL := getNextAlias()
+	Local cSQL		:= ''
+	Local cChaveOrc := ''
+	Local jOrc		as json
+	Local jItem		as json
+
+	BeginSQL alias cAliasSQL
+		%noparser%
+		SELECT 
+		CJ_FILIAL, CJ_NUM 	 , CJ_EMISSAO, CJ_VALIDA, CJ_FRETE	, CJ_DESC1	, CJ_TPFRETE, CJ_COTCLI	,
+		A1_COD   , A1_LOJA	 , A1_NOME   , A1_CGC   , A1_END	, A1_BAIRRO	, A1_MUN	, A1_EST	, A1_CEP, A1_EMAIL, A1_DDD, A1_TEL, A1_CONTATO ,
+		A3_COD   , A3_NOME	 ,
+		CK_ITEM  , CK_QTDVEN , CK_PRCVEN , CK_VALOR ,
+		B1_COD   , B1_DESC   , B1_UM     ,
+		E4_DESCRI
+		FROM %table:SCJ% SCJ
+		JOIN %table:SA1% SA1 ON SA1.%notdel%
+							 AND A1_FILIAL 	= %exp:xFilial("SA1",MV_PAR01)%
+							 AND A1_COD    	= CJ_CLIENTE
+							 AND A1_LOJA   	= CJ_LOJA
+		LEFT OUTER JOIN %table:SA3% SA3 ON SA3.%notdel%
+							 AND A3_FILIAL  = %exp:xFilial("SA3",MV_PAR01)%
+							 AND A3_COD     = CJ_VEND1
+		JOIN %table:SE4% SE4 ON SE4.%notdel%
+							 AND E4_FILIAL  = %exp:xFilial("SE4",MV_PAR01)%
+							 AND E4_CODIGO  = CJ_CONDPAG					 
+		JOIN %table:SCK% SCK ON SCK.%notdel% 
+							 AND CK_FILIAL 	= %exp:xFilial("SCK",MV_PAR01)%
+							 AND CK_NUM 	= CJ_NUM
+		JOIN %table:SB1% SB1 ON SB1.%notdel%
+							 AND B1_FILIAL  = %exp:xFilial("SB1",MV_PAR01)%
+							 AND B1_COD     = CK_PRODUTO
+		LEFT OUTER JOIN %table:SF4% SF4 ON SF4.%notdel%
+							 AND F4_FILIAL  = %exp:xFilial("SF4",MV_PAR01)%
+							 AND F4_CODIGO  = CK_TES					 					 
+		WHERE SCJ.%notdel% 
+		AND CJ_FILIAL = %exp:xFilial("SCJ",MV_PAR01)%
+		AND CJ_NUM BETWEEN %exp:MV_PAR02% AND %exp:MV_PAR03%
+		AND CJ_CLIENTE + CJ_LOJA BETWEEN %exp:MV_PAR04+MV_PAR05% AND %exp:MV_PAR06+MV_PAR07%
+		ORDER BY CJ_FILIAL, CJ_EMISSAO, CJ_CLIENTE, CJ_LOJA, CJ_NUM, CK_ITEM
+	EndSQL
+
+	cSQL := getLastQuery()[2]
+
+	memowrite('C:\Temp\IMPFT008.SQL',cSQL)
+
+	lNewJson := .T.
+
+	While .not. (cAliasSQL)->(eof())
+
+		IF lNewJson
+			
+			lNewJson		 := .F.
+			cChaveOrc 	     := (cAliasSQL)->(CJ_FILIAL+CJ_NUM)  
+			
+			jOrc 			 := jsonObject():new()
+			jOrc['FILIAL'  ] := (cAliasSQL)->CJ_FILIAL
+			jOrc['NUMERO'  ] := (cAliasSQL)->CJ_NUM
+			jOrc['EMISSAO' ] := (cAliasSQL)->CJ_EMISSAO
+			jOrc['VALIDADE'] := (cAliasSQL)->CJ_VALIDA
+			jOrc['FRETE'   ] := (cAliasSQL)->CJ_FRETE
+			jOrc['TPFRETE' ] := (cAliasSQL)->CJ_TPFRETE
+			jOrc['DESCONT' ] := (cAliasSQL)->CJ_DESC1
+			jOrc['COTCLI'  ] := (cAliasSQL)->CJ_COTCLI
+			jOrc['CLIENTE' ] := (cAliasSQL)->A1_COD
+			jOrc['LOJA'    ] := (cAliasSQL)->A1_LOJA
+			jOrc['NOMECLI' ] := (cAliasSQL)->(alltrim(A1_NOME  ))
+			jOrc['CGC'	   ] := (cAliasSQL)->A1_CGC
+			jOrc['ENDERECO'] := (cAliasSQL)->(alltrim(A1_END   ))
+			jOrc['BAIRRO'  ] := (cAliasSQL)->(alltrim(A1_BAIRRO))
+			jOrc['CIDADE'  ] := (cAliasSQL)->(alltrim(A1_MUN   ))
+			jOrc['ESTADO'  ] := (cAliasSQL)->A1_EST
+			jOrc['CEP'     ] := (cAliasSQL)->A1_CEP
+			jOrc['DDD'	   ] := (cAliasSQL)->A1_DDD
+			jOrc['TELEFONE'] := (cAliasSQL)->A1_TEL
+			jOrc['EMAIL'   ] := (cAliasSQL)->A1_EMAIL
+			jOrc['CONTATO' ] := (cAliasSQL)->A1_CONTATO
+			jOrc['VENDEDOR'] := (cAliasSQL)->A3_COD
+			jOrc['NOMVEND' ] := (cAliasSQL)->(alltrim(A3_NOME  ))
+			jOrc['CONDICAO'] := (cAliasSQL)->(alltrim(E4_DESCRI))
+			jOrc['ITENS'   ] := array(0)
+
+		EndIF
+
+		jItem				:= jsonObject():new()
+		jItem['ITEM' 	 ]	:= (cAliasSQL)->CK_ITEM
+		jItem['QUANT'	 ]	:= (cAliasSQL)->CK_QTDVEN
+		jItem['PRECO'	 ]	:= (cAliasSQL)->CK_PRCVEN
+		jItem['VALOR'	 ]	:= (cAliasSQL)->CK_VALOR
+		jItem['PRODUTO'  ]	:= (cAliasSQL)->B1_COD
+		jItem['DESCRICAO']	:= (cAliasSQL)->(alltrim(B1_DESC))
+		jItem['UN'		 ]	:= (cAliasSQL)->B1_UM
+
+		aadd(jOrc['ITENS'],jItem)
+
+		(cAliasSQL)->(dbSkip())
+
+		IF (cAliasSQL)->(eof())
+			aadd(aDados,jOrc)
+			lNewJson 		:= .T.
+			jOrc			:= nil
+			Exit
+		EndIF
+
+		IF (cAliasSQL)->(CJ_FILIAL+CJ_NUM) <> cChaveOrc
+			aadd(aDados,jOrc)
+			lNewJson		:= .T.
+			jOrc 			:= nil
+		EndIF			
+
+	Enddo
+
+	(cAliasSQL)->(dbCloseArea())
+	
+Return 
+
+/*/{Protheus.doc} fnGetSX1
+    Funcao auxiliar para geracao do grupo de perguntas.
+    @type  Static Function
+	@param cPerg, character, Grupo de perguntas que sera criado/atualizado.
+    /*/
+Static Function fnGetSX1(cPerg)
+
+    Local cOrdem            := '01'
+    Local lInclui           := ''
+
+    cOrdem                  := '01'
+    SX1->(dbSetOrder(1),dbSeek(cPerg + cOrdem), lInclui := .not. found())
+    SX1->(reclock(alias(),lInclui))
+		SX1->X1_GRUPO	 	:= cPerg
+		SX1->X1_ORDEM 		:= cOrdem
+		SX1->X1_PERGUNT		:= 'Filial?'
+		SX1->X1_PERSPA		:= 'Filial?'
+		SX1->X1_PERENG		:= 'Filial?'
+		SX1->X1_VARIAVL		:= 'MV_CH' + cValToChar(val(cOrdem))
+		SX1->X1_TIPO		:= 'C'
+		SX1->X1_TAMANHO		:= getSx3Cache('CJ_FILIAL','X3_TAMANHO')
+		SX1->X1_DECIMAL		:= getSx3Cache('CJ_FILIAL','X3_DECIMAL')
+		SX1->X1_PRESEL		:= 0
+		SX1->X1_GSC			:= 'G'
+		SX1->X1_VALID		:= ''
+		SX1->X1_VAR01		:= 'MV_PAR' + cOrdem
+		SX1->X1_F3			:= 'SM0'
+        SX1->X1_PICTURE     := ''
+    SX1->(msunlock())      
+
+    cOrdem                  := '02'
+    SX1->(dbSetOrder(1),dbSeek(cPerg + cOrdem), lInclui := .not. found())
+    SX1->(reclock(alias(),lInclui))
+		SX1->X1_GRUPO	 	:= cPerg
+		SX1->X1_ORDEM 		:= cOrdem
+		SX1->X1_PERGUNT		:= 'Orcamento de?'
+		SX1->X1_PERSPA		:= 'Orcamento de?'
+		SX1->X1_PERENG		:= 'Orcamento de?'
+		SX1->X1_VARIAVL		:= 'MV_CH' + cValToChar(val(cOrdem))
+		SX1->X1_TIPO		:= 'C'
+		SX1->X1_TAMANHO		:= getSx3Cache('CJ_NUM','X3_TAMANHO')
+		SX1->X1_DECIMAL		:= getSx3Cache('CJ_NUM','X3_DECIMAL')
+		SX1->X1_PRESEL		:= 0
+		SX1->X1_GSC			:= 'G'
+		SX1->X1_VALID		:= ''
+		SX1->X1_VAR01		:= 'MV_PAR' + cOrdem
+		SX1->X1_F3			:= ''
+        SX1->X1_PICTURE     := ''
+    SX1->(msunlock())    
+
+    cOrdem                  := '03'
+    SX1->(dbSetOrder(1),dbSeek(cPerg + cOrdem), lInclui := .not. found())
+    SX1->(reclock(alias(),lInclui))
+		SX1->X1_GRUPO	 	:= cPerg
+		SX1->X1_ORDEM 		:= cOrdem
+		SX1->X1_PERGUNT		:= 'Orcamento ate?'
+		SX1->X1_PERSPA		:= 'Orcamento ate?'
+		SX1->X1_PERENG		:= 'Orcamento ate?'
+		SX1->X1_VARIAVL		:= 'MV_CH' + cValToChar(val(cOrdem))
+		SX1->X1_TIPO		:= 'C'
+		SX1->X1_TAMANHO		:= getSx3Cache('CJ_NUM','X3_TAMANHO')
+		SX1->X1_DECIMAL		:= getSx3Cache('CJ_NUM','X3_DECIMAL')
+		SX1->X1_PRESEL		:= 0
+		SX1->X1_GSC			:= 'G'
+		SX1->X1_VALID		:= ''
+		SX1->X1_VAR01		:= 'MV_PAR' + cOrdem
+		SX1->X1_F3			:= ''
+        SX1->X1_PICTURE     := ''
+    SX1->(msunlock())        
+
+    cOrdem                  := '04'
+    SX1->(dbSetOrder(1),dbSeek(cPerg + cOrdem), lInclui := .not. found())
+    SX1->(reclock(alias(),lInclui))
+		SX1->X1_GRUPO	 	:= cPerg
+		SX1->X1_ORDEM 		:= cOrdem
+		SX1->X1_PERGUNT		:= 'Cliente de?'
+		SX1->X1_PERSPA		:= 'Cliente de?'
+		SX1->X1_PERENG		:= 'Cliente de?'
+		SX1->X1_VARIAVL		:= 'MV_CH' + cValToChar(val(cOrdem))
+		SX1->X1_TIPO		:= 'C'
+		SX1->X1_TAMANHO		:= getSx3Cache('CJ_CLIENTE','X3_TAMANHO')
+		SX1->X1_DECIMAL		:= getSx3Cache('CJ_CLIENTE','X3_DECIMAL')
+		SX1->X1_PRESEL		:= 0
+		SX1->X1_GSC			:= 'G'
+		SX1->X1_VALID		:= ''
+		SX1->X1_VAR01		:= 'MV_PAR' + cOrdem
+		SX1->X1_F3			:= 'SA1'
+        SX1->X1_PICTURE     := ''
+    SX1->(msunlock())
+
+    cOrdem                  := '05'
+    SX1->(dbSetOrder(1),dbSeek(cPerg + cOrdem), lInclui := .not. found())
+    SX1->(reclock(alias(),lInclui))
+		SX1->X1_GRUPO	 	:= cPerg
+		SX1->X1_ORDEM 		:= cOrdem
+		SX1->X1_PERGUNT		:= 'Loja de?'
+		SX1->X1_PERSPA		:= 'Loja de?'
+		SX1->X1_PERENG		:= 'Loja de?'
+		SX1->X1_VARIAVL		:= 'MV_CH' + cValToChar(val(cOrdem))
+		SX1->X1_TIPO		:= 'C'
+		SX1->X1_TAMANHO		:= getSx3Cache('CJ_LOJA','X3_TAMANHO')
+		SX1->X1_DECIMAL		:= getSx3Cache('CJ_LOJA','X3_DECIMAL')
+		SX1->X1_PRESEL		:= 0
+		SX1->X1_GSC			:= 'G'
+		SX1->X1_VALID		:= ''
+		SX1->X1_VAR01		:= 'MV_PAR' + cOrdem
+		SX1->X1_F3			:= ''
+        SX1->X1_PICTURE     := ''
+    SX1->(msunlock())
+
+    cOrdem                  := '06'
+    SX1->(dbSetOrder(1),dbSeek(cPerg + cOrdem), lInclui := .not. found())
+    SX1->(reclock(alias(),lInclui))
+		SX1->X1_GRUPO	 	:= cPerg
+		SX1->X1_ORDEM 		:= cOrdem
+		SX1->X1_PERGUNT		:= 'Cliente ate?'
+		SX1->X1_PERSPA		:= 'Cliente ate?'
+		SX1->X1_PERENG		:= 'Cliente ate?'
+		SX1->X1_VARIAVL		:= 'MV_CH' + cValToChar(val(cOrdem))
+		SX1->X1_TIPO		:= 'C'
+		SX1->X1_TAMANHO		:= getSx3Cache('CJ_CLIENTE','X3_TAMANHO')
+		SX1->X1_DECIMAL		:= getSx3Cache('CJ_CLIENTE','X3_DECIMAL')
+		SX1->X1_PRESEL		:= 0
+		SX1->X1_GSC			:= 'G'
+		SX1->X1_VALID		:= ''
+		SX1->X1_VAR01		:= 'MV_PAR' + cOrdem
+		SX1->X1_F3			:= 'SA1'
+        SX1->X1_PICTURE     := ''
+    SX1->(msunlock())
+
+    cOrdem                  := '07'
+    SX1->(dbSetOrder(1),dbSeek(cPerg + cOrdem), lInclui := .not. found())
+    SX1->(reclock(alias(),lInclui))
+		SX1->X1_GRUPO	 	:= cPerg
+		SX1->X1_ORDEM 		:= cOrdem
+		SX1->X1_PERGUNT		:= 'Loja ate?'
+		SX1->X1_PERSPA		:= 'Loja ate?'
+		SX1->X1_PERENG		:= 'Loja ate?'
+		SX1->X1_VARIAVL		:= 'MV_CH' + cValToChar(val(cOrdem))
+		SX1->X1_TIPO		:= 'C'
+		SX1->X1_TAMANHO		:= getSx3Cache('CJ_LOJA','X3_TAMANHO')
+		SX1->X1_DECIMAL		:= getSx3Cache('CJ_LOJA','X3_DECIMAL')
+		SX1->X1_PRESEL		:= 0
+		SX1->X1_GSC			:= 'G'
+		SX1->X1_VALID		:= ''
+		SX1->X1_VAR01		:= 'MV_PAR' + cOrdem
+		SX1->X1_F3			:= ''
+        SX1->X1_PICTURE     := ''
+    SX1->(msunlock())          
+    
+Return 

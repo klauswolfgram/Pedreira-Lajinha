@@ -1,0 +1,48 @@
+#include 'totvs.ch'
+#include 'tlpp-core.th'
+
+/*/{Protheus.doc} U_MT100GE2
+    Ponto de entrada para atualização de campos do titulo de contas a pagar no momento que é criado pelo registro do documento de entrada.
+    @type  Function
+    @author Klaus Wolfgram
+    @since 01/07/2025
+    @version 1.0
+    /*/
+Function U_MT100GE2()
+
+    Local err as Object
+    Local cMsgErr as Character
+
+    try
+
+        err := errorClass():new()
+
+        IF fwIsInCallStack('MATA103')
+            IF SD1->(dbSetOrder(1),dbSeek(SF1->(F1_FILIAL+F1_DOC+F1_SERIE+F1_FORNECE+F1_LOJA)))
+                IF empty(SD1->D1_CC)
+                    IF !empty(SD1->D1_PEDIDO)
+                        IF SC7->(dbSetOrder(1),dbSeek(SD1->(D1_FILIAL+D1_PEDIDO)))
+                            IF !empty(SC7->C7_CC)
+                                SE2->E2_CCUSTO := SC7->C7_CC
+                            EndIF
+                        EndIF
+                    EndIF
+                Else
+                    SE2->E2_CCUSTO := SD1->D1_CC
+                EndIF
+            EndIF
+        EndIF
+
+    catch e
+
+        IF !empty(e:description)
+            cMsgErr := alltrim(e:description)
+            IF !empty(e:errorstack)
+                cMsgErr += CRLF + "ERRORSTACK" + CRLF + CRLF + alltrim(e:errostack)
+            EndIF
+            fwAlertError(cMsgErr,'MT100GE2')
+        EndIF
+
+    endtry
+    
+Return 

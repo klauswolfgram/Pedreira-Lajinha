@@ -1,0 +1,117 @@
+#include 'totvs.ch'
+#include 'tlpp-core.th'
+
+namespace custom.pedreira.lajinha.faturamento.pesagem
+
+/*/{Protheus.doc} User Function ValidaPrecoPesagem
+    Valida se o preco informado esta de acordo com o preco informado na tabela de preco do cliente.
+    @type  Function
+    @author Klaus Wolfgram
+    @since 05/05/2025
+    @version 1.0
+
+    custom.pedreira.lajinha.faturamento.pesagem.U_ValidaPrecoUnitario()
+    /*/
+User Function ValidaPrecoUnitario() as Logical
+
+    Local lret      as Logical
+    Local cCampo    as Character
+    Local cProduto  as Character
+    Local nValor    as Numeric
+    Local bError    as codeblock
+    Local oModel    as object
+
+    Private err     as object
+
+    bError          := errorBlock({|e| err := e, break(e)})
+    err             := errorClass():new()
+
+    BEGIN SEQUENCE
+
+        lret    := .T.
+        cCampo  := readvar()
+        nValor  := &(cCampo)
+
+        IF cCampo == 'M->Z4_PRECO'
+
+            oModel      := fwModelActive()
+            cCliente    := oModel:getModel('SZ3MASTER'):getValue('Z3_CLIENTE')
+            cLojaCli    := oModel:getModel('SZ3MASTER'):getValue('Z3_LOJA'   ) 
+
+            SA1->(dbSetOrder(1),dbSeek(xFilial(alias())+cCliente+cLojaCli))
+            cProduto    := fwFldGet('Z4_PRODUTO')
+
+            IF !empty(SA1->A1_TABELA)
+                
+                IF DA1->(dbSetOrder(1),dbSeek(xFilial(alias())+SA1->A1_TABELA+cProduto))
+
+                    IF DA1->DA1_PRCVEN <> nValor
+                        userException('O preço informado R$ ' + cValToChar(nValor) + ' diverge da tabela de preços R$' + cValToChar(DA1->DA1_PRCVEN) +'.')
+                    EndIF
+
+                EndIF
+
+            EndIF
+
+        ElseIF cCampo $ 'M->C6_PRCVEN'
+
+            IF M->C5_TIPO == 'N'
+                
+                cProduto := gdFieldGet('C6_PRODUTO')
+                cTES     := gdFieldGet('C6_TES'    )
+
+                SA1->(dbSetOrder(1),dbSeek(xFilial(alias())+M->(C5_CLIENTE+C5_LOJACLI)))
+                SB1->(dbSetOrder(1),dbSeek(xFilial(alias())+cProduto))
+
+                IF SF4->(dbSetOrder(1),dbSeek(xFilial(alias())+cTES))
+
+                    IF SF4->F4_ESTOQUE == 'S' .and. SF4->F4_DUPLIC == 'S'
+
+                        IF empty(SA1->A1_TABELA)
+
+                            IF SB1->B1_PRV1 > 0 
+
+                                IF SB1->B1_PRV1 <> nValor
+                                    userException('O preço informado R$ ' + cValToChar(nValor) + ' diverge do preço cadastrado R$' + cValToChar(SB1->B1_PRV1) +'.')
+                                EndIF
+
+                            EndIF
+
+                        Else
+                            
+                            IF DA1->(dbSetOrder(1),dbSeek(xFilial(alias())+SA1->A1_TABELA+cProduto))
+
+                                IF DA1->DA1_PRCVEN <> nValor
+                                    userException('O preço informado R$ ' + cValToChar(nValor) + ' diverge da tabela de preços R$' + cValToChar(DA1->DA1_PRCVEN) +'.')
+                                EndIF
+
+                            EndIF
+
+                        EndIF    
+
+                    EndIF
+
+                EndIF            
+
+            EndIF
+
+        EndIF
+
+    RECOVER 
+
+        IF !empty(err:description)
+            
+            lret    := .T.
+            cMsgErr := alltrim(err:description)
+            
+            IF cCampo == 'M->Z4_PRECO'
+                fwAlertError('',,cCampo,,cMsgErr,1,0)
+            ElseIF cCampo == 'M->C6_PRCVEN'
+                fwAlertError(cMsgErr,'[ERRO]')
+            EndIF       
+
+        EndIF
+
+    END SEQUENCE
+    
+Return lret

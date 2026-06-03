@@ -1,0 +1,710 @@
+#include 'totvs.ch'
+#include 'tlpp-core.th'
+
+namespace custom.pedreira.lajinha.faturamento
+
+//-- custom.pedreira.lajinha.faturamento.U_LerPesoSocket()
+User Function LerPesoSocket() as Numeric
+
+    Local nPeso as Numeric
+    Local oSocket as Object
+    Local cMsgErr as Character
+    Local lRPC as Logical
+    Local nPort1 as Numeric
+    Local nPort2 as Numeric
+    Local cIp as Character
+    Local xRetConn as Variant
+
+    try
+
+        IF type('cFilAnt') <> 'C'
+            rpcSetType(3)
+            rpcSetEnv('01','0101')
+            lRPC := .T.
+        EndIF    
+
+        nPort1   := 8881
+        nPort2   := 8882
+        cIp      := '192.168.0.25'
+
+        xRetConn := socketConn(cIp,nPort1,'',5)
+        oSocket  := tSocketClient():new()
+
+        /*/
+        nRetConn := oSocket:connet(nPor2,cIp,10)
+
+        IF nRetConn < 0
+            nRetErr := oSocket:getError(@cMsgErr)
+            userException(cMsgErr)
+        EndIF  
+        /*/  
+
+    catch e
+
+        IF !empty(e:description)
+            cMsgErr := alltrim(e:description)
+
+            IF !empty(e:errorstack)
+                cMsgErr += CRLF + CRLF + alltrim(e:errorstack)
+            EndIF
+
+            fwAlertError(cMsgErr,'ERRO')
+
+        EndIF         
+
+    finally 
+
+        IF lRPC
+            rpcClearEnv()
+        EndIF    
+
+    endtry
+
+return nPeso
+
+/*/{Protheus.doc} User Function LerPesoDLL
+    Executa a leitura do peso da balanca por meio de dll de integracao pclink
+    @type  Function
+    @author Klaus Wolfgram
+    @since 17/04/2025
+    @version 1.0
+    /*/
+    
+    //-- custom.pedreira.lajinha.faturamento.U_LerPesoDLL()
+User Function LerPesoDLL() as Numeric
+
+    Local nPesoBalanca  as Numeric
+    Local cMsgErr       as Character
+    Local cEnderecoIp   as Character
+    Local cPortaTcp     as Character
+    Local cDLLPcLink    as Character
+    Local cBuffer       as Character
+    Local xRet          as Variant
+    Local nHdl          as Numeric
+    Local lRPC          as Logical
+
+    try
+
+        IF type('cFilAnt') <> 'C'
+            
+            rpcSetType(3)
+            rpcSetEnv('01','0101')
+
+            lRPC    := .T.
+
+        EndIF    
+
+        cEnderecoIp := '192.168.0.25'
+        cPortaTcp   := '8881' //-- 8882
+        cDLLPcLink  := 'C:\Toledo\pclink7_middleware.dll'
+        
+        nHdl        := execInDLLOpen(cDLLPcLink)
+
+        IF nHdl < 0
+            cError := retError(cValToChar(fError()))
+            userException('Erro na abertura da DLL' + CRLF + cError)
+        EndIF    
+        
+        cBuffer     := 'Aguardando pesagem1...'
+        xRet        := execInDLLRun(nHdl,1,@cBuffer)
+
+        cBuffer     := 'Aguardando pesagem2...'
+        xRet        := execDLLRun2(nHdl,1,@cBuffer)
+
+        execInDLLClose(nHdl)
+
+    catch e
+
+        IF !empty(e:description)
+            
+            cMsgErr := alltrim(e:description)
+
+            IF !empty(e:errorstack)
+                cMsgErr += CRLF + CRLF + e:errorstack
+            EndIF
+
+            fwAlertError(cMsgErr,'ERRO')    
+
+        EndIF
+
+    finally
+
+        IF lRPC
+            rpcClearEnv()
+        EndIF        
+
+    endtry
+    
+Return nPesoBalanca
+
+/*/{Protheus.doc} retError
+    (long_description)
+    @type  Static Function
+    @author user
+    @since 17/04/2025
+    @version version
+    @param param_name, param_type, param_descr
+    @return return_var, return_type, return_description
+    @example
+    (examples)
+    @see (links_or_references)
+/*/
+Static Function retError(cError)
+
+    Local cStrError := ''
+    Local aStrError := {}
+
+cStrError += CRLF + "-1;;Operation failed or undefined error
+cStrError += CRLF + "0;;Operation sucess
+cStrError += CRLF + "1;;(Unexpected Error Code)
+cStrError += CRLF + "2;Unix;Path/File not found
+cStrError += CRLF + "3;;(Unexpected Error Code)
+cStrError += CRLF + "4;Unix;Bad File Descriptor
+cStrError += CRLF + "5;Unix;Too many symbolic links encountered while traversing the path.
+cStrError += CRLF + "6;Unix;Bad address.
+cStrError += CRLF + "7;Unix;Out of memory.
+cStrError += CRLF + "8;Unix;No such device or address.
+cStrError += CRLF + "9;Win;The endpoint mapper database could not be created.
+cStrError += CRLF + "10;Win;The operation cannot be performed.
+cStrError += CRLF + "11;Win;The entry is invalid.
+cStrError += CRLF + "12;Win;There are no more endpoints available from the endpoint mapper.
+cStrError += CRLF + "13;Win / Unix;Access is denied.
+cStrError += CRLF + "14;Win;The referenced account is currently disabled and cannot be logged on to.
+cStrError += CRLF + "15;Win;The user's account has expired.
+cStrError += CRLF + "16;Win;The referenced account is currently locked out and may not be logged on to.
+cStrError += CRLF + "17;Win;Indicates a referenced user name and authentication information are valid, but some user account restriction has prevented successful authentication (such as time-of-day restrictions).
+cStrError += CRLF + "18;Win;Active connections still exist.
+cStrError += CRLF + "19;Win;A network adapter hardware error occurred.
+cStrError += CRLF + "20;Win;The network transport endpoint already has an address associated with it.
+cStrError += CRLF + "21;Win;An address has not yet been associated with the network endpoint.
+cStrError += CRLF + "22;Win;The specified alias already exists.
+cStrError += CRLF + "23;Win;When a block of memory is allotted for future updates, such as the memory allocated to hold discretionary access control and primary group information, successive updates may exceed the amount of memory originally allotted. Since quota may already have been charged to several processes that have handles of the object, it is not reasonable to alter the size of the allocated memory. Instead, a request that requires more memory than has been allotted must fail and the ERROR_ALLOTTED_SPACE_EXCEEDED error returned.
+cStrError += CRLF + "24;Win;The local device name is already in use.
+cStrError += CRLF + "25;Win;Attempt to create file that already exists.
+cStrError += CRLF + "26;Win;An attempt was made to perform an initialization operation when initialization has already been completed.
+cStrError += CRLF + "27;Win;The service is already registered.
+cStrError += CRLF + "28;Win;The system is currently running with the last-known-good configuration.
+cStrError += CRLF + "29;Win;The specified Printer handle is already being waited on
+cStrError += CRLF + "30;Win;The specified program is not a Windows or MS-DOS program.
+cStrError += CRLF + "31;Win;The storage control blocks were destroyed.
+cStrError += CRLF + "32;Win;Arithmetic result exceeded 32-bits.
+cStrError += CRLF + "33;Win;The file system does not support atomic changing of the lock type.
+cStrError += CRLF + "34;Win;The operating system cannot run this application program.
+cStrError += CRLF + "35;Win;The argument string passed to DosExecPgm is incorrect.
+cStrError += CRLF + "36;Win;The device does not recognize the command.
+cStrError += CRLF + "37;Win;Indicates a security descriptor is not in the required format (absolute or self-relative).
+cStrError += CRLF + "38;Win;The network resource type is incorrect.
+cStrError += CRLF + "39;Win;The specified device name is invalid.
+cStrError += CRLF + "40;Win;The specified driver is invalid.
+cStrError += CRLF + "41;Win;The system does not support the requested command.
+cStrError += CRLF + "42;Win;The environment is incorrect.
+cStrError += CRLF + "43;Win;1 is not a valid Windows-based application.
+cStrError += CRLF + "44;Win;An attempt was made to load a program with an incorrect format.
+cStrError += CRLF + "45;Win;A specified impersonation level is invalid. Also used to indicate a required impersonation level was not provided.
+cStrError += CRLF + "46;Win;Indicates that an attempt to build either an inherited ACL or ACE did not succeed. One of the more probable causes is the replacement of a CreatorId with an SID that didn't fit into the ACE or ACL.
+cStrError += CRLF + "47;Win;The program issued a command but the command length is incorrect.
+cStrError += CRLF + "48;Win;The logon session is not in a state consistent with the requested operation.
+cStrError += CRLF + "49;Win;The network name cannot be found.
+cStrError += CRLF + "50;Win;The specified server cannot perform the requested operation.
+cStrError += CRLF + "51;Win;The network path was not found.
+cStrError += CRLF + "52;Win / Unix;The specified path and/or name is invalid
+cStrError += CRLF + "53;Win;The pipe state is invalid.
+cStrError += CRLF + "54;Win;The network connection profile is damaged.
+cStrError += CRLF + "55;Win;The specified network provider name is invalid.
+cStrError += CRLF + "56;Win;The remote adapter is not compatible.
+cStrError += CRLF + "57;Win;The address for the thread ID is incorrect.
+cStrError += CRLF + "58;Win;The type of token object is inappropriate for its attempted use.
+cStrError += CRLF + "59;Win;The system cannot find the specified device.
+cStrError += CRLF + "60;Win;The specified user name is invalid.
+cStrError += CRLF + "61;Win;The requested validation information class is invalid.
+cStrError += CRLF + "62;Win;The configuration registry database is damaged.
+cStrError += CRLF + "63;Win;The configuration registry key is invalid.
+cStrError += CRLF + "64;Win;The beginning of the tape or partition was encountered.
+cStrError += CRLF + "65;Win;The current boot has already been accepted for use as the last-known-good control set.
+cStrError += CRLF + "66;Win;The pipe was ended.
+cStrError += CRLF + "67;Win;The file name is too long.
+cStrError += CRLF + "68;Win;The I/O bus was reset.
+cStrError += CRLF + "69;Win;The requested resource is in use.
+cStrError += CRLF + "70;Win;The system cannot perform a JOIN or SUBST at this time.
+cStrError += CRLF + "71;Win;The Application Program Interface (API) entered will only work in Windows/NT mode.
+cStrError += CRLF + "72;Win;Cannot complete function for some reason.
+cStrError += CRLF + "73;Win;The local WINS can not be deleted.
+cStrError += CRLF + "74;Win;A lock request was not outstanding for the supplied cancel region.
+cStrError += CRLF + "75;Win;The operation was cancelled by the user.
+cStrError += CRLF + "76;Win;The Copy API cannot be used.
+cStrError += CRLF + "77;Win;Cannot find window class.
+cStrError += CRLF + "78;Win;Indicates that an attempt was made to impersonate via a named pipe was not yet read from.
+cStrError += CRLF + "79;Win;The directory or file cannot be created.
+cStrError += CRLF + "80;Win;Unable to open the network connection profile.
+cStrError += CRLF + "81;Win;Indicates a domain controller could not be contacted or that objects within the domain are protected and necessary information could not be retrieved.
+cStrError += CRLF + "82;Win;A mandatory group cannot be disabled.
+cStrError += CRLF + "83;Win;An attempt was made to open an anonymous level token. Anonymous tokens cannot be opened.
+cStrError += CRLF + "84;Win;The configuration registry key cannot be opened.
+cStrError += CRLF + "85;Win;The configuration registry key cannot be read.
+cStrError += CRLF + "86;Win;The configuration registry key cannot be written.
+cStrError += CRLF + "87;Win;An attempt was made to create a stable subkey under a volatile parent key.
+cStrError += CRLF + "88;Win;The %1 application cannot be run in Windows mode.
+cStrError += CRLF + "89;Win;Child windows can't have menus.
+cStrError += CRLF + "90;Win;Circular service dependency was specified.
+cStrError += CRLF + "91;Win;Class already exists.
+cStrError += CRLF + "92;Win;Class does not exist.
+cStrError += CRLF + "93;Win;Class still has open windows.
+cStrError += CRLF + "94;Win;Thread doesn't have clipboard open.
+cStrError += CRLF + "95;Win;The requested clipping operation is not supported.
+cStrError += CRLF + "96;Win;The paging file is too small for this operation to complete.
+cStrError += CRLF + "97;Win;The network connection was aborted by the local system.
+cStrError += CRLF + "98;Win;An invalid operation was attempted on an active network connection.
+cStrError += CRLF + "99;Win;A connection to the server could not be made because the limit on the number of concurrent connections for this account has been reached.
+cStrError += CRLF + "100;Win;An operation was attempted on a non-existent network connection.
+cStrError += CRLF + "101;Win;The remote system refused the network connection.
+cStrError += CRLF + "102;Win;The device is not currently connected but is a remembered connection.
+cStrError += CRLF + "103;Win;Return that wants caller to continue with work in progress.
+cStrError += CRLF + "104;Win;Control ID not found.
+cStrError += CRLF + "105;Win;A serial I/O operation completed because the time-out period expired. (The IOCTL_SERIAL_XOFF_COUNTER did not reach zero.)
+cStrError += CRLF + "106;Win;Data error (cyclic redundancy check).
+cStrError += CRLF + "107;Win;The directory cannot be removed.
+cStrError += CRLF + "108;Win;The database specified does not exist.
+cStrError += CRLF + "109;Win;Invalid HDC passed to ReleaseDC.
+cStrError += CRLF + "110;Win;An error occurred in sending the command to the application.
+cStrError += CRLF + "111;Win;A stop control has been sent to a service which other running services are dependent on.
+cStrError += CRLF + "112;Win;Cannot destroy object created by another thread.
+cStrError += CRLF + "113;Win;The specified network resource is no longer available.
+cStrError += CRLF + "114;Win;An attempt was made to remember a device that was previously remembered.
+cStrError += CRLF + "115;Win;The device is in use by an active process and cannot be disconnected.
+cStrError += CRLF + "116;Win;Tape partition information could not be found when loading a tape.
+cStrError += CRLF + "117;Win;The account specified for this service is different from the account specified for other services running in the same process.
+cStrError += CRLF + "118;Win / Unix;The directory is not empty.
+cStrError += CRLF + "119;Win;The directory is not a subdirectory of the root directory.
+cStrError += CRLF + "120;Win;Attempt to use a file handle to an open disk partition for an operation other than raw disk I/O.
+cStrError += CRLF + "121;Win / Unix;The directory name is invalid.
+cStrError += CRLF + "122;Win;The segment is already discarded and cannot be locked.
+cStrError += CRLF + "123;Win;Program stopped because alternate disk was not inserted.
+cStrError += CRLF + "124;Win;The disk structure is damaged and nonreadable.
+cStrError += CRLF + "125;Win;There is not enough space on the disk.
+cStrError += CRLF + "126;Win;While accessing the hard disk, a disk operation failed even after retries.
+cStrError += CRLF + "127;Win;While accessing the hard disk, a recalibrate operation failed, even after retries.
+cStrError += CRLF + "128;Win;While accessing the hard disk, a disk controller reset was needed, but even that failed.
+cStrError += CRLF + "129;Win;A DLL initialization routine failed.
+cStrError += CRLF + "130;Win;One of the library files needed to run this application cannot be found.
+cStrError += CRLF + "131;Win;Could not find the domain controller for this domain.
+cStrError += CRLF + "132;Win;The specified domain already exists.
+cStrError += CRLF + "133;Win;An attempt to exceed the limit on the number of domains per server for this release.
+cStrError += CRLF + "134;Win;The name or security ID (SID) of the domain specified is inconsistent with the trust information for that domain.
+cStrError += CRLF + "135;Win;The disk is in use or locked by another process.
+cStrError += CRLF + "136;Win;The workgroup or domain name is already in use by another computer on the network.
+cStrError += CRLF + "137;Win;A duplicate name exists on the network.
+cStrError += CRLF + "138;Win;The name is already in use as either a service name or a service display name.
+cStrError += CRLF + "139;Win;The operating system cannot run this application program.
+cStrError += CRLF + "140;Win;Access to the EA is denied.
+cStrError += CRLF + "141;Win;The EA file on the mounted file system is damaged.
+cStrError += CRLF + "142;Win;The EAs are inconsistent.
+cStrError += CRLF + "143;Win;The EA table in the EA file on the mounted file system is full.
+cStrError += CRLF + "144;Win;The EAs did not fit in the buffer.
+cStrError += CRLF + "145;Win;The mounted file system does not support extended attributes.
+cStrError += CRLF + "146;Win;The physical end of the tape has been reached.
+cStrError += CRLF + "147;Win;The system could not find the environment option entered.
+cStrError += CRLF + "148;Win;Physical end of tape encountered.
+cStrError += CRLF + "149;Win;No event log file could be opened, so the event logging service did not start.
+cStrError += CRLF + "150;Win;The event log file has changed between reads.
+cStrError += CRLF + "151;Win;One of the Eventlog logfiles is damaged.
+cStrError += CRLF + "152;Win;An exception occurred in the service when handling the control request.
+cStrError += CRLF + "153;Win;The exclusive semaphore is owned by another process.
+cStrError += CRLF + "154;Win;The operating system cannot run %1.
+cStrError += CRLF + "155;Win;An extended error has occurred.
+cStrError += CRLF + "156;Win;Fail on INT 24.
+cStrError += CRLF + "157;Win;The service process could not connect to the service controller.
+cStrError += CRLF + "158;Win;The file or directory is damaged and nonreadable.
+cStrError += CRLF + "159;Win / Unix;The file exists.
+cStrError += CRLF + "160;Win / Unix;The volume for a file was externally altered and the opened file is no longer valid.
+cStrError += CRLF + "161;Win / Unix;The system cannot find the file specified.
+cStrError += CRLF + "162;Win;A tape access reached a filemark.
+cStrError += CRLF + "163;Win / Unix;The file name or extension is too long.
+cStrError += CRLF + "164;Win;The floppy disk controller returned inconsistent results in its registers.
+cStrError += CRLF + "165;Win;No ID address mark was found on the floppy disk.
+cStrError += CRLF + "166;Win;Mismatch between the floppy disk sector ID field and the floppy disk controller track address.
+cStrError += CRLF + "167;Win;The floppy disk controller reported an error that is not recognized by the floppy disk driver.
+cStrError += CRLF + "168;Win;The backup failed. Check the directory that you are backing the database to.
+cStrError += CRLF + "169;Win;The requested operation cannot be performed in full-screen mode.
+cStrError += CRLF + "170;Win;A device attached to the system is not functioning.
+cStrError += CRLF + "171;Win;Indicates generic access types were contained in an access mask that should already be mapped to non-generic access types.
+cStrError += CRLF + "172;Win;This hook can only be set globally.
+cStrError += CRLF + "173;Win;The network connection was gracefully closed.
+cStrError += CRLF + "174;Win;The specified group already exists.
+cStrError += CRLF + "175;Win;The disk is full.
+cStrError += CRLF + "176;Win;Reached End Of File.
+cStrError += CRLF + "177;Win;Cannot set non-local hook without an module handle.
+cStrError += CRLF + "178;Win;Hook is not installed.
+cStrError += CRLF + "179;Win;Hook type not allowed.
+cStrError += CRLF + "180;Win;The remote system is not reachable by the transport.
+cStrError += CRLF + "181;Win;Hotkey is already registered.
+cStrError += CRLF + "182;Win;Hotkey is not registered.
+cStrError += CRLF + "183;Win;All DeferWindowPos HWNDs must have same parent.
+cStrError += CRLF + "184;Win;When trying to update a password, this return status indicates the value provided for the new password contains values not allowed in passwords.
+cStrError += CRLF + "185;Win;The backup failed. Was a full backup done before ?
+cStrError += CRLF + "186;Win;The network address could not be used for the operation requested.
+cStrError += CRLF + "187;Win;The operating system cannot run %1.
+cStrError += CRLF + "188;Win;The data area passed to a system call is too small.
+cStrError += CRLF + "189;Win;This error indicates the requested operation cannot be completed due to a catastrophic media failure or on-disk data structure corruption.
+cStrError += CRLF + "190;Win;The Local Security Authority (LSA) database contains in internal inconsistency.
+cStrError += CRLF + "191;Win;This error indicates the SAM server has encounterred an internal consistency error in its database. This catastrophic failure prevents further operation of SAM.
+cStrError += CRLF + "192;Win;Invalid accelerator-table handle.
+cStrError += CRLF + "193;Win;The access code is invalid.
+cStrError += CRLF + "194;Win;The name provided is not a properly formed account name.
+cStrError += CRLF + "195;Win;Indicates the ACL structure is not valid.
+cStrError += CRLF + "196;Win;Attempt to access invalid address.
+cStrError += CRLF + "197;Win;Cannot request exclusive semaphores at interrupt time.
+cStrError += CRLF + "198;Win;The storage control block address is invalid.
+cStrError += CRLF + "199;Win;When accessing a new tape of a multivolume partition, the current block size is incorrect.
+cStrError += CRLF + "200;Win;The IOCTL call made by the application program is incorrect.
+cStrError += CRLF + "201;Win;Invalid Message, combo box doesn't have an edit control.
+cStrError += CRLF + "202;Win;The format of the specified computer name is invalid.
+cStrError += CRLF + "203;Win;The cursor handle is invalid.
+cStrError += CRLF + "204;Win;The data is invalid.
+cStrError += CRLF + "205;Win;The specified datatype is invalid.
+cStrError += CRLF + "206;Win;One of the library files needed to run this application is damaged.
+cStrError += CRLF + "207;Win;The format of the specified domain name is invalid.
+cStrError += CRLF + "208;Win;Indicates the requested operation cannot be completed with the domain in its present role.
+cStrError += CRLF + "209;Win;Indicates the domain is in the wrong state to perform the desired operation.
+cStrError += CRLF + "210;Win;The system cannot find the specified drive.
+cStrError += CRLF + "211;Win;The DeferWindowPos handle is invalid.
+cStrError += CRLF + "212;Win;The specified EA handle is invalid.
+cStrError += CRLF + "213;Win;The specified EA name is invalid.
+cStrError += CRLF + "214;Win;Height must be less than 256.
+cStrError += CRLF + "215;Win;The Environment specified is invalid.
+cStrError += CRLF + "216;Win;The number of specified semaphore events is incorrect.
+cStrError += CRLF + "217;Win;The format of the specified event name is invalid.
+cStrError += CRLF + "218;Win;1 cannot be run in Windows/NT mode.
+cStrError += CRLF + "219;Win;The filter proc is invalid.
+cStrError += CRLF + "220;Win;The flag passed is incorrect.
+cStrError += CRLF + "221;Win;The flags are invalid.
+cStrError += CRLF + "222;Win;The function is incorrect.
+cStrError += CRLF + "223;Win;The specified attributes are invalid, or incompatible with the attributes for the group as a whole.
+cStrError += CRLF + "224;Win;The format of the specified group name is invalid.
+cStrError += CRLF + "225;Win;The GW_* command is invalid.
+cStrError += CRLF + "226;Win;The specified Form name is invalid.
+cStrError += CRLF + "227;Win;The specified Form size is invalid
+cStrError += CRLF + "228;Win;The internal file identifier is incorrect.
+cStrError += CRLF + "229;Win;The hook filter type is invalid.
+cStrError += CRLF + "230;Win;The hook handle is invalid.
+cStrError += CRLF + "231;Win;The icon handle is invalid.
+cStrError += CRLF + "232;Win;The value provided is an invalid value for an identifier authority.
+cStrError += CRLF + "233;Win;The index is invalid.
+cStrError += CRLF + "234;Win;Invalid keyboard layout handle.
+cStrError += CRLF + "235;Win;The message for single-selection list box is invalid.
+cStrError += CRLF + "236;Win;The system call level is incorrect.
+cStrError += CRLF + "237;Win;The list is not correct.
+cStrError += CRLF + "238;Win;The user account has time restrictions and cannot be logged onto at this time.
+cStrError += CRLF + "239;Win;Indicates an invalid value has been provided for LogonType has been requested.
+cStrError += CRLF + "240;Win;A new member could not be added to an alias because the member has the wrong account type.
+cStrError += CRLF + "241;Win;The menu handle is invalid.
+cStrError += CRLF + "242;Win;Window can't handle sent message.
+cStrError += CRLF + "243;Win;The format of the specified message destination is invalid.
+cStrError += CRLF + "244;Win;The format of the specified message name is invalid.
+cStrError += CRLF + "245;Win;The operating system cannot run %1.
+cStrError += CRLF + "246;Win;The operating system cannot run %1.
+cStrError += CRLF + "247;Win;The message box style is invalid.
+cStrError += CRLF + "248;Win;The file name, directory name, or volume label is syntactically incorrect.
+cStrError += CRLF + "249;Win;The format of the specified network name is invalid.
+cStrError += CRLF + "250;Win;The operating system cannot run %1.
+cStrError += CRLF + "251;Win;Indicates a particular Security ID cannot be assigned as the owner of an object.
+cStrError += CRLF + "252;Win;The parameter is incorrect.
+cStrError += CRLF + "253;Win;The specified network password is incorrect.
+cStrError += CRLF + "254;Win;The format of the specified password is invalid.
+cStrError += CRLF + "255;Win;The pixel format is invalid.
+cStrError += CRLF + "256;Win;Indicates a particular Security ID cannot be assigned as the primary group of an object.
+cStrError += CRLF + "257;Win;The specified print monitor does not have the required functions.
+cStrError += CRLF + "258;Win;The printer command is invalid.
+cStrError += CRLF + "259;Win;The printer name is invalid.
+cStrError += CRLF + "260;Win;The state of the Printer is invalid
+cStrError += CRLF + "261;Win;The specified priority is invalid.
+cStrError += CRLF + "262;Win;Scrollbar range greater than 0x7FFF.
+cStrError += CRLF + "263;Win;Indicates the SECURITY_DESCRIPTOR structure is invalid.
+cStrError += CRLF + "264;Win;The operating system cannot run %1.
+cStrError += CRLF + "265;Win;The system detected a segment number that is incorrect.
+cStrError += CRLF + "266;Win;The specified separator file is invalid.
+cStrError += CRLF + "267;Win;Indicates the Sam Server was in the wrong state to perform the desired operation.
+cStrError += CRLF + "268;Win;The account name is invalid or does not exist.
+cStrError += CRLF + "269;Win;The requested control is not valid for this service
+cStrError += CRLF + "270;Win;The specified service database lock is invalid.
+cStrError += CRLF + "271;Win;The format of the specified service name is invalid.
+cStrError += CRLF + "272;Win;The format of the specified share name is invalid.
+cStrError += CRLF + "273;Win;The ShowWindow command is invalid.
+cStrError += CRLF + "274;Win;Indicates the SID structure is invalid.
+cStrError += CRLF + "275;Win;The signal being posted is incorrect.
+cStrError += CRLF + "276;Win;The SPI_* parameter is invalid.
+cStrError += CRLF + "277;Win;The operating system cannot run %1.
+cStrError += CRLF + "278;Win;The operating system cannot run %1.
+cStrError += CRLF + "279;Win;Indicates the sub-authority value is invalid for the particular use.
+cStrError += CRLF + "280;Win;The target internal file identifier is incorrect.
+cStrError += CRLF + "281;Win;The thread ID is invalid.
+cStrError += CRLF + "282;Win;The specified time is invalid.
+cStrError += CRLF + "283;Win;The supplied user buffer is invalid for the requested operation.
+cStrError += CRLF + "284;Win;The verify-on-write switch parameter value is incorrect.
+cStrError += CRLF + "285;Win;The window handle invalid.
+cStrError += CRLF + "286;Win;The window style or class attribute is invalid for this operation.
+cStrError += CRLF + "287;Win;The user account is restricted and cannot be used to log on from the source workstation.
+cStrError += CRLF + "288;Win;The request could not be performed because of an I/O device error.
+cStrError += CRLF + "289;Win;Overlapped IO event not in signaled state.
+cStrError += CRLF + "290;Win;Overlapped IO operation in progress.
+cStrError += CRLF + "291;Win;The operating system is not presently configured to run this application.
+cStrError += CRLF + "292;Win;Unable to open a device that was sharing an interrupt request (IRQ) with other devices. At least one other device that uses that IRQ was already opened.
+cStrError += CRLF + "293;Win;Not enough resources are available to process this command.
+cStrError += CRLF + "294;Win;A JOIN or SUBST command cannot be used for a drive that contains previously joined drives.
+cStrError += CRLF + "295;Win;An attempt was made to use a JOIN or SUBST command on a drive that is already joined.
+cStrError += CRLF + "296;Win;The path specified is being used in a substitute.
+cStrError += CRLF + "297;Win;An attempt was made to join or substitute a drive for which a directory on the drive is the target of a previous substitute.
+cStrError += CRLF + "298;Win;An attempt was made to use a JOIN or SUBST command on a drive already substituted.
+cStrError += CRLF + "299;Win;The operating system cannot run %1.
+cStrError += CRLF + "300;Win;The system tried to join a drive to a directory on a joined drive.
+cStrError += CRLF + "301;Win;The system tried to join a drive to a directory on a substituted drive.
+cStrError += CRLF + "302;Win;The journal hook is already installed.
+cStrError += CRLF + "303;Win;Illegal operation attempted on a registry key that has been marked for deletion.
+cStrError += CRLF + "304;Win;An attempt was made to create a symbolic link in a registry key that already has subkeys or values.
+cStrError += CRLF + "305;Win;The volume label entered exceeds the 11 character limit. The first 11 characters were written to disk. Any characters that exceeded the 11 character limit were automatically deleted.
+cStrError += CRLF + "306;Win;Indicates the requested operation would disable or delete the last remaining administration account. This is not allowed to prevent creating a situation where the system will not be administrable.
+cStrError += CRLF + "307;Win;This list box doesn't support tab stops.
+cStrError += CRLF + "308;Win;The service being accessed is licensed for a particular number of connections. No more connections can be made to the service at this time because there are already as many connections as the service can accept.
+cStrError += CRLF + "309;Win;List box ID not found.
+cStrError += CRLF + "310;Win;An attempt was made to change a user password in the security account manager without providing the required LM cross-encrypted password.
+cStrError += CRLF + "311;Win;A user session key was requested for a local RPC connection. The session key returned is a constant value and not unique to this connection.
+cStrError += CRLF + "312;Win;Attempt to lock a region of a file failed.
+cStrError += CRLF + "313;Win;The process cannot access the file because another process has locked a portion of the file.
+cStrError += CRLF + "314;Win;The segment is locked and cannot be reallocated.
+cStrError += CRLF + "315;Win;The event log file is full.
+cStrError += CRLF + "316;Win;Attempting to login during an unauthorized time of day for this account.
+cStrError += CRLF + "317;Win;The account is not authorized to login from this station.
+cStrError += CRLF + "318;Win;The attempted logon is invalid. This is due to either a bad user name or authentication information.
+cStrError += CRLF + "319;Win;A requested type of logon, such as Interactive, Network, or Service, is not granted by the target system's local security policy. The system administrator can grant the required form of logon.
+cStrError += CRLF + "320;Win;The logon session ID is already in use.
+cStrError += CRLF + "321;Win;An attempt was made to start a new session manager or LSA logon session with an ID already in use.
+cStrError += CRLF + "322;Win;A user has requested a type of logon, such as interactive or network, that was not granted. An administrator has control over who may logon interactively and through the network.
+cStrError += CRLF + "323;Win;Indicates there are no more LUID to allocate.
+cStrError += CRLF + "324;Win;The base address or the file offset specified does not have the proper alignment.
+cStrError += CRLF + "325;Win;No more threads can be created in the system.
+cStrError += CRLF + "326;Win;Media in drive may have changed.
+cStrError += CRLF + "327;Win;The specified account name is not a member of the alias.
+cStrError += CRLF + "328;Win;The specified user account is already in the specified group account. Also used to indicate a group can not be deleted because it contains a member.
+cStrError += CRLF + "329;Win;The specified account name is not a member of the alias.
+cStrError += CRLF + "330;Win;The specified user account is not a member of the specified group account.
+cStrError += CRLF + "331;Win;Indicates a member cannot be removed from a group because the group is currently the member's primary group.
+cStrError += CRLF + "332;Win;A menu item was not found.
+cStrError += CRLF + "333;Win;The global filename characters * or ? are entered incorrectly, or too many global filename characters are specified.
+cStrError += CRLF + "334;Win;The requested metafile operation is not supported.
+cStrError += CRLF + "335;Win;The specified module cannot be found.
+cStrError += CRLF + "336;Win;More data is available.
+cStrError += CRLF + "337;Win;A serial I/O operation was completed by another write to the serial port. (The IOCTL_SERIAL_XOFF_COUNTER reached zero.)
+cStrError += CRLF + "338;Win;The system cannot find message for message number 0x%1 in message file for %2.
+cStrError += CRLF + "339;Win;An attempt was made to move the file pointer before the beginning of the file.
+cStrError += CRLF + "340;Win;Can't nest calls to LoadModule.
+cStrError += CRLF + "341;Win;An attempt was made to logon, but the network logon service was not started.
+cStrError += CRLF + "342;Win;A write fault occurred on the network.
+cStrError += CRLF + "343;Win;The specified network name is no longer available.
+cStrError += CRLF + "344;Win;Network access is denied.
+cStrError += CRLF + "345;Win;The network is busy.
+cStrError += CRLF + "346;Win;The remote network is not reachable by the transport.
+cStrError += CRLF + "347;Win;No application is associated with the specified file for this operation.
+cStrError += CRLF + "348;Win;The list of servers for this workgroup is not currently available
+cStrError += CRLF + "349;Win;Pipe close in progress.
+cStrError += CRLF + "350;Win;During a tape access, the end of the data marker was reached.
+cStrError += CRLF + "351;Win;An attempt was made to operate on an impersonation token by a thread was not currently impersonating a client.
+cStrError += CRLF + "352;Win;Indicates an ACL contains no inheritable components.
+cStrError += CRLF + "353;Win;System could not allocate required space in a registry log.
+cStrError += CRLF + "354;Win;The account used is an interdomain trust account. Use your normal user account or remote user account to access this server.
+cStrError += CRLF + "355;Win;The account used is an server trust account. Use your normal user account or remote user account to access this server.
+cStrError += CRLF + "356;Win;There are currently no logon servers available to service the logon request.
+cStrError += CRLF + "357;Win;The account used is a workstation trust account. Use your normal user account or remote user account to access this server.
+cStrError += CRLF + "358;Win;Tape query failed because of no media in drive.
+cStrError += CRLF + "359;Win;No more local devices.
+cStrError += CRLF + "360;Win;There are no more files.
+cStrError += CRLF + "361;Win;No more data is available.
+cStrError += CRLF + "362;Win;No more internal file identifiers available.
+cStrError += CRLF + "363;Win;No network provider accepted the given network path.
+cStrError += CRLF + "364;Win;The network is not present or not started.
+cStrError += CRLF + "365;Win;The system cannot start another process at this time.
+cStrError += CRLF + "366;Win;No system quota limits are specifically set for this account.
+cStrError += CRLF + "367;Win;Window does not have scroll bars.
+cStrError += CRLF + "368;Win;Indicates an attempt was made to operate on the security of an object that does not have security associated with it.
+cStrError += CRLF + "369;Win;An attempt to abort the shutdown of the system failed because no shutdown was in progress.
+cStrError += CRLF + "370;Win;No process in the command subtree has a signal handler.
+cStrError += CRLF + "371;Win;Space to store the file waiting to be printed is not available on the server.
+cStrError += CRLF + "372;Win;The specified alias does not exist.
+cStrError += CRLF + "373;Win;The specified domain does not exist.
+cStrError += CRLF + "374;Win;The specified group does not exist.
+cStrError += CRLF + "375;Win;A specified logon session does not exist. It may already have been terminated.
+cStrError += CRLF + "376;Win;A new member cannot be added to an alias because the member does not exist.
+cStrError += CRLF + "377;Win;A specified authentication package is unknown.
+cStrError += CRLF + "378;Win;A specified privilege does not exist.
+cStrError += CRLF + "379;Win;The specified user does not exist.
+cStrError += CRLF + "380;Win;Window does not have system menu.
+cStrError += CRLF + "381;Win;Insufficient system resources exist to complete the requested service.
+cStrError += CRLF + "382;Win;An attempt was made to reference a token that does not exist.
+cStrError += CRLF + "383;Win;The workstation does not have a trust secret.
+cStrError += CRLF + "384;Win;The domain controller does not have an account for this workstation.
+cStrError += CRLF + "385;Win;No mapping for the Unicode character exists in the target multi-byte code page.
+cStrError += CRLF + "386;Win;There is no user session key for the specified logon session.
+cStrError += CRLF + "387;Win;The disk has no volume label.
+cStrError += CRLF + "388;Win;No wildcard characters found.
+cStrError += CRLF + "389;Win;Invalid access to memory location.
+cStrError += CRLF + "390;Win;DefMDIChildProc called with a non-MDI child window.
+cStrError += CRLF + "391;Win;None of the information to be mapped has been translated.
+cStrError += CRLF + "392;Win;Insufficient system resources exist to complete the requested service.
+cStrError += CRLF + "393;Win;Indicates not all privileges referenced are assigned to the caller. This allows, for example, all privileges to be disabled without having to know exactly which privileges are assigned.
+cStrError += CRLF + "394;Win;The operation being requested was not performed because the user has not been authenticated.
+cStrError += CRLF + "395;Win;Window is not a child window.
+cStrError += CRLF + "396;Win;This network connection does not exist.
+cStrError += CRLF + "397;Win;Cannot enumerate a non-container.
+cStrError += CRLF + "398;Win;The specified disk cannot be accessed.
+cStrError += CRLF + "399;Win;Not enough storage is available to process this command.
+cStrError += CRLF + "400;Win;Not enough quota is available to process this command.
+cStrError += CRLF + "401;Win;Not enough server storage is available to process this command.
+cStrError += CRLF + "402;Win;The system attempted to delete the JOIN of a drive not previously joined.
+cStrError += CRLF + "403;Win;The segment is already unlocked.
+cStrError += CRLF + "404;Win;The operation being requested was not performed because the user has not logged on to the network.
+cStrError += CRLF + "405;Win;The requested action is restricted for use by logon processes only. The calling process has not registered as a logon process.
+cStrError += CRLF + "406;Win;Attempt to release mutex not owned by caller.
+cStrError += CRLF + "407;Win;The drive is not ready.
+cStrError += CRLF + "408;Win;The system attempted to load or restore a file into the registry, and the specified file is not in the format of a registry file.
+cStrError += CRLF + "409;Win;The system cannot move the file to a different disk drive.
+cStrError += CRLF + "410;Win;The system attempted to delete the substitution of a drive not previously substituted.
+cStrError += CRLF + "411;Win;The network request is not supported.
+cStrError += CRLF + "412;Win;This indicates that a notify change request is being completed and the information is not being returned in the caller's buffer. The caller now needs to enumerate the files to find the changes.
+cStrError += CRLF + "413;Win;An attempt was made to change a user password in the security account manager without providing the necessary NT cross-encrypted password.
+cStrError += CRLF + "414;Win;The Windows NT password is too complex to be converted to a Windows-networking password. The Windows-networking password returned is a NULL string.
+cStrError += CRLF + "415;Win;The specified program requires a newer version of Windows.
+cStrError += CRLF + "416;Win;The system cannot open the specified device or file.
+cStrError += CRLF + "417;Win;There are open files or requests pending on this connection.
+cStrError += CRLF + "418;Win;The I/O operation was aborted due to either thread exit or application request.
+cStrError += CRLF + "419;Win;The printer is out of paper.
+cStrError += CRLF + "420;Win;Storage to process this request is not available.
+cStrError += CRLF + "421;Win;Not enough storage is available to complete this operation.
+cStrError += CRLF + "422;Win;Insufficient system resources exist to complete the requested service.
+cStrError += CRLF + "423;Win;Insufficient quota to complete the requested service.
+cStrError += CRLF + "424;Win;Only part of a Read/WriteProcessMemory request was completed.
+cStrError += CRLF + "425;Win;Tape could not be partitioned.
+cStrError += CRLF + "426;Win;The user account's password has expired.
+cStrError += CRLF + "427;Win;The user must change his password before he logs on the first time.
+cStrError += CRLF + "428;Win;When trying to update a password, this status indicates that some password update rule was violated. For example, the password may not meet length criteria.
+cStrError += CRLF + "429;Win;The specified path cannot be used at this time.
+cStrError += CRLF + "430;Win;The system cannot find the specified path.
+cStrError += CRLF + "431;Win;All pipe instances busy.
+cStrError += CRLF + "432;Win;There is a process on other end of the pipe.
+cStrError += CRLF + "433;Win;Waiting for a process to open the other end of the pipe.
+cStrError += CRLF + "434;Win;No process on other end of pipe.
+cStrError += CRLF + "435;Win;Pop-up menu already active.
+cStrError += CRLF + "436;Win;No service is operating at the destination network endpoint on the remote system.
+cStrError += CRLF + "437;Win;A potential deadlock condition has been detected.
+cStrError += CRLF + "438;Win;File waiting to be printed was deleted.
+cStrError += CRLF + "439;Win;The specified print monitor has already been installed.
+cStrError += CRLF + "440;Win;The specified print monitor is currently in use.
+cStrError += CRLF + "441;Win;The specified print processor has already been installed.
+cStrError += CRLF + "442;Win;The printer already exists.
+cStrError += CRLF + "443;Win;The specified Printer has been deleted
+cStrError += CRLF + "444;Win;The specified printer driver is already installed.
+cStrError += CRLF + "445;Win;The specified printer driver is currently in use.
+cStrError += CRLF + "446;Win;The requested operation is not allowed when there are jobs queued to the printer.
+cStrError += CRLF + "447;Win;The printer queue is full.
+cStrError += CRLF + "448;Win;Using private DIALOG window words.
+cStrError += CRLF + "449;Win;A required privilege is not held by the client.
+cStrError += CRLF + "450;Win;The specified procedure could not be found.
+cStrError += CRLF + "451;Win;The process terminated unexpectedly.
+cStrError += CRLF + "452;Win;The remote system does not support the transport protocol.
+cStrError += CRLF + "453;Win;The system cannot read from the specified device.
+cStrError += CRLF + "454;Win;The name does not exist in the WINS database.
+cStrError += CRLF + "455;Win;The specified printer or disk device has been paused.
+cStrError += CRLF + "456;Win;The redirector is in use and cannot be unloaded.
+cStrError += CRLF + "457;Win;The registry is damaged. The structure of one of the files that contains registry data is damaged, or the system's in memory image of the file is damaged, or the file could not be recovered because its alternate copy or log was absent or damaged.
+cStrError += CRLF + "458;Win;The registry initiated an I/O operation that had an unrecoverable failure. The registry could not read in, or write out, or flush, one of the files that contain the system's image of the registry.
+cStrError += CRLF + "459;Win;One of the files containing the system's registry data had to be recovered by use of a log or alternate copy. The recovery succeeded.
+cStrError += CRLF + "460;Win;The operating system cannot run %1.
+cStrError += CRLF + "461;Win;The remote computer is not available.
+cStrError += CRLF + "462;Win;An attempt was made to establish a session to a LAN Manager server, but there are already too many sessions established to that server.
+cStrError += CRLF + "463;Win;The network request was not accepted.
+cStrError += CRLF + "464;Win;The request was aborted.
+cStrError += CRLF + "465;Win;The specified image file did not contain a resource section.
+cStrError += CRLF + "466;Win;The specified resource language ID cannot be found in the image file.
+cStrError += CRLF + "467;Win;The specified resource name can not be found in the image file.
+cStrError += CRLF + "468;Win;The specified resource type can not be found in the image file.
+cStrError += CRLF + "469;Win;The operation could not be completed. A retry should be performed.
+cStrError += CRLF + "470;Win;Indicates two revision levels are incompatible.
+cStrError += CRLF + "471;Win;The ring 2 stack is in use.
+cStrError += CRLF + "472;Win;The code segment cannot be greater than or equal to 64KB.
+cStrError += CRLF + "473;Win;The specified program was written for an older version of Windows.
+cStrError += CRLF + "474;Win;Replication with a non-configured partner is not allowed.
+cStrError += CRLF + "475;Win;Indicates an error occurred during a registry transaction commit. The database has been left in an unknown state. The state of the registry transaction is left as COMMITTING. This status value is returned by the runtime library (RTL) registry transaction package (RXact).
+cStrError += CRLF + "476;Win;Indicates that the transaction state of a registry sub-tree is incompatible with the requested operation. For example, a request has been made to start a new transaction with one already in progress, or a request to apply a transaction when one is not currently in progress. This status value is returned by the runtime library (RTL) registry transaction package (RXact).
+cStrError += CRLF + "477;Win;The system cannot join or substitute a drive to or for a directory on the same drive.
+cStrError += CRLF + "478;Win;Screen already locked.
+cStrError += CRLF + "479;Win;The length of a secret exceeds the maximum length allowed. The length and number of secrets is limited to satisfy the United States State Department export restrictions.
+cStrError += CRLF + "480;Win;The drive cannot find the requested sector.
+cStrError += CRLF + "481;Win;The drive cannot locate a specific area or track on the disk.
+cStrError += CRLF + "482;Win;The file pointer cannot be set on the specified device or file.
+cStrError += CRLF + "483;Win;The semaphore is set and cannot be closed.
+cStrError += CRLF + "484;Win;The specified system semaphore name was not found.
+cStrError += CRLF + "485;Win;The previous ownership of this semaphore has ended.
+cStrError += CRLF + "486;Win;The semaphore timeout period has expired.
+cStrError += CRLF + "487;Win;Insert the disk for drive 1.
+cStrError += CRLF + "488;Win;No serial device was successfully initialized. The serial driver will unload.
+cStrError += CRLF + "489;Win;The GUID allocation server is already disabled at the moment.
+cStrError += CRLF + "490;Win;The server is in use and cannot be unloaded.
+cStrError += CRLF + "491;Win;The GUID allocation server is already enabled at the moment.
+cStrError += CRLF + "492;Win;An instance of the service is already running.
+cStrError += CRLF + "493;Win;The service cannot accept control messages at this time.
+cStrError += CRLF + "494;Win;The service database is locked.
+cStrError += CRLF + "495;Win;The dependency service does not exist or has been marked for deletion.
+cStrError += CRLF + "496;Win;The dependency service or group failed to start.
+cStrError += CRLF + "497;Win;The specified service is disabled and cannot be started.
+cStrError += CRLF + "498;Win;The specified service does not exist as an installed service.
+cStrError += CRLF + "499;Win;The specified service already exists.
+cStrError += CRLF + "500;Win;The service did not start due to a logon failure.
+cStrError += CRLF + "501;Win;The specified service has been marked for deletion.
+cStrError += CRLF + "502;Win;No attempts to start the service have been made since the last boot.
+cStrError += CRLF + "503;Win;A thread could not be created for the service.
+cStrError += CRLF + "504;Win;The service has not been started.
+cStrError += CRLF + "505;Win;The specified service does not exist.
+cStrError += CRLF + "506;Win;The service did not respond to the start or control request in a timely fashion.
+cStrError += CRLF + "507;Win;The service has returned a service-specific error code.
+cStrError += CRLF + "508;Win;After starting, the service hung in a start-pending state.
+cStrError += CRLF + "509;Win;The credentials supplied conflict with an existing set of credentials.
+cStrError += CRLF + "510;Win;The system BIOS failed an attempt to change the system power state.
+cStrError += CRLF + "511;Win;An attempt to change the system power state was vetoed by another application or driver.
+cStrError += CRLF + "512;Win;LB_SETCOUNT sent to non-lazy list box.
+cStrError += CRLF + "513;Win;A tape access reached a setmark.
+cStrError += CRLF + "514;Win;Too many files opened for sharing.
+cStrError += CRLF + "515;Win;The remo
+
+memowrite('\data\ferror.csv',cStrError)
+
+nHdlError := FT_FUSE('\data\ferror.csv')
+
+IF nHdlError < 0
+    return ''
+EndIF    
+
+While !FT_FEOF()
+
+    cStrError := FT_FREADLN()
+
+    IF empty(cStrError)
+        FT_FSKIP()
+        Loop
+    EndIF
+
+    aStrError := StrToKarr2(cStrError,";")
+
+    IF empty(aStrError)
+        FT_FSKIP()
+        Loop
+    EndIF
+
+    IF aStrError[1] == cError
+        cDescr := aStrError[3]
+        Exit
+    EndIF
+        
+    FT_FSKIP()
+
+Enddo
+
+FT_FUSE()
+
+return cDescr

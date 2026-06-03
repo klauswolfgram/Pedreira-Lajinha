@@ -1,0 +1,77 @@
+#include 'tlpp-core.th'
+#include 'totvs.ch'
+
+/*/{Protheus.doc} U_MT100LOK
+    Ponto de entrada para validacao de linha
+    @type  Function
+    @author Klaus Wolfgram
+    @since 14/03/2025
+    @version 1.0
+    @return lValid, Logical, Valida a linha do documento de entrada.
+    @example
+    (examples)
+    @see (links_or_references)
+    /*/
+Function U_MT100LOK() as Logical
+
+    Local lValid    as Logical
+    Local err       as Object
+    Local cMsgErr   as Character
+    Local aAreaSC7  as Array
+
+    lValid          := .T.
+    aAreaSC7        := SC7->(getArea())
+
+    try
+
+        err         := errorClass():new()
+
+        //-- Grava natureza do pedido de vendas no documento de entrada
+        IF !empty(gdFieldGet('D1_PEDIDO'))
+
+            IF SC7->(dbSetOrder(1),dbSeek(xFilial(alias())+gdFieldGet('D1_PEDIDO')))
+
+                While SC7->(C7_FILIAL+C7_NUM) == xFilial('SC7')+gdFieldGet('D1_PEDIDO') .and. !SC7->(eof())
+
+                    IF SD1->(fieldpos('D1_YNATURE')) <= 0 //-- Necessario criar esse campo para que o processo funcione.
+                        Exit
+                    EndIF  
+
+                    IF !empty(gdFieldGet('D1_YNATURE'))
+                        Exit
+                    EndIF      
+
+                    IF empty(SC7->C7_YNATURE)
+                        SC7->(dbSkip())
+                        Loop
+                    EndIF
+
+                    gdFieldPut('D1_YNATURE',SC7->C7_YNATURE)
+
+                    SC7->(dbSkip())
+
+                Enddo
+
+            EndIF
+
+        EndIF
+
+    catch e
+
+        IF !empty(e:description)
+            
+            cMsgErr := err:description
+
+            IF !empty(e:errorstack)
+                cMsgErr += CRLF + e:errorstack
+            EndIF
+
+            fwAlertError(cMsgErr,'')
+
+        EndIF    
+
+    endtry
+
+    restarea(aAreaSC7)
+    
+Return lValid

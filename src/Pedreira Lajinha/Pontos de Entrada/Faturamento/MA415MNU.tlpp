@@ -1,0 +1,11 @@
+#include 'totvs.ch'
+
+/*/{Protheus.doc} U_MA415MNU
+    Ponto de entrada para adicao de itens do menu de acoes relacionadas do cadstro de orcamentos
+    @type  Function
+    @author Klaus Wolfgram
+    @since 27/12/2023
+    /*/
+Function U_MA415MNU
+    aadd(aRotina,{"Novo Orcamento","U_IMPFT008",0,8,})
+Return 
