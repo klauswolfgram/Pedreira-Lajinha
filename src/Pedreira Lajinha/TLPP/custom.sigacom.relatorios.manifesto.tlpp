@@ -1,0 +1,130 @@
+#include 'totvs.ch'
+#include 'tlpp-core.th'
+
+namespace custom.sigacom.relatorios.manifesto
+
+/*/{Protheus.doc} U_IMPRIMIR
+    Programa para impressao da lista de notas registradas no manifesto do destinatário, bem como a indicação de se o registro ja está registrado ou não.
+    @type  Function
+    @author Klaus Wolfgram
+    @since 30/01/2026
+    @version 1.0
+
+    custom.sigacom.relatorios.manifesto.U_IMPRIMIR()
+1    /*/
+Function U_IMPRIMIR()
+
+    Local err           as Object
+    Local bLastError    as codeblock
+    Local cMsgErr       as Character
+
+    err                 := errorClass():new()
+    bLastError          := errorBlock({|e| err := e, break(e)})
+
+    BEGIN SEQUENCE 
+
+        fnImprimir()
+
+    RECOVER
+
+        IF !empty(err:description)
+
+            cMsgErr := alltrim(err:description)
+
+            IF !empty(err:errorstack)
+                cMsgErr += CRLF + "Stack Trace:" + CRLF + LEFT(err:errorstack,300)
+            EndIF
+
+            fwAlertError(cMsgErr,'')
+            
+        EndIF
+
+    END SEQUENCE
+    
+Return 
+
+/*/{Protheus.doc} fnImprimir
+    Funcao auxiliar para impressao do relatorio.
+    @type  Static Function
+    @author Klaus Wolfgram
+    @since 30/01/2026
+    @version 1.0
+    /*/
+Static Function fnImprimir()
+
+	Local cReport 		:= 'ZMDE000001'
+	Local cPerg			:= 'ZMDE000001'
+	Local cDesc			:= 'Impressao da lista de notas fiscais do manifesto do destinario.'
+	Local cTitulo		:= 'Notas Fiscais do Manifesto do Destinatario'
+	Local cTitSec		:= 'Notas Fiscais'
+	Local lPaisagem		:= .T.
+	Local lTotInLine	:= .T. //-- Imprime celulas em linha
+	Local lHeaderPage	:= .F. //-- Cabecalho da secao no topo da pagina
+	Local lHeaderBreak	:= .T. //-- Imprime cabecalho na quebra da secao
+	Local lPageBreak	:= .F. //-- Salta a pagina na mudanca de secao
+	Local lLineBreak	:= .T. //-- Quebra a linha quando nao couber na secao
+    Local bAction       := {||print()}
+
+	Private oReport		:= Nil
+	Private oSecCab		:= Nil
+	Private cAliasSQL	:= getNextAlias()
+
+    pergunte(cPerg)
+
+	oReport             := tReport():new(cReport,cTitulo,cPerg,bAction,cDesc,lPaisagem)	
+	oReport:setLineHeight(25) 	//-- Altura da linha
+	oReport:setEnvironment(2) 	//-- Ambiente: 1 - Servidor, 2 - Cliente
+	oReport:setDevice(4)		//-- Tipo de impressao: 1 - Arquivo, 2 - Impressora, 3 - Email, 4 - Planilha e 5 - html    
+    oReport:setLandsCape()
+    oReport:hideParamPage()
+    
+    oSecCab             := trSection():new(oReport,cTitSec,cAliasSQL,,,,,lTotInLine,lHeaderPage,lHeaderBreak,lPageBreak,lLineBreak)    
+
+	trCell():new(oSecCab,"C00_FILIAL"	,cAliasSQL,"Filial"		,                               ,tamSX3('C00_FILIAL')[1])
+    trCell():new(oSecCab,"C00_SERNFE"	,cAliasSQL,"Serie NFE"	,                               ,tamSX3('C00_SERNFE')[1])
+    trCell():new(oSecCab,"C00_NUMNFE"	,cAliasSQL,"Numero NFE"	,                               ,tamSX3('C00_NUMNFE')[1])
+    trCell():new(oSecCab,"C00_CHVNFE"	,cAliasSQL,"Chave NFE"	,                               ,tamSX3('C00_CHVNFE')[1])
+	trCell():new(oSecCab,"C00_DTEMI"	,cAliasSQL,"Emissao"	,                               ,tamSX3('C00_DTEMI' )[1])
+	trCell():new(oSecCab,"C00_VLDOC"	,cAliasSQL,"Valor"		,pesqPict("C00", "C00_VLDOC")   ,tamSX3('C00_VLDOC' )[1])
+    trCell():new(oSecCab,"C00_NOEMIT"	,cAliasSQL,"Emitente"	,                               ,tamSX3('C00_NOEMIT')[1])     
+    trCell():new(oSecCab,"C00_CNPJEM"	,cAliasSQL,"CNPJ"		,                               ,tamSX3('C00_CNPJEM')[1])  
+    trCell():new(oSecCab,"SITUACAO"     ,cAliasSQL,"Situacao"   ,                               ,10                     )
+    trCell():new(oSecCab,"RECSF1"	    ,cAliasSQL,"ID NOTA"	,                               ,15                     )
+
+    oBreak              := trBreak():new(oSecCab,{||(cAliasSQL)->SITUACAO} ,"Total",.F.)
+
+	trFunction():new(oSecCab:cell("C00_CHVNFE"  )	,NIL,"COUNT",oBreak,NIL,NIL,NIL,.F.,.T.)
+	trFunction():new(oSecCab:cell("C00_VLDOC"   )	,NIL,"SUM"	,oBreak,NIL,NIL,NIL,.F.,.T.)     
+
+    oReport:printDialog()    
+    
+Return 
+
+/*/{Protheus.doc} print
+    Funcao auxiliar para consulta de dados e envio para impressao.
+    @type  Static Function
+    @author Klaus Wolfgram
+    @since 30/01/2026
+    @version 1.0
+    /*/
+Static Function print()
+
+    Local cSQL   as Character
+
+    cSQL += CRLF + "SELECT * FROM (
+    cSQL += CRLF + "SELECT 'REGISTRADA' SITUACAO, C00_FILIAL, C00_SERNFE, C00_NUMNFE, C00_CHVNFE, C00_VLDOC, C00_NOEMIT, C00_CNPJEM, SF1.R_E_C_N_O_ RECSF1
+    cSQL += CRLF + "FROM " + RETSQLNAME("C00") + " C00
+    cSQL += CRLF + "JOIN " + RETSQLNAME("SF1") + " SF1 ON SF1.D_E_L_E_T_ = ' ' AND F1_CHVNFE = C00_CHVNFE
+    cSQL += CRLF + "WHERE C00.D_E_L_E_T_ = ' ' AND C00_DTEMI BETWEEN '" + DTOS(MV_PAR01) + "' AND '" + DTOS(MV_PAR02) + "'
+    cSQL += CRLF + "UNION ALL
+    cSQL += CRLF + "SELECT 'PENDENTE' SITUACAO, C00_FILIAL, C00_SERNFE, C00_NUMNFE, C00_CHVNFE, C00_VLDOC, C00_NOEMIT, C00_CNPJEM, SF1.R_E_C_N_O_ RECSF1
+    cSQL += CRLF + "FROM " + RETSQLNAME("C00") + " C00
+    cSQL += CRLF + "LEFT JOIN " + RETSQLNAME("SF1") + " SF1 ON SF1.D_E_L_E_T_ = ' ' AND F1_CHVNFE = C00_CHVNFE
+    cSQL += CRLF + "WHERE C00.D_E_L_E_T_ = ' ' AND C00_DTEMI BETWEEN '" + DTOS(MV_PAR01) + "' AND '" + DTOS(MV_PAR02) + "' AND SF1.R_E_C_N_O_ IS NULL) DADOS
+    cSQL += CRLF + "ORDER BY SITUACAO, C00_CHVNFE DESC
+
+    mpSysOpenQuery(cSQL,cAliasSQL)
+
+    oSecCab:print()
+    
+Return 

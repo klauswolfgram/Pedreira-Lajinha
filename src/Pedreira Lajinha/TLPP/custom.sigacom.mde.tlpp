@@ -3,32 +3,551 @@
 
 namespace custom.sigacom.mde
 
-/*/{Protheus.doc} U_GETXML
-    Funcao para retornar o XML da nota fiscal a partir da chave
+/*/{Protheus.doc} U_IMPXML
+    Funcao para importar XML de documento de entrada a partir do manifesto de destino
     @type  Function
     @author Klaus Wolfgram
-    @since 07/01/2026
+    @since 23/02/2026
+    @version 1.0
+    /*/
+Function U_IMPXML(nOpc as Numeric,cParam as Character)
+
+    Local bLastError        as Codeblock
+    Local cMsgErr           as Character
+    Local cError            as Character
+    Local cWarning          as Character
+    Local x                 as Numeric
+    
+    Private err             as Object
+    Private cChaveNFE       as Character
+    Private cTarget         as Character
+    Private cTargetL        as Character
+    Private cArqXML         as Character
+    Private cBufferXML      as Character
+    Private oXML            as Object
+    Private oIDE            as Object
+    Private oEmit           as Object
+    Private oItens          as Object
+    Private cInfCompl       as Character
+    Private jItem           as Json
+    Private jItens          as Json
+    Private jEmit           as Json
+    Private aItens          as variant
+    Private xItens          as Array
+    Private nItens          as Numeric
+    Private oTempCab        as Object
+    Private oTempItens      as Object
+    Private aFieldsCab      as Array
+    Private aFieldsItens    as Array
+    Private cTempCab        as Character
+    Private cTempItens      as Character
+    Private lFornecedor     as Logical
+
+    bLastError              := errorBlock({|e| err := e, break(e)})
+    err                     := errorClass():new()
+
+    IF empty(cParam) .and. !isBlind()
+        cParam              := alltrim(fwInputBox('Informe a chave da NFE'))
+        IF !empty(cParam)
+            C00->(dbSetOrder(1),dbSeek(xFilial(alias())+cParam))
+        EndIF
+    EndIF 
+
+    BEGIN SEQUENCE
+
+        lFornecedor         := nOpc == 1
+
+        cChaveNFE           := if(empty(cParam),C00->C00_CHVNFE,cParam)
+        cTarget             := "\xmlnfe\" + cChaveNFE+ '\'
+        cArqXML             := lower(cTarget + cChaveNFE)
+        cArqXML             := if('.xml' $ cArqXML,cArqXML,cArqXML + '.xml')
+
+        IF !file(cArqXML)
+
+            IF !fnGetXML()
+                break(err)
+            EndIF
+
+            IF !file(cArqXML)
+
+                sleep(1000)
+                
+                IF !fnGetXML()
+                    break(err)
+                EndIF
+
+                IF !file(cArqXML)
+                    err:description := 'Falha ao executar o download do arquivo XML'
+                    break(err)
+                EndIF
+
+            EndIF
+
+        EndIF
+            
+        cBufferXML          := memoread(cArqXML)
+        cBufferXML          := strtran(cBufferXML,'<?xml version="1.0" encoding="UTF-8"?>','')
+        cTargetL            := 'C:\Temp\_XMLNFE\'
+
+        IF !existDir(cTargetL)
+            fwMakeDir(cTargetL)
+        EndIF
+
+        memoWrite(cTargetL + cChaveNFE + '.xml',cBufferXML)
+
+        oXML                := XMLParser(cBufferXML,'_',@cError,@cWarning)
+        
+        IF oXML = Nil
+            err:description := cError + CRLF + cWarning
+            break(err)
+        EndIF
+
+        IF type('oXML:_NFEPROC') <> 'O'
+            err:description := 'erro na conversao do objecto'
+            break(err)
+        EndIF
+
+        IF type('oXML:_NFEPROC:_NFE') <> 'O'
+            err:description := 'erro na conversao do objeto'
+            break(err)
+        EndIF        
+
+        oIde    := oXML:_NFEPROC:_NFE:_INFNFE:_IDE
+        oEmit   := oXML:_NFEPROC:_NFE:_INFNFE:_EMIT
+        oItens  := oXML:_NFEPROC:_NFE:_INFNFE:_DET          
+        aItens  := if(valtype(oItens) == 'O',{oItens},oItens)
+        nItens  := Len(aItens) 
+
+        cCNPJ   := oEmit:_CNPJ:TEXT
+        cNome   := oEmit:_XNOME:TEXT
+        
+        IF type('oXML:_NFEPROC:_NFE:_INFNFE:_INFADIC:_INFCPL:TEXT') == 'C'
+            cInfCompl := oXML:_NFEPROC:_NFE:_INFNFE:_INFADIC:_INFCPL:TEXT
+        EndIF        
+
+        IF nOpc == 1
+            IF !SA2->(dbSetOrder(3),dbSeek(xFilial(alias())+cCNPJ))
+                err:description := 'FORNECEDOR CNPJ: ' + cCNPJ + CRLF + 'NOME: ' + cNome + CRLF + 'MENSAGEM: FORNECEDOR NAO ENCONTRADO!'
+                break(err)
+            EndIF
+        Else
+            IF !SA1->(dbSetOrder(3),dbSeek(xFilial(alias())+cCNPJ))
+                err:description := 'CLIENTE CNPJ: ' + cCNPJ + CRLF + 'NOME: ' + cNome + CRLF + 'MENSAGEM: CLIENTE NAO ENCONTRADO!'
+                break(err)
+            EndIF        
+        EndIF
+
+        xItens               := array(0)
+        
+        For x := 1 To nItens
+
+            oItem            := aItens[x]
+            oImposto         := oItem:_IMPOSTO
+            oProduto         := oItem:_PROD
+
+            jItem            := jsonObject():new()
+            jItem['EAN'     ]:= oProduto:_CEAN:TEXT
+            jItem['COD'     ]:= oProduto:_CPROD:TEXT
+            jItem['DESC'    ]:= oProduto:_XPROD:TEXT
+            jItem['NCM'     ]:= oProduto:_NCM:TEXT
+            jItem['CFOP'    ]:= oProduto:_CFOP:TEXT
+            jItem['QUANT'   ]:= val(oProduto:_QCOM:TEXT)
+            jItem['PRECO'   ]:= val(oProduto:_VUNCOM:TEXT)
+            jItem['VALOR'   ]:= val(oProduto:_VPROD:TEXT)
+            jItem['CODERP'  ]:= ''
+            jItem['LOCAL'   ]:= ''
+            jItem['PEDIDO'  ]:= if(type('oProduto:_XPED:TEXT'    ) == 'C',oProduto:_XPED:TEXT    ,'')
+            jItem['ITEMPED' ]:= if(type('oProduto:_NITEMPED:TEXT') == 'C',oProduto:_NITEMPED:TEXT,'')
+            jItem['TES'     ]:= ''
+            jItem['OPERAC'  ]:= ''
+
+            IF nOpc == 1
+                IF SA5->(dbSetOrder(RetOrder(alias(),'A5_FILIAL+A5_FORNECE+A5_LOJA+A5_CODPRF')),dbSeek(xFilial(alias())+SA2->(A2_COD+A2_LOJA)+LEFT(oProduto:_CPROD:TEXT,TAMSX3('A5_CODPRF')[1])))
+                    jItem['CODERP']:= SA5->A5_PRODUTO
+                    jItem['LOCAL' ]:= posicione('SB1',1,xFilial("SB1")+SA5->A5_PRODUTO,'B1_LOCPAD')
+                    jItem['DESC'  ]:= posicione('SB1',1,xFilial("SB1")+SA5->A5_PRODUTO,'B1_DESC'  )
+                EndIF     
+            Else
+                IF SA7->(dbSetOrder(RetOrder(alias(),'A7_FILIAL+A7_CLIENTE+A7_LOJA+A7_CODCLI')),dbSeek(xFilial(alias())+SA1->(A1_COD+A1_LOJA)+LEFT(oProduto:_CPROD:TEXT,TAMSX3('A7_CODCLI')[1])))
+                    jItem['CODERP']:= SA7->A7_PRODUTO
+                    jItem['LOCAL' ]:= posicione('SB1',1,xFilial("SB1")+SA7->A7_PRODUTO,'B1_LOCPAD')
+                    jItem['DESC'  ]:= posicione('SB1',1,xFilial("SB1")+SA7->A7_PRODUTO,'B1_DESC'  )
+                EndIF
+            EndIF                       
+            
+            aadd(xItens,jItem)
+
+        Next
+
+        x                         := 0
+        
+        jEmit                     := jsonObject():new()
+        jEmit['entidade']         := if(nOpc == 1,'SA2'             ,'SA1'          )
+        jEmit['tiponota']         := if(nOpc == 1,"N"               ,"B"            )
+        jEmit['codigo'  ]         := if(nOpc == 1,SA2->A2_COD       ,SA1->A1_COD    )
+        jEmit['loja'    ]         := if(nOpc == 1,SA2->A2_LOJA      ,SA1->A1_LOJA   )
+        jEmit['nome'    ]         := if(nOpc == 1,SA2->A2_NOME      ,SA1->A1_NOME   )
+        jEmit['cnpj'    ]         := if(nOpc == 1,SA2->A2_CGC       ,SA1->A1_CGC    )
+        jEmit['condicao']         := if(nOpc == 1,SA2->A2_COND      ,SA1->A1_COND   )
+        jEmit['natureza']         := if(nOpc == 1,SA2->A2_NATUREZ   ,SA1->A1_NATUREZ)
+        jEmit['nota'    ]         := oIDE:_NNF:TEXT
+        jEmit['serie'   ]         := oIDE:_SERIE:TEXT
+        jEmit['emissao' ]         := STOD(STRTRAN(LEFT(oIDE:_DHEMI:TEXT,10),"-",""))
+        jEmit['horanfe' ]         := SUBSTR(oIDE:_DHEMI:TEXT,12,8)
+        jEmit['operacao']         := UPPER(oIDE:_NATOP:TEXT)
+        jEmit['infcompl']         := cInfCompl
+        jEmit['chavenfe']         := cChaveNFE
+
+        IF fnGeraArq()
+            fnMostraTela()
+        EndIF
+
+        IF valtype(oTempCab) == 'O'
+            oTempCab:delete()
+            oTempCab:= nil
+        EndIF
+
+        IF valtype(oTempItens) == 'O'
+            oTempItens:delete()
+            oTempItens:= nil
+        EndIF
+
+    RECOVER 
+
+        IF !empty(err:description)
+            cMsgErr         := alltrim(err:description)
+            IF !empty(err:errorstack)
+                cMsgErr     += CRLF + LEFT(err:errorstack,500)
+            EndIF
+            fwAlertError(cMsgErr,'')
+        EndIF
+
+    END SEQUENCE
+
+Return 
+
+/*/{Protheus.doc} fnMostraTela
+    Funcao para exibir tela com os registros para conferência.
+    @type  Static Function
+    @author Klaus Wolfgram
+    /*/
+Static Function fnMostraTela()
+
+    Local cTitulo   := ''
+    Local oDlg      := nil 
+    Local oGet      := nil
+    Local oBtn      := nil
+    Local nOpcao    := 0
+    Local x
+
+    Private aHeader := array(0)
+    Private aCols   := array(0)     
+
+    Private cDoc    := ''
+    Private cSerie  := ''
+    Private dEmissao:= ddatabase
+
+    cTitulo         := 'Itens da nota fiscal'
+
+    For x := 1 To Len(aFieldsItens)
+        cCampo      := aFieldsItens[x,1]
+        aadd(aHeader,{getSX3Cache(cCampo,'X3_TITULO'),getSX3Cache(cCampo,'X3_CAMPO'),getSX3Cache(cCampo,'X3_PICTURE'),getSX3Cache(cCampo,'X3_TAMANHO'),getSX3Cache(cCampo,'X3_DECIMAL'),'',.T.,getSX3Cache(cCampo,'X3_TIPO'),'',''})
+    Next
+
+    While !(cTempItens)->(eof())
+
+        aLinha := {}
+        
+        For x := 1 To Len(aFieldsItens)
+            aadd(aLinha,(cTempItens)->(&(aFieldsItens[x,1])))
+        Next
+
+        aadd(aLinha,.F.)
+        aadd(aCols,aLinha)
+
+        (cTempItens)->(dbSkip())
+
+    Enddo
+
+    oDlg    := tDialog():new(0,0,370,1050,cTitulo,,,,,CLR_BLACK,CLR_WHITE,,,.T.)  
+    oGet    := msNewGetDados():new(010,010,160,520,GD_UPDATE,"allWaysTrue()","allWaysTrue()",Nil,Nil,0,9999,"allWaysTrue()",Nil,"allWaysTrue()",oDlg,aHeader,aCols,,)    
+    oBtn    := tButton():new(170,400,"Cancelar"	,oDlg,{||nOpcao := 0, oDlg:end()	},50,12,,,,.T.,,'Cancelar'	)
+	oBtn    := tButton():new(170,470,"Confirmar",oDlg,{||nOpcao := 1, oDlg:end()	},50,12,,,,.T.,,'Confirmar' )
+    oDlg:Activate(,,,.T.,,)
+
+    IF nOpcao <> 1
+        return
+    EndIF
+
+    aCols   := oGet:aCols
+    aCab    := array(0)
+    aItem   := array(0)
+    aItens  := array(0)
+
+    For x := 1 To Len(aCols)
+
+        aLinha   := aCols[x]
+        cDoc     := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'D1_DOC'    })]
+        cSerie   := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'D1_SERIE'  })]
+        dEmissao := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'D1_EMISSAO'})]
+        cTipo    := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'D1_TIPO'   })]
+        cItem    := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'D1_ITEM'   })]
+        cEspecie := "SPED"
+        cCliFor  := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'D1_FORNECE'})]
+        cLoja    := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'D1_LOJA'   })]
+        cProduto := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'D1_COD'    })]
+        cCodPrf  := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'A5_CODPRF' })]
+        nQuant   := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'D1_QUANT'  })]
+        nPreco   := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'D1_VUNIT'  })]
+        nTotal   := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'D1_TOTAL'  })]
+        cCFOP    := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'D1_CF'     })]
+
+        IF !empty(cProduto)
+            IF SB1->(dbSetOrder(1),dbSeek(xFilial(alias())+cProduto))
+                IF lFornecedor
+                    IF !SA5->(dbSetOrder(RetOrder(alias(),'A5_FILIAL+A5_FORNECE+A5_LOJA+A5_CODPRF')),dbSeek(xFilial(alias())+cCliFor+cLoja+cCodPrf))
+                        SA5->(reclock(alias(),.T.))
+                            SA5->A5_FILIAL   := xFilial('SA5')
+                            SA5->A5_FORNECE  := SA2->A2_COD
+                            SA5->A5_LOJA     := SA2->A2_LOJA
+                            SA5->A5_NOMEFOR  := SA2->A2_NOME
+                            SA5->A5_PRODUTO  := SB1->B1_COD
+                            SA5->A5_NOMPROD  := SB1->B1_DESC                            
+                            SA5->A5_CODPRF   := cCodPrf
+                        SA5->(msunlock())
+                    EndIF
+                Else
+
+                    IF empty(aCab)
+                        aadd(aCab,{"F1_FORMUL"  ,"N"       ,})
+                        aadd(aCab,{"F1_TIPO"    ,cTipo     ,})
+                        aadd(aCab,{"F1_DOC"     ,cDoc      ,})
+                        aadd(aCab,{"F1_FORNECE" ,cCliFor   ,})
+                        aadd(aCab,{"F1_LOJA"    ,cLoja     ,})
+                        aadd(aCab,{"F1_EMISSAO" ,dEmissao  ,})
+                        aadd(aCab,{"F1_DTDIGIT" ,ddatabase ,})
+                        aadd(aCab,{"F1_ESPECIE" ,"SPED"    ,})
+                        aadd(aCab,{"F1_COND"    ,"001"     ,})
+                        aadd(aCab,{"F1_CHVNFE"  ,cChaveNFE ,})
+                    EndIF  
+
+                    IF !SA7->(dbSetOrder(RetOrder(alias(),'A7_FILIAL+A7_CLIENTE+A7_LOJA+A7_CODCLI')),dbSeek(xFilial(alias())+SA1->(A1_COD+A1_LOJA)+cCodPrf))
+                        SA7->(dbSetOrder(1),reclock(alias(),.T.))
+                            SA7->A7_FILIAL   := xFilial('SA7')
+                            SA7->A7_CLIENTE  := SA1->A1_COD
+                            SA7->A7_LOJA     := SA1->A1_LOJA
+                            SA7->A7_PRODUTO  := SB1->B1_COD
+                            SA7->A7_DESCCLI  := SB1->B1_DESC                            
+                            SA7->A7_CODCLI   := cCodPrf                   
+                        SA7->(msunlock())
+                    EndIF
+
+                    aItem := {}
+                    aadd(aItem,{"D1_ITEM" , cItem                                    , NIL})
+                    aadd(aItem,{"D1_COD"  , SB1->B1_COD                              , NIL})
+                    aadd(aItem,{"D1_UM"   , SB1->B1_UM                               , NIL})
+                    aadd(aItem,{"D1_LOCAL", IF(empty(cLocal),SB1->B1_LOCPAD,cLocal)  , NIL})
+                    aadd(aItem,{"D1_QUANT", nQuant                                   , NIL})
+                    aadd(aItem,{"D1_VUNIT", nPreco                                   , NIL})
+                    aadd(aItem,{"D1_TOTAL", nTotal                                   , NIL})
+                    aadd(aItem,{"D1_CF"   , cCFOP                                    , NIL})
+
+                    aAdd(aItens,aItem) 
+
+                EndIF
+
+            EndIF
+
+        EndIF
+
+    Next
+
+    IF lFornecedor
+
+        cArqXML := strtran(cArqXML,'\xmlnfe\' + cChaveNFE + '\',getMV('MV_NGINN'))
+        memowrite(cArqXML,cBufferXML)
+
+        sleep(2000)     //-- aguarda dois segundos
+
+        colautoread()   //-- Grava arquivos na tabela CKOCOL
+
+        sleep(2000)     //-- aguarda mais dois segundos
+
+        schedcomcol()   //-- Grava os registros nas tabelas SDS e SDT
+
+        //-- Filtro de notas a serem exibidas
+        cDoc            := strzero(val(cDoc),9)
+
+        setMVValue('MTA140I','MV_PAR01',cDoc        )
+        setMVValue('MTA140I','MV_PAR02',cDoc        )
+        setMVValue('MTA140I','MV_PAR03',cSerie      )
+        setMVValue('MTA140I','MV_PAR04',cSerie      )
+//      setMVValue('MTA140I','MV_PAR05',cCliFor     )
+//      setMVValue('MTA140I','MV_PAR06',cCliFor     )
+//      setMVValue('MTA140I','MV_PAR07',dEmissao    )
+//      setMVValue('MTA140I','MV_PAR08',dEmissao    )        
+
+        comxcol()       //-- mostra a tela do monitor
+
+    Else
+
+        IF !empty(aCab) .and. !empty(aItens)
+
+            lMsErroAuto := .F.
+            msExecAuto({|x,y| mata140(aCab,aItens,3)})
+
+            IF lMsErroAuto
+                mostraerro()
+            EndIF
+
+        EndIF
+
+    EndIF
+
+Return 
+
+/*/{Protheus.doc} fnGeraArq
+    Gera o arquivo temporario com os dados do cabecalho da nota fiscal que sera importada.
+    @type  Static Function
+    @author Klaus Wolfgram
+    @since 23/02/2026
+    @version 1.0
+    /*/
+Static Function fnGeraArq()
+
+    Local x                                   as Numeric
+
+    aFieldsCab                                := array(0)
+    aFieldsItens                              := array(0)
+
+    cCampo                                    := "F1_DOC"     ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "F1_SERIE"   ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "F1_FORNECE" ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "F1_LOJA"    ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "A2_NOME"    ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "A2_CGC"     ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "F1_EMISSAO" ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "F1_TIPO"    ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "F1_ESPECIE" ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "F1_EMINFE"  ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "F1_HORNFE"  ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "F1_CHVNFE"  ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "F1_COND"    ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "F1_MENNOTA" ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+//  cCampo                                    := "F1_YCODNAT" ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    
+    cCampo                                    := "D1_DOC"     ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "D1_SERIE"   ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "D1_FORNECE" ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "D1_LOJA"    ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "D1_TIPO"    ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})    
+    cCampo                                    := "D1_ITEM"    ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})    
+    cCampo                                    := "D1_EMISSAO" ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "D1_PEDIDO"  ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "D1_ITEMPC"  ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})    
+    cCampo                                    := "D1_COD"     ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "D1_LOCAL"   ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})    
+    cCampo                                    := "A5_CODPRF"  ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "B1_POSIPI"  ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "B1_DESC"    ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "D1_QUANT"   ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "D1_VUNIT"   ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    cCampo                                    := "D1_TOTAL"   ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})  
+    cCampo                                    := "D1_CF"      ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})  
+
+    cTempCab                                  := getNextAlias()
+    oTempCab                                  := fwTemporaryTable():new(cTempCab)
+    oTempCab:setFields(aFieldsCab)
+    oTempCab:addIndex("1", {"F1_DOC","F1_SERIE","F1_FORNECE","F1_LOJA","F1_TIPO"})
+    oTempCab:create()
+
+    (cTempCab)->(reclock(alias(),.T.))
+        (cTempCab)->F1_TIPO                   := jEmit['tiponota']
+        (cTempCab)->F1_FORNECE                := jEmit['codigo'  ]
+        (cTempCab)->F1_LOJA                   := jEmit['loja'    ]
+        (cTempCab)->A2_NOME                   := jEmit['nome'    ]
+        (cTempCab)->A2_CGC                    := jEmit['cnpj'    ]
+        (cTempCab)->F1_COND                   := jEmit['condicao']
+//      (cTempCab)->F1_YCODNAT                := jEmit['natureza']
+        (cTempCab)->F1_DOC                    := jEmit['nota'    ]
+        (cTempCab)->F1_SERIE                  := jEmit['serie'   ]
+        (cTempCab)->F1_EMISSAO                := jEmit['emissao' ]
+        (cTempCab)->F1_EMINFE                 := jEmit['emissao' ]
+        (cTempCab)->F1_HORNFE                 := jEmit['horanfe' ]
+        (cTempCab)->F1_MENNOTA                := jEmit['infcompl']
+        (cTempCab)->F1_CHVNFE                 := jEmit['chavenfe']
+    (cTempCab)->(msunlock())
+
+    cTempItens          := getNextAlias()
+    oTempItens          := fwTemporaryTable():new(cTempItens)
+    oTempItens:setFields(aFieldsItens)
+    oTempItens:addIndex("1", {"D1_DOC","D1_SERIE","D1_FORNECE","D1_LOJA","D1_TIPO"})
+    oTempItens:create()    
+
+    For x := 1 To Len(xItens)
+        
+        jItem                                 := xItens[x]
+        cPedido                               := if(empty(jItem['PEDIDO'  ]),'',STRZERO(VAL(jItem['PEDIDO' ]),TAMSX3('C7_NUM' )[1]))
+        cItemPed                              := if(empty(jItem['ITEMPED' ]),'',STRZERO(VAL(jItem['ITEMPED']),TAMSX3('C7_ITEM')[1]))
+        cProduto                              := space(tamSX3('B1_COD')[1])
+
+        IF !empty(cPedido)
+            IF SC7->(dbSetOrder(1),dbSeek(xFilial(alias())+cPedido+cItemPed))
+                jItem['CODERP' ]              := SC7->C7_PRODUTO
+                jItem['LOCAL'  ]              := SC7->C7_LOCAL
+            EndIF
+        EndIF
+
+        jItem['PEDIDO' ]                      := cPedido
+        jItem['ITEMPED']                      := cItemPed        
+
+        (cTempItens)->(reclock(alias(),.T.))
+            (cTempItens)->D1_DOC              := (cTempCab)->F1_DOC               
+            (cTempItens)->D1_SERIE            := (cTempCab)->F1_SERIE             
+            (cTempItens)->D1_FORNECE          := (cTempCab)->F1_FORNECE           
+            (cTempItens)->D1_LOJA             := (cTempCab)->F1_LOJA              
+            (cTempItens)->D1_TIPO             := (cTempCab)->F1_TIPO                          
+            (cTempItens)->D1_EMISSAO          := (cTempCab)->F1_EMISSAO                           
+            (cTempItens)->D1_ITEM             := strzero(x,TAMSX3('D1_ITEM')[1])   
+            (cTempItens)->D1_PEDIDO           := jItem['PEDIDO'  ]                
+            (cTempItens)->D1_ITEMPC           := jItem['ITEMPED' ]                               
+            (cTempItens)->D1_COD              := jItem['CODERP'  ]                           
+            (cTempItens)->D1_LOCAL            := jItem['LOCAL'   ]                
+            (cTempItens)->A5_CODPRF           := jItem['COD'     ]                
+            (cTempItens)->B1_DESC             := jItem['DESC'    ]                
+            (cTempItens)->B1_POSIPI           := jItem['NCM'     ]                
+            (cTempItens)->D1_QUANT            := jItem['QUANT'   ]                
+            (cTempItens)->D1_VUNIT            := jItem['PRECO'   ]                
+            (cTempItens)->D1_TOTAL            := jItem['VALOR'   ]                
+        (cTempItens)->(msunlock())
+
+    Next
+
+    (cTempItens)->(dbGoTop())
+
+Return .T.
+
+/*/{Protheus.doc} U_BAIXARXML
+    Programa para baixar o XML
+    @type  Function
+    @author Klaus Wolfgram
+    @since 27/01/2026
     @version 1.0
 
-    custom.sigacom.mde.U_GETXML()
+    custom.sigacom.mde.U_BAIXARXML(C00->C00_CHVNFE)
     /*/
-Function U_GETXML(cChaveNFE as Character)
-
-    Local err               as object
+Function U_BAIXARXML(cParam)
     
     Local bLastError        as codeblock
     Local cMsgErr           as character
-    Local cURL              as Character
-    Local cIdent            as Character
-    Local cAmbiente         as Character
-    Local cArqXML           as Character
 
     Local lRPC              as Logical
-    Local x                 as Numeric
 
-    Private cChave          as Character
-    Private oWS             as Object
-    Private oXML            as Object
+    private err             as Object
+    private cTarget         as Character
+    private cTargetL        as Character
+    private cChaveNFE       as Character
+    private cArqXML         as Character
     
     err                     := errorClass():new()
     bLastError              := errorblock({|e| err := e, break(e)})
@@ -39,83 +558,38 @@ Function U_GETXML(cChaveNFE as Character)
         lRPC                := .T.
     EndIF
 
+    IF empty(cParam) .and. !isBlind()
+        cParam              := alltrim(fwInputBox('Informe a chave da NFE'))
+        IF !empty(cParam)
+            C00->(dbSetOrder(1),dbSeek(xFilial(alias())+cParam))
+        EndIF
+    EndIF    
+
     BEGIN SEQUENCE
 
-        cURL		        := padr(getNewPar("MV_SPEDURL","http://"),250)
-        cChave              := if(empty(cChaveNFE),if(isBlind(),'32260139316120000138550010000004801011912419',fwInputBox('Chave NFE')),cChaveNFE)
-        cIdent              := getIdEnt()
+        cChaveNFE           := if(empty(cParam),C00->C00_CHVNFE,cParam)
+        cTarget             := "\xmlnfe\" + cChaveNFE+ '\'
+        cArqXML             := cTarget + cChaveNFE + '.xml'
 
-        oWs                 := WSMANIFESTACAODESTINATARIO():new()
-        oWs:cUserToken      := "TOTVS"
-        oWs:cIDENT	        := cIdEnt
-        oWs:cAMBIENTE	    := ""
-        oWs:cVERSAO         := ""
-        oWs:_URL            := AllTrim(cURL)+"/MANIFESTACAODESTINATARIO.apw" 
-        oWs:CONFIGURARPARAMETROS()
-        
-        cAmbiente		    := oWs:OWSCONFIGURARPARAMETROSRESULT:CAMBIENTE 
-        
-        oWs:cUserToken      := "TOTVS"
-        oWs:cIDENT	        := cIdEnt
-        oWs:cAMBIENTE	    := cAmbiente
-        
-        oWs:_URL            := AllTrim(cURL)+"/MANIFESTACAODESTINATARIO.apw"    
-        oWs:oWSDOCUMENTOS:oWSDOCUMENTO  := MANIFESTACAODESTINATARIO_ARRAYOFBAIXARDOCUMENTO():new()
-        aadd(oWs:oWSDOCUMENTOS:oWSDOCUMENTO:oWSBAIXARDOCUMENTO,MANIFESTACAODESTINATARIO_BAIXARDOCUMENTO():new())
-        oWs:oWSDOCUMENTOS:oWSDOCUMENTO:oWSBAIXARDOCUMENTO[1]:CCHAVE := cChave
+        IF !fnGetXML()
+            break(err)
+        EndIF
 
-        IF oWs:BAIXARXMLDOCUMENTOS()
-			IF type("oWs:OWSBAIXARXMLDOCUMENTOSRESULT:OWSDOCUMENTORET:OWSBAIXARDOCUMENTORET") <> "U"
-				IF type("oWs:OWSBAIXARXMLDOCUMENTOSRESULT:OWSDOCUMENTORET:OWSBAIXARDOCUMENTORET") == "A"
-					aXmlRet := oWs:OWSBAIXARXMLDOCUMENTOSRESULT:OWSDOCUMENTORET:OWSBAIXARDOCUMENTORET
-				Else 
-					aXmlRet := {oWs:OWSBAIXARXMLDOCUMENTOSRESULT:OWSDOCUMENTORET:OWSBAIXARDOCUMENTORET}
-				EndIF
-			EndIF      
-        EndIF  
-
-        For x := 1 To Len(aXmlRet)
+        IF File(cArqXML)
             
-            oXML        := aXmlRet[x]
-            xZipNota    := oXML:cNFEPROCZIP
-            cDirZip     := "\xmlnfe\" + oXML:cChave + "\zip\"
-            cDirXML     := "\xmlnfe\" + oXML:cChave + "\xml\"
-            
-            IF !existdir(cDirZip)
-                fwMakedir(cDirZip)
+            cBufferXML      := memoread(cArqXML)
+
+            cTargetL        := 'C:\Temp\_XMLNFE\'
+
+            IF !existDir(cTargetL)
+                fwMakeDir(cTargetL)
             EndIF
 
-            IF !existdir(cDirXML)
-                fwMakedir(cDirXML)
-            EndIF            
+            memoWrite(cTargetL + cChaveNFE + '.xml',cBufferXML)
+            
+            fwAlertSuccess('Arquivo: ' + cTargetL + cChaveNFE + '.xml','')
 
-            IF memowrite(cDirZip + oXML:cChave + ".gz",oXML:cNFEPROCZIP)
-                
-                lret    := gzDecomp(cDirZip + oXML:cChave + ".gz",cDirXML)
-                aFiles  := directory(cDirXML + "*.*",,,.F.)
-                
-                IF Len(aFiles) > 0
-                
-                    cArqXML := cDirXML + aFiles[1,1]
-                
-                    IF File(cArqXML)
-
-                        fRename(cArqXML,cArqXML+'.xml')
-
-                        IF File(cArqXML+'.xml')
-                            cArqXML := cArqXML + '.xml'
-                            fnValidXML(cArqXML)
-                        Else
-                            cArqXML := ''
-                        EndIF
-
-                    EndIF
-
-                EndIF
-
-            EndIF
-
-        Next
+        EndIF
 
     RECOVER
 
@@ -135,12 +609,105 @@ Function U_GETXML(cChaveNFE as Character)
 
     IF lRPC
         rpcClearEnv()
-    EndIF
+    EndIF  
 
 Return 
 
-static Function valatrib(atributo)
-Return (type(atributo) )
+/*/{Protheus.doc} fnGetXML
+    Executa o download do arquivo de XML de acordo com a chave informada no parametro.
+    @type  Static Function
+    @author Klaus Wolfgram
+    @since 28/01/2026
+    @version 1.0
+/*/
+Static Function fnGetXML()
+
+    Local cURL              as Character
+    Local cIdent            as Character
+    Local cAmbiente         as Character
+    Local cArqXML           as Character
+    Local x                 as Numeric
+    
+    Private cChave          as Character
+    Private oWS             as Object
+    Private oXML            as Object
+
+    cArqXML                 := ''
+    x                       := 0
+
+    cURL		            := padr(getNewPar("MV_SPEDURL","http://"),250)
+    cChave                  := if(empty(cChaveNFE),if(isBlind(),'32260139316120000138550010000004801011912419',fwInputBox('Chave NFE')),cChaveNFE)
+    cIdent                  := getIdEnt()
+
+    oWs                     := WSMANIFESTACAODESTINATARIO():new()
+    oWs:cUserToken          := "TOTVS"
+    oWs:cIDENT	            := cIdEnt
+    oWs:cAMBIENTE	        := ""
+    oWs:cVERSAO             := ""
+    oWs:_URL                := AllTrim(cURL)+"/MANIFESTACAODESTINATARIO.apw" 
+    oWs:CONFIGURARPARAMETROS()
+        
+    cAmbiente		        := oWs:OWSCONFIGURARPARAMETROSRESULT:CAMBIENTE 
+        
+    oWs:cUserToken          := "TOTVS"
+    oWs:cIDENT	            := cIdEnt
+    oWs:cAMBIENTE	        := cAmbiente
+    oWs:_URL                := AllTrim(cURL)+"/MANIFESTACAODESTINATARIO.apw"    
+    oWs:oWSDOCUMENTOS:oWSDOCUMENTO  := MANIFESTACAODESTINATARIO_ARRAYOFBAIXARDOCUMENTO():new()
+    aadd(oWs:oWSDOCUMENTOS:oWSDOCUMENTO:oWSBAIXARDOCUMENTO,MANIFESTACAODESTINATARIO_BAIXARDOCUMENTO():new())
+    oWs:oWSDOCUMENTOS:oWSDOCUMENTO:oWSBAIXARDOCUMENTO[1]:CCHAVE := cChave
+
+    aXmlRet             := {}
+
+    IF oWs:BAIXARXMLDOCUMENTOS()
+		IF type("oWs:OWSBAIXARXMLDOCUMENTOSRESULT:OWSDOCUMENTORET:OWSBAIXARDOCUMENTORET") <> "U"
+			IF type("oWs:OWSBAIXARXMLDOCUMENTOSRESULT:OWSDOCUMENTORET:OWSBAIXARDOCUMENTORET") == "A"
+				aXmlRet := oWs:OWSBAIXARXMLDOCUMENTOSRESULT:OWSDOCUMENTORET:OWSBAIXARDOCUMENTORET
+			Else 
+				aXmlRet := {oWs:OWSBAIXARXMLDOCUMENTOSRESULT:OWSDOCUMENTORET:OWSBAIXARDOCUMENTORET}
+			EndIF
+		EndIF      
+    EndIF  
+
+    IF empty(aXmlRet)
+        err:description := 'Nenhum XML encontrado.'
+        return .F.
+    EndIF    
+
+    xNfeProcZip         := aXmlRet[1]:cNFEPROCZIP
+
+    IF !existDir(cTarget)
+        IF !fwMakeDir(cTarget)
+            err:description := 'Impossivel criar o diretorio de destino do XML'
+            return .F.
+        EndIF
+    EndIF
+
+    IF !memowrite(cTarget + cChaveNFE + '.gz',xNfeProcZip)
+        err:description := 'Erro ao gravar o arquivo XML'
+        return .F.
+    EndIF
+
+    IF gzDecomp(cTarget + cChaveNFE + '.gz',cTarget)
+        aFiles  := directory(cTarget + "*.*",,,.F.)
+        IF Len(aFiles) > 0
+            For x := 1 To Len(aFiles)
+                cArqXML := cTarget + aFiles[x,1]
+                IF lower(right(cArqXML,2)) == 'gz'
+                    fErase(cArqXML)
+                    Loop
+                EndIF
+                IF file(cArqXML)
+                    fRename(cArqXML,cArqXML+'.xml')
+                    cArqXML := cArqXML + '.xml'
+                Else
+                    return .F.
+                EndIF
+            Next
+        EndIF
+    EndIF
+    
+Return .T.
 
 Static Function getIdEnt
 
@@ -151,15 +718,15 @@ Static Function getIdEnt
 
     oWS                        := wsSPEDAdm():new()
     oWS:cUSERTOKEN             := "TOTVS"
-    oWS:oWSEMPRESA:cCNPJ       := iif(SM0->M0_TPINSC==2 .Or. empty(SM0->M0_TPINSC),SM0->M0_CGC,"")
+    oWS:oWSEMPRESA:cCNPJ       := iif(SM0->M0_TPINSC==2 .or. empty(SM0->M0_TPINSC),SM0->M0_CGC,"")
     oWS:oWSEMPRESA:cCPF        := iif(SM0->M0_TPINSC==3,SM0->M0_CGC,"")
     oWS:oWSEMPRESA:cIE         := SM0->M0_INSC
     oWS:oWSEMPRESA:cIM         := SM0->M0_INSCM
     oWS:oWSEMPRESA:cNOME       := SM0->M0_NOMECOM
     oWS:oWSEMPRESA:cFANTASIA   := SM0->M0_NOME
-    oWS:oWSEMPRESA:cENDERECO   := FisGetEnd(SM0->M0_ENDENT)[1]
-    oWS:oWSEMPRESA:cNUM        := FisGetEnd(SM0->M0_ENDENT)[3]
-    oWS:oWSEMPRESA:cCOMPL      := FisGetEnd(SM0->M0_ENDENT)[4]
+    oWS:oWSEMPRESA:cENDERECO   := fisGetEnd(SM0->M0_ENDENT)[1]
+    oWS:oWSEMPRESA:cNUM        := fisGetEnd(SM0->M0_ENDENT)[3]
+    oWS:oWSEMPRESA:cCOMPL      := fisGetEnd(SM0->M0_ENDENT)[4]
     oWS:oWSEMPRESA:cUF         := SM0->M0_ESTENT
     oWS:oWSEMPRESA:cCEP        := SM0->M0_CEPENT
     oWS:oWSEMPRESA:cCOD_MUN    := SM0->M0_CODMUN
@@ -168,970 +735,24 @@ Static Function getIdEnt
     oWS:oWSEMPRESA:cMUN        := SM0->M0_CIDENT
     oWS:oWSEMPRESA:cCEP_CP     := Nil
     oWS:oWSEMPRESA:cCP         := Nil
-    oWS:oWSEMPRESA:cDDD        := Str(FisGetTel(SM0->M0_TEL)[2],3)
-    oWS:oWSEMPRESA:cFONE       := alltrim(Str(FisGetTel(SM0->M0_TEL)[3],15))
-    oWS:oWSEMPRESA:cFAX        := alltrim(Str(FisGetTel(SM0->M0_FAX)[3],15))
-    oWS:oWSEMPRESA:cEMAIL      := UsrRetMail(RetCodUsr())
+    oWS:oWSEMPRESA:cDDD        := Str(fisGetTel(SM0->M0_TEL)[2],3)
+    oWS:oWSEMPRESA:cFONE       := alltrim(Str(fisGetTel(SM0->M0_TEL)[3],15))
+    oWS:oWSEMPRESA:cFAX        := alltrim(Str(fisGetTel(SM0->M0_FAX)[3],15))
+    oWS:oWSEMPRESA:cEMAIL      := usrRetMail(retCodUsr())
     oWS:oWSEMPRESA:cNIRE       := SM0->M0_NIRE
     oWS:oWSEMPRESA:dDTRE       := SM0->M0_DTRE
     oWS:oWSEMPRESA:cNIT        := iif(SM0->M0_TPINSC==1,SM0->M0_CGC,"")
     oWS:oWSEMPRESA:cINDSITESP  := ""
     oWS:oWSEMPRESA:cID_MATRIZ  := ""
     oWS:oWSOUTRASINSCRICOES:oWSInscricao := SPEDADM_ARRAYOFSPED_GENERICSTRUCT():new()
-    oWS:_URL := alltrim(cURL)+"/SPEDADM.apw"
+    oWS:_URL                   := alltrim(cURL)+"/SPEDADM.apw"
 
     IF oWs:ADMEMPRESAS()
-        cIdEnt  := oWs:cADMEMPRESASRESULT
+        cIdEnt                 := oWs:cADMEMPRESASRESULT
     Else
         aviso("SPED",iif(empty(getWscError(3)),getWscError(1),getWscError(3)),{"Ok"},3)
     EndIF
 
-    restArea(aArea)
+    restarea(aArea)
 
-Return(cIdEnt)
-
-/*/
-Funcao auxiliar para validacao dos arquivos XML.
-Analisa se para cada arquivo selecionado, os cadastros de fornecedor, produto e produto fornecedor estao de acordo.
-Havendo inconsistencias informa ao usuario para que ele possa realizar os devidos ajustes.
-/*/
-Static Function fnValidXML(cArqXML)
-
-    Local lret          := .T.
-
-    Default cTarget     := ''
-    Default aFiles      := {}
-    
-    Private lEmpGrupo   := .F.
-
-    _aValid             := array(0)
-
-    fnProcXML(cArqXML)
-
-    IF empty(_aValid)
-        lret            := fixErrors()
-    EndIF   
-
-    cDirLocal           := 'C:\Temp\XMLNFE\'
-    cArqLocal           := cDirLocal + cChave + '.xml'
-    cNGIN               := alltrim(getMV('MV_NGINN'))
-        
-    IF !existdir(cDirLocal)
-        fwMakedir(cDirLocal)
-    EndIF
-
-    IF cpys2t(cArqXML,cDirLocal)
-        lret            := cpyt2s(cArqLocal,cNGIN)
-    EndIF
-
-    fwAlertInfo('OK','')
-
-return lret
-
-/*/
-Funcao auxiliar para analise de cada arquivo XML.
-Gera uma entrada no array _aValid para cada inconsistencia encontrada no arquivo.
-/*/
-Static Function fnProcXML(cFile)
-
-    Local aItens[0]
-    Local nItens    := x := nRecSA5 := 0
-    Local cXML      := cError := cWarning := cAliasSQL := cCgcFor := cNomFor := cProduto := cPrdFor := ''
-    Local lSA2      := .T.
-    Local aAllFil   := fwLoadSM0()
-
-    Default cFile   := ''
-
-    Private oXML,oItens,oItem
-
-    IF empty(cFile);return;EndIF
-    IF !File(cFile);return;EndIF
-
-    FT_FUSE(cFile);FT_FGOTOP();While !FT_FEOF(); cXML += FT_FREADLN() + CRLF; FT_FSKIP(); Enddo; FT_FUSE(); cXML := strtran(cXML,'<?xml version="1.0" encoding="UTF-8"?>',''); cXML := strtran(cXML,CRLF,'')
-
-    oXML := XMLParser(cXML,'_',@cError,@cWarning)
-
-    IF oXML = Nil
-        fwAlertError('GETXML -> Erro: ' + alltrim(cError))
-        fwAlertError('GETXML -> Erro: ' + alltrim(cWarning))
-        return
-    EndIF
-
-    IF type('oXML:_NFEPROC') <> 'O'
-        return
-    EndIF
-
-    IF type('oXML:_NFEPROC:_NFE') <> 'O'
-        return
-    EndIF        
-
-    cNota   := oXML:_NFEPROC:_NFE:_INFNFE:_IDE:_NNF:TEXT
-    cSerie  := oXML:_NFEPROC:_NFE:_INFNFE:_IDE:_SERIE:TEXT
-    cCgcFor := oXML:_NFEPROC:_NFE:_INFNFE:_EMIT:_CNPJ:TEXT
-    cNomFor := oXML:_NFEPROC:_NFE:_INFNFE:_EMIT:_XNOME:TEXT
-    oFornec := oXML:_NFEPROC:_NFE:_INFNFE:_EMIT
-    oItens  := oXML:_NFEPROC:_NFE:_INFNFE:_DET
-    aItens  := iif(Valtype(oItens) = 'O',{oItens},oItens)
-    nItens  := Len(aItens)
-    
-    lEmpGrupo := .F.
-    
-    For x := 1 To Len(aAllFil)
-        IF alltrim(cCgcFor) == aAllFil[x,18]
-            lEmpGrupo := .T.
-        EndIF
-    Next
-
-    IF !SA2->(dbSetOrder(RetOrder('SA2','A2_FILIAL+A2_CGC')),dbSeek(fwxFilial('SA2')+cCgcFor))
-        aadd(_aValid,{'FORNECEDOR',cCgcFor,cNomFor,oXML,oFornec,cNota,cSerie,cNomFor})
-        lSA2 := .F.
-    Else
-        IF SA2->A2_MSBLQL == '1'
-            aadd(_aValid,{'FORNECEDORBLQ',cCgcFor,cNomFor,oXML,oFornec,cNota,cSerie,cNomFor})
-        EndIF    
-    EndIF    
-
-    For x := 1 To nItens
-
-        oItem       := aItens[x]
-        cPrdFor     := oItem:_PROD:_CPROD:TEXT
-        cProduto    := Upper(oItem:_PROD:_XPROD:TEXT)
-
-        IF !lSA2; aadd(_aValid,{'PRODUTO',cPrdFor,cProduto,oItem,oFornec,cNota,cSerie,cNomFor}); Loop; EndIF    
-
-        cAliasSQL   := GetNextAlias()
-
-        BeginSQL Alias cAliasSQL
-            SELECT R_E_C_N_O_ RECSA5 FROM %Table:sA5% 
-            WHERE D_E_L_E_T_    = ' ' 
-            AND A5_FILIAL       = %Exp:xFilial('SA5')% 
-            AND A5_FORNECE      = %Exp:sA2->A2_COD% 
-            AND A5_LOJA         = %Exp:sA2->A2_LOJA% 
-            AND A5_CODPRF       = %Exp:cPrdFor%
-        EndSQL
-
-        nRecSA5 := 0
-
-        memoWrite('\data\SQL.sql',getLastQuery()[2])
-
-        (cAliasSQL)->(dbEval({|| nRecSA5 := RECSA5}),dbCloseArea())
-        
-        IF nRecSA5 = 0
-        
-            IF !lEmpGrupo
-            
-                aadd(_aValid,{'PRODUTO',cPrdFor,cProduto,oItem,oFornec,cNota,cSerie,cNomFor}) 
-                
-            Else
-            
-                cCodFor := '000001'
-                cLojaFor := '02'
-                cNomeFor := ''
-                cNomePrd := ''
-            
-                SB1->(dbSetOrder(1), dbSeek(xFilial('SB1')+cPrdFor), cNomePrd := B1_DESC)
-                SA2->(dbSetOrder(3), dbSeek(xFilial('SA2')+cCgcFor), cCodFor := A2_COD, cLojaFor := A2_LOJA, cNomeFor := A2_NOME)
-            
-                SA5->(dbSetOrder(1))
-                SA5->(reclock("SA5",.T.))
-                    SA5->A5_FILIAL   := xFilial('SA5')
-                    SA5->A5_FORNECE  := alltrim(cCodFor  )
-                    SA5->A5_LOJA     := alltrim(cLojaFor )
-                    SA5->A5_NOMEFOR  := substr(alltrim(cNomeFor ),1,tamSX3('A5_NOMEFOR')[1])
-                    SA5->A5_CODPRF   := alltrim(cPrdFor)
-                    SA5->A5_PRODUTO  := alltrim(cPrdFor)
-                    SA5->A5_NOMPROD  := substr(cNomePrd,1,tamSX3('A5_NOMPROD')[1])
-                SA5->(msunlock())
-                
-                nRecSA5 := SA5->(recno())
-            
-            EndIF 
-
-        Else
-
-            SA5->(dbSetOrder(1),dbGoTo(nRecSA5))
-            SB1->(dbSetOrder(1),dbSeek(xFilial(alias())+SA5->A5_PRODUTO))
-
-            IF SB1->B1_MSBLQL == '1'
-                aadd(_aValid,{'PRODUTOBLQ',cPrdFor,cProduto,oItem,oFornec,cNota,cSerie,cNomFor}) 
-            EndIF      
-
-        EndIF
-
-    Next x
-
-return
-
-/*/
-Funcao auxiliar para correcao das inconsistencias encontradas nos arquivos.
-Permite o cadastro de fornecedores, produtos e produtoxfornecedor a partir de uma unica tela.
-/*/
-Static Function fixErrors()
-
-    Local oDlg
-    Local oBrw
-    Local oTmp
-    Local lret      := .T.
-
-    Local bDblClick := {|| fDuploClick()}
-    Local aFields[0]
-
-    Local x := 1
-
-    Private cAliasTmp := GetNextAlias()
-
-    IF empty(_aValid); return lret;EndIF
-
-    aadd(aFields,{"NOTA"   ,"C",10,0})
-    aadd(aFields,{"SERIE"  ,"C",03,0})
-    aadd(aFields,{"FORNEC" ,"C",30,0})
-    aadd(aFields,{"CODINC" ,"C",20,0})
-    aadd(aFields,{"CMPINC" ,"C",20,0})
-    aadd(aFields,{"DSCINC" ,"C",60,0})
-    aadd(aFields,{"CODPRO" ,"C",20,0})
-    aadd(aFields,{"INDINC" ,"C",05,0})
-
-    oTmp := fwTemporaryTable():new( cAliasTmp )
-    oTmp:setFields( aFields )
-    oTmp:addIndex("1", {"INDINC"} )
-    oTmp:create()
-
-    dbSelectArea(cAliasTmp)
-
-    aEval(_aValid,{|i| (cAliasTmp)->(reclock(cAliasTmp,.T.),CODINC := i[1],CMPINC := i[2],DSCINC := i[3],INDINC := strzero(x,5),NOTA := i[6], SERIE := i[7], FORNEC := i[8],msunlock()),x++})
-
-    dbGoTop()
-
-    oDlg := tDialog():new(001,100,350,1200	,"Inconsistencias dos arquivos xml"	,,,,,CLR_BLACK,CLR_WHITE,,,.T.)
-    
-    oBrw := msSelBr():new(001,001,590,170,,,,oDlg,,,,,bDblClick,,,,,,,.F.,cAliasTmp,.T.,,.F.,,,)
-    oBrw:addColumn(TCColumn():new('Nota'            ,{|| (cAliasTmp)->NOTA  },,,,'LEFT',,.F.,.F.,,,,.F.,))
-    oBrw:addColumn(TCColumn():new('Serie'           ,{|| (cAliasTmp)->SERIE },,,,'LEFT',,.F.,.F.,,,,.F.,))
-    oBrw:addColumn(TCColumn():new('Fornecedor'      ,{|| (cAliasTmp)->FORNEC},,,,'LEFT',,.F.,.F.,,,,.F.,))
-    oBrw:addColumn(TCColumn():new('Inconsistencia'  ,{|| (cAliasTmp)->CODINC},,,,'LEFT',,.F.,.F.,,,,.F.,))
-    oBrw:addColumn(TCColumn():new('Cod. Registro'   ,{|| (cAliasTmp)->CMPINC},,,,'LEFT',,.F.,.F.,,,,.F.,))
-    oBrw:addColumn(TCColumn():new('Descricao'       ,{|| (cAliasTmp)->DSCINC},,,,'LEFT',,.F.,.F.,,,,.F.,))
-    oBrw:addColumn(TCColumn():new('Cod. Protheus'   ,{|| (cAliasTmp)->CODPRO},,,,'LEFT',,.F.,.F.,,,,.F.,))
-    oBrw:addColumn(TCColumn():new('IndReg'          ,{|| (cAliasTmp)->INDINC},,,,'LEFT',,.F.,.F.,,,,.F.,))
-
-    oDlg:Activate()
-    
-    (cAliasTmp)->(dbGoTop())
-    
-    While !(cAliasTmp)->(eof())
-        IF empty((cAliasTmp)->CODPRO)
-            lret := .F.
-        EndIF    
-        (cAliasTmp)->(dbSkip())
-    Enddo
-
-    oTmp:delete()
-    
-return lret
-
-/*/
-Funcao auxiliar de duplo click do item da tela de inconsistencias
-/*/
-Static Function fDuploClick
-
-    Local lret      := .T.
-    Local cTmpInc   := alltrim((cAliasTmp)->CODINC)
-    Local cPerg     := iif(cTmpInc = 'PRODUTO','GETXMLPRD','GETXMLFOR')
-    Local nOpcao    := 3
-    
-    
-    nOpcao  := aviso(cTmpInc,;
-               'O registro nao foi encontrado no banco de dados de  forma automatica. Deseja selecionar manualmente ou efetuar um cadastro?',;
-                {'Selecionar','Cadastrar','Cancelar'},2)
-
-    CriaPergs()
-    
-    IF nOpcao = 3;return .F.;EndIF
-    IF nOpcao = 1;selecionar(cPerg);Else;Cadastrar();EndIF
-
-return lret
-
-/*/
-Funcao auxiliar para selecao de registro
-/*/
-Static Function selecionar(cPerg)
-
-    Local lPerg := .F.
-
-    lPerg := pergunte(cPerg,.T.)
-    
-    IF !lPerg
-        return
-    EndIF
-    
-    While empty(MV_PAR01);pergunte(cPerg,.T.);Enddo   
-
-    IF 'PRODUTO' $ alltrim((cAliasTmp)->CODINC)
-        IF !SB1->(dbSetOrder(1),dbSeek(xFilial('SB1')+MV_PAR01));fwAlertError('O produto selecionado nao foi encontrado'); _cProduto := '';return .F.;Else; _cProduto := MV_PAR01;EndIF
-    Else
-        IF !SA2->(dbSetOrder(1),dbSeek(xFilial('SA2')+MV_PAR01+MV_PAR02));fwAlertError('O fornecedor nao foi encontrado'); _cFornece := ''; _cLojaFor := '';return .F.;Else; _cFornece := MV_PAR01; _cLojaFor := MV_PAR02; EndIF
-    EndIF
-
-    Gravar()
-
-return
-
-/*/
-Funcao auxiliar para gravar o registro selecionado
-/*/
-Static Function Gravar
-
-    IF alltrim((cAliasTmp)->CODINC) = 'PRODUTO'
-        GrvProd()
-    Else
-        GrvForn()
-    EndIF        
-
-return
-
-/*/
-Funcao auxiliar para gravacao dos dados do produto
-/*/
-Static Function GrvProd
-
-    Local aArea     := (cAliasTmp)->(GetArea())
-    Local nIndArr   := (cAliasTmp)->(val(INDINC))
-    Local oForn     := _aValid[nIndArr,5]
-//  Local oXML      := _aValid[nIndArr,4]
-    Local cCgcFor   := oForn:_CNPJ:TEXT
-    Local cCodFor   := SA2->(dbSetOrder(RetOrder('SA2','A2_FILIAL+A2_CGC')),dbSeek(xFilial('SA2')+cCgcFor),A2_COD )
-    Local cLojaFor  := SA2->(dbSetOrder(RetOrder('SA2','A2_FILIAL+A2_CGC')),dbSeek(xFilial('SA2')+cCgcFor),A2_LOJA)
-    Local cNomeFor  := SA2->(dbSetOrder(RetOrder('SA2','A2_FILIAL+A2_CGC')),dbSeek(xFilial('SA2')+cCgcFor),A2_NOME)
-    Local cAliasSQL := ''
-    Local cSQL      := ''
-    Local nRecSA5   := 0
-
-    IF empty(_cProduto);return .F.;EndIF
-
-    _cTipoReg := (cAliasTmp)->CODINC
-    _cCodReg  := (cAliasTmp)->CMPINC
-
-    cAliasSQL       := GetNextAlias()
-
-    BeginSQL Alias cAliasSQL
-        SELECT * FROM %Table:sA5% 
-        WHERE D_E_L_E_T_    = '' 
-        AND A5_FILIAL       = %Exp:xFilial('SA5')% 
-        AND A5_FORNECE      = %Exp:alltrim(cCodFor)% 
-        AND A5_LOJA         = %Exp:alltrim(cLojaFor)% 
-        AND A5_CODPRF       = %Exp:alltrim(_cCodReg)% 
-        AND A5_PRODUTO      = %Exp:alltrim(_cProduto)%
-    EndSQL
-
-    (cAliasSQL)->(cSQL := GetLastQuery()[2],dbEval({|| nRecSA5 := R_E_C_N_O_}),dbCloseArea())
-//  fwAlertInfo(cSQL)
-
-    IF SA5->(dbSetOrder(1),dbSeek(xFilial('SA5') + cCodFor + cLojaFor + _cProduto))
-        IF !empty(SA5->A5_CODPRF)
-            //fwAlertInfo('Este produto ja foi relacionado ao fornecedor com outra referencia. Não é possível realizar mais de uma referência com mesmo codigo de produto e fornecedor. Faça um novo cadastro de produto','Referência duplicada')
-            IF msgYesNo('Este produto ja foi relacionado ao fornecedor com outro codigo de produto no fornecedor. Deseja substituir por este novo codigo?','Referencia Duplicada')
-                SA5->(reclock('SA5',.F.),A5_CODPRF := _cCodReg, msUnlock())
-                nRecSA5 := SA5->(recno())
-            Else            
-                return
-            EndIF    
-        Else
-            SA5->(Reclock('SA5',.F.),A5_CODPRF := _cCodReg,MsUnlock())
-            nRecSA5 := SA5->(recno())
-        EndIF    
-    EndIF    
-
-    IF nRecSA5 = 0
-        SA5->(dbSetOrder(1),;
-                reclock('SA5',.T.),;
-                    A5_FILIAL   := xFilial('SA5'),;
-                    A5_FORNECE  := alltrim(cCodFor  ),;
-                    A5_LOJA     := alltrim(cLojaFor ),;
-                    A5_NOMEFOR  := substr(alltrim(cNomeFor ),1,tamSX3('A5_NOMEFOR')[1]),;
-                    A5_CODPRF   := substr(alltrim(_cCodReg ),1,tamSX3('A5_CODPRF')[1]),;
-                    A5_PRODUTO  := alltrim(_cProduto),;
-                    A5_NOMPROD  := Posicione('SB1',1,xFilial('SB1')+_cProduto,'substr(alltrim(B1_DESC),1,tamSX3("A5_NOMPROD")[1])'),;
-                msunlock())
-    Else
-        SA5->(dbSetOrder(1),dbGoTo(nRecSA5))        
-    EndIF
-
-    (cAliasTmp)->(reclock(cAliasTmp,.F.),CODPRO := _cProduto,msunlock())
-
-    RestArea(aArea)
-
-return
-
-/*/
-Funcao auxiliar para gravacao dos dados do fornecedor
-/*/
-Static Function GrvForn
-
-    Local aArea := (cAliasTmp)->(GetArea())
-
-    IF empty(_cFornece);return .F.;EndIF
-    IF empty(_cLojaFor);return .F.;EndIF
-
-    _cTipoReg := (cAliasTmp)->CODINC
-    _cCodReg  := (cAliasTmp)->CMPINC   
-
-    (cAliasTmp)->(reclock(cAliasTmp,.F.),CODPRO := _cFornece +'-'+ _cLojaFor,msunlock())
-
-    RestArea(aArea) 
-
-return
-
-/*/
-Funcao auxiliar para cadastro do registro
-/*/
-Static Function Cadastrar
-    iif(alltrim((cAliasTmp)->CODINC) == 'PRODUTO',CadPrd(),CadFor())
-return
-
-/*/
-Funcao auxiliar para cadastro de produto
-/*/
-Static Function CadPrd
-
-    Local aArea     := (cAliasTmp)->(GetArea())
-    Local nIndArr   := val((cAliasTmp)->INDINC)
-    Local nRecSA5   := 0
-    Local oForn     := _aValid[nIndArr,5]
-    Local cCgcFor   := oForn:_CNPJ:TEXT
-    Local lCodFor   := SA2->(dbSetOrder(RetOrder('SA2','A2_FILIAL+A2_CGC')),dbSeek(xFilial('SA2')+cCgcFor))
-    Local aDet      := {} //iif(Valtype(oXML:_NFEPROC:_NFE:_INFNFE:_DET) == 'O',{oXML:_NFEPROC:_NFE:_INFNFE:_DET},oXML:_NFEPROC:_NFE:_INFNFE:_DET)
-    Local oPrd 
-    Local oDlg      := oGrp := oSay := oGet := oBtn := Nil
-//  Local oModel := fwLoadModel('MATA010')
-    Local cAliasSQL := ''
-
-    Local nPrdPeso  := 0 
-    Local nOpca     := 0
-    
-    Private cPrdCod := cPrdPrf := cPrdNCM := cPrdUM := cPrdDes := cPrdCfop := cPrdTipo := cPrdLoc := cPrdOrig := cPrdGrup := cPrdCtb := ''
-    Private oXML    := _aValid[nIndArr,4]
-    Private oGetG, oGetP
-
-    IF type('oXML:_PROD') = 'O'
-        oPrd        := oXML:_PROD
-    Else
-        aDet        := iif(type('oXML:_NFEPROC:_NFE:_INFNFE:_DET') == 'O',{oXML:_NFEPROC:_NFE:_INFNFE:_DET},oXML:_NFEPROC:_NFE:_INFNFE:_DET)
-        aEval(aDet,{|x| if(alltrim(x:_PROD:_CPROD:TEXT) == alltrim((cAliasTmp)->CMPINC),oPrd := x:_PROD,Nil)})
-    EndIF
-            
-    IF Valtype(oPrd) = 'U'
-        return
-    EndIF
-
-//  cCodPrd := Space(tamSX3('B1_COD')[1])
-    cPrdCod := CriaVar('B1_COD',.T.)
-    cPrdCtb := CriaVar('B1_CONTA',.T.)
-    cPrdPrf := oPrd:_CPROD:TEXT    
-    cPrdNCM := oPrd:_NCM:TEXT
-    cPrdUM  := iif(Len(oPrd:_UCOM:TEXT) < 2,Padr(oPrd:_UCOM:TEXT,tamSX3('B1_UM')[1]),oPrd:_UCOM:TEXT) 
-    cPrdDes := Padr(Upper(oPrd:_XPROD:TEXT),tamSX3('B1_DESC')[1])
-    cPrdCfop:= oPrd:_CFOP:TEXT
-    cPrdTipo:= Space(tamSX3('B1_TIPO')[1])
-    cPrdLoc := '01'
-    cPrdOrig:= '0'
-    cPrdGrup:= Space(tamSX3('B1_GRUPO')[1])
-    cPrdTes := Space(tamSX3('B1_TE')[1])
-    nPrdPeso:= 0
-    
-    IF Len(cPrdUM) < 2
-        cPrdUM := Space(tamSX3('B1_UM')[1])
-    EndIF    
-
-    oDlg := tDialog():new(001,001,250,700,"Confirmacao do cadastro",,,,,CLR_BLACK,CLR_WHITE,,,.T.)
-    
-    oGrp := tGroup():new(005,005,100,345,'Dados do Produto',oDlg,CLR_BLACK,CLR_WHITE,.T.)
-
-    oSay := tSay():new(015,010,{|| 'Grupo'      },oGrp,,,,,,.T.)       
-    oSay := tSay():new(015,060,{|| 'Codigo'     },oGrp,,,,,,.T.)         
-    oSay := tSay():new(040,010,{|| 'Descricao'  },oGrp,,,,,,.T.)
-    oSay := tSay():new(040,210,{|| 'Conta Ctb'  },oGrp,,,,,,.T.)
-    oSay := tSay():new(065,010,{|| 'NCM'        },oGrp,,,,,,.T.)
-    oSay := tSay():new(065,060,{|| 'Un. Med.'   },oGrp,,,,,,.T.)
-    oSay := tSay():new(065,110,{|| 'Tipo'       },oGrp,,,,,,.T.)
-    oSay := tSay():new(065,160,{|| 'Loc. Padrao'},oGrp,,,,,,.T.)
-    oSay := tSay():new(065,210,{|| 'Origem'     },oGrp,,,,,,.T.)
-    oSay := tSay():new(065,260,{|| 'ProdFor'    },oGrp,,,,,,.T.)    
-    oSay := tSay():new(065,300,{|| 'TES Entrada'},oGrp,,,,,,.T.)
-
-    oGetG:= tGet():new(025,010,{|u|if(pCount()>0, cPrdGrup  := u,cPrdGrup   )},oGrp,030,010,,{||.T.                                         },,,,,,.T.,,,,,.T.,,,,,'cPrdGrup',,,,.T.); oGetG:cF3 := 'SBM'; oGetG:bChange := {|| GetPrd()}
-    oGetP:= tGet():new(025,060,{|u|if(pCount()>0, cPrdCod 	:= u,cPrdCod 	)},oGrp,040,010,,{||!empty(cPrdCod)                        },,,,,,.T.,,,,,.T.,,,,,'cPrdCod' ,,,,.T.) 
-    oGet := tGet():new(050,010,{|u|if(pCount()>0, cPrdDes 	:= u,cPrdDes 	)},oGrp,150,010,,{||!empty(cPrdDes)                        },,,,,,.T.,,,,,.T.,,,,,'cPrdDes' ,,,,.T.)
-    oGet := tGet():new(050,210,{|u|if(pCount()>0, cPrdCtb	:= u,cPrdCtb 	)},oGrp,080,010,,{||.T.                                         },,,,,,.T.,,,,,.T.,,,,,'cPrdCtb' ,,,,.T.); oGet:cF3 := 'CT1'       
-    oGet := tGet():new(075,010,{|u|if(pCount()>0, cPrdNCM 	:= u,cPrdNCM 	)},oGrp,040,010,,{||ExistCpo('SYD',cPrdNCM,1)                   },,,,,,.T.,,,,,.T.,,,,,'cPrdNCM' ,,,,.T.)
-    oGet := tGet():new(075,060,{|u|if(pCount()>0, cPrdUM 	:= u,cPrdUM 	)},oGrp,040,010,,{||ExistCpo('SAH',cPrdUM,1 )                   },,,,,,.T.,,,,,.T.,,,,,'cPrdUM'  ,,,,.T.); oGet:cF3 := 'SAH'
-    oGet := tGet():new(075,110,{|u|if(pCount()>0, cPrdTipo 	:= u,cPrdTipo 	)},oGrp,040,010,,{||!empty(cPrdTipo)                       },,,,,,.T.,,,,,.T.,,,,,'cPrdTipo',,,,.T.); oGet:cF3 := '02'
-    oGet := tGet():new(075,160,{|u|if(pCount()>0, cPrdLoc	:= u,cPrdLoc 	)},oGrp,040,010,,{||!empty(cPrdLoc)                        },,,,,,.T.,,,,,.T.,,,,,'cPrdLoc' ,,,,.T.); oGet:cF3 := 'NNR'
-    oGet := tGet():new(075,210,{|u|if(pCount()>0, cPrdOrig	:= u,cPrdOrig 	)},oGrp,040,010,,{||!empty(cPrdOrig)                       },,,,,,.T.,,,,,.T.,,,,,'cPrdOrig',,,,.T.)
-    oGet := tGet():new(075,260,{|u|if(pCount()>0, cPrdPrf   := u,cPrdPrf    )},oGrp,040,010,,{||!empty(cPrdPrf)                        },,,,,,.T.,,,,,.T.,,,,,'cPrdPrf' ,,,,.T.); oGet:bWhen := {|| .F.}
-    oGet := tGet():new(075,300,{|u|if(pCount()>0, cPrdTes	:= u,cPrdTes 	)},oGrp,030,010,,{||empty(cPrdTes) .Or. ExistCpo('SF4',cPrdTes) },,,,,,.T.,,,,,.T.,,,,,'cPrdTes' ,,,,.T.); oGet:cF3 := 'SF4'
-
-    oBtn := tButton():new(105,230,"Confirmar", oDlg ,{|| iif(valid(cPrdCod),(nOpca := 1,oDlg:end()),Nil)},45,12,,,,.T.,,'Confirmar')
-    oBtn := tButton():new(105,280,"Cancelar" , oDlg ,{|| nOpca := 0,oDlg:end()},45,12,,,,.T.,,'Cancelar' )
-
-    oDlg:lCentered := .T.
-    oDlg:Activate()
-
-    IF nOpca <> 1
-        return
-    EndIF    
-
-    /*/
-    oModel:setOperation(MODEL_OPERATION_INSERT)
-    oModel:Activate()
-    oModel:setValue('SB1MASTER','B1_FILIAL' ,xFilial('SB1'))
-    oModel:setValue('SB1MASTER','B1_COD'    ,cPrdCod)
-    oModel:setValue('SB1MASTER','B1_TIPO'   ,cPrdTipo)
-    oModel:setValue('SB1MASTER','B1_DESC'   ,cPrdDes)
-    oModel:setValue('SB1MASTER','B1_UM'     ,cPrdUM)
-    oModel:setValue('SB1MASTER','B1_POSIPI' ,cPrdNCM)
-    oModel:setValue('SB1MASTER','B1_LOCPAD' ,cPrdLoc)
-    oModel:setValue('SB1MASTER','B1_GRUPO'  ,cPrdGrup)
-    oModel:setValue('SB1MASTER','B1_ORIGEM' ,cPrdOrig)
-    /*/
-
-    aCab := {}
-    aadd(aCab,{'B1_FILIAL'  ,xFilial('SB1'),Nil})
-    aadd(aCab,{'B1_COD'     ,cPrdCod,Nil})
-    aadd(aCab,{'B1_TIPO'    ,substr(cPrdTipo,1,tamSX3('B1_TIPO')[1]),Nil})
-    aadd(aCab,{'B1_DESC'    ,substr(cPrdDes,1,tamSX3('B1_DESC')[1]),Nil})
-    aadd(aCab,{'B1_UM'      ,substr(cPrdUM,1,tamSX3('B1_UM')[1]),Nil})
-    aadd(aCab,{'B1_POSIPI'  ,cPrdNCM,Nil})
-    aadd(aCab,{'B1_LOCPAD'  ,cPrdLoc,Nil})
-    aadd(aCab,{'B1_GRUPO'   ,cPrdGrup,Nil})
-    aadd(aCab,{'B1_ORIGEM'  ,cPrdOrig,Nil})
-    aadd(aCab,{'B1_TE'      ,cPrdTes,Nil})
-    aadd(aCab,{'B1_CONTA'   ,cPrdCtb,Nil})
-
-    lMsErroAuto := .F.
-
-    CT1->(dbSetOrder(1),dbSeek(fwxFilial('CT1')+cPrdCtb)) 
-
-    IF !SYD->(dbSetOrder(1),dbSeek(xFilial('SYD')+cPrdNCM))
-        SYD->(reclock('SYD',.t.),YD_FILIAL := xFilial("SYD"),YD_TEC := cPrdNCM,YD_UNID := cPrdUM,msunlock())
-    EndIF     
-
-    Mata010(aCab,3)
-
-    IF !lMsErroAuto       
-        IF __LSX8
-            confirmSX8()
-        EndIF    
-//      fwAlertInfo('Registro incluido')
-    Else
-        fwAlertError(MostraErro())       
-        IF __LSX8
-            RollBackSX8()
-        EndIF  
-        return  
-    EndIF     
-
-    IF !SB1->(dbSetOrder(1),dbSeek(fwxFilial('SB1')+cPrdCod))
-        fwAlertError('Cadastro nao realizado')
-        return
-    EndIF   
-
-    IF !lCodFor
-        return
-    EndIF     
-
-    cAliasSQL := GetNextAlias()
-
-    BeginSQL Alias cAliasSQL
-        SELECT * FROM %Table:sA5%
-        WHERE D_E_L_E_T_ = ' '
-        AND A5_FILIAL   = %Exp:fwxFilial("SA5")%
-        AND A5_PRODUTO  = %Exp:sB1->B1_COD%
-        AND A5_FORNECE  = %Exp:sA2->A2_COD%
-        AND A5_LOJA     = %Exp:sA2->A2_LOJA%
-        AND A5_CODPRF   = %Exp:cPrdPrf%
-    EndSQL
-
-    (cAliasSQL)->(nRecSA5 := 0, dbEval({|| nRecSA5 := R_E_C_N_O_}), dbCloseArea())
-
-    IF nRecSA5 <> 0
-        return
-    EndIF    
-    
-    SA5->(dbSetOrder(1),reclock('SA5',.T.),;
-                            A5_FILIAL   := fwxFilial('SA5'),;
-                            A5_PRODUTO  := SB1->B1_COD,;
-                            A5_NOMPROD  := substr(SB1->B1_DESC,1,tamSX3('A5_NOMPROD')[1]),;
-                            A5_FORNECE  := SA2->A2_COD,;
-                            A5_LOJA     := SA2->A2_LOJA,;
-                            A5_NOMEFOR  := substr(SA2->A2_NOME,1,tamSX3('A5_NOMEFOR')[1]),;
-                            A5_CODPRF   := substr(cPrdPrf,1,tamSX3('A5_CODPRF')[1]),;
-                        msunlock())   
-
-    RestArea(aArea)
-
-    (cAliasTmp)->(reclock(cAliasTmp,.F.),CODPRO := SB1->B1_COD,msunlock())
-
-//  fwAlertInfo('Produto x Fornecedor confirmado')
-
-return
-
-/*/
-Funcao auxiliar para validacao do codigo do produto
-/*/
-Static Function valid(cPrdCod)
-
-    IF empty(cPrdCod)
-        fwAlertError('Codigo de produto nao informado')
-        return .F.
-    EndIF    
-
-    IF SB1->(dbSetOrder(1),dbSeek(fwxFilial("SB1")+cPrdCod))
-        fwAlertError('O codigo de produto informado ja foi utilizado')
-        return .F.
-    EndIF    
-
-return .T.
-
-/*/
-Funcao auxiliar para retorno do codigo do produto com base no prefixo informado
-/*/
-
-Static Function GetPrd
-
-    Local cGrupo    := alltrim(cPrdGrup)
-    Local cAliasSQL := ''
-    Local cWhere    := "B1_COD LIKE '" + cGrupo + "%'"
-    Local cLastPrd  := ''
-    Local cSQL      := ''
-    
-    IF !SBM->(dbSetOrder(1),dbSeek(xFilial("SBM")+cGrupo))
-        return
-    EndIF
-    
-    cAliasSQL := GetNextAlias()
-    cWhere := "%" + cWhere + "%"
-    
-    BeginSQL Alias cAliasSQL
-        SELECT IsNull(Max(B1_COD),'') AS B1_COD 
-        FROM %Table:sB1%
-        WHERE D_E_L_E_T_ = ' '
-        AND B1_FILIAL = %Exp:xFilial("SB1")%
-        AND %Exp:cWhere%    
-    EndSQL  
-    
-    (cAliasSQL)->(cSQL := GetLastQuery()[2],dbEval({|| cLastPrd := B1_COD}))
-    (cAliasSQL)->(dbCloseArea())
-    
-    IF empty(cLastPrd)
-        cLastPrd := cGrupo + '0001'
-    Else
-        cLastPrd := substr(cLastPrd,Len(cGrupo) + 1,4)
-        cLastPrd := Soma1(cLastPrd)
-        SBM->(dbSetOrder(1),dbSeek(xFilial("SBM")+cGrupo),reclock("SBM",.F.),BM_YSEQSB1 := cLastPrd,msunlock())
-        cLastPrd := cGrupo + cLastPrd
-    EndIF
-    
-    cPrdCod := cLastPrd 
-    
-    oGetP:ctrlRefresh()   
-
-return
-
-/*/
-//-- Desabilitada --//
-Static Function _GetPrd(cPrefix)
-
-    Local cNovoCod := ''
-    Local cAliasSQL := ''
-    Local cWhere := ''
-
-    Default cPrefix := ''
-
-    IF empty(cPrefix)
-        return cNovoCod
-    EndIF
-
-    IF Len(alltrim(cPrefix)) > 5
-        return cPrefix
-    EndIF
-
-    cAliasSQL   := GetNextAlias()
-    cWhere      := "B1_COD LIKE '" + alltrim(cPrefix) + "0" + "%' "
-    cWhere      := "%" + cWhere + "%"
-
-    BeginSQL Alias cAliasSQL
-        SELECT IsNull(MAX(B1_COD),'0') AS B1_COD FROM %Table:sB1% WHERE D_E_L_E_T_ = ' ' AND B1_FILIAL = %Exp:fwxFilial('SB1')% AND %Exp:cWhere% AND Len(RTRIM(LTRIM(B1_COD))) = 8
-    EndSQL
-
-    cCod := alltrim((cAliasSQL)->B1_COD)
-
-    IF cCod = '0'
-        return alltrim(cPrefix) + strzero(1,6)
-    EndIF
-
-    nTam := Len(strtran(cCod,alltrim(cPrefix),''))
-    cNovoCod := strtran(cCod,alltrim(cPrefix),'')
-    cNovoCod := val(cNovoCod) + 1
-    cNovoCod := strzero(cNovoCod,nTam)
-    cNovoCod := alltrim(cPrefix) + cNovoCod
-
-return cNovoCod
-/*/
-
-/*/
-Funcao auxiliar para cadastro de fornecedor
-/*/
-Static Function CadFor
-    
-    Local aArea := (cAliasTmp)->(GetArea())
-    Local aDados[0]
-    Local nIndArr := val((cAliasTmp)->INDINC)
-    Local oXML := _aValid[nIndArr,4]
-//  Local oModel := fwLoadModel("MATA020")
-    Local cCodFor := cLojFor := cNomFor := cNReduz := cCgcFor := cTipoPes := cInscEst := cEndFor := cNrEnd := cCepFor := cBairro := cCodMun := cMunFor := cUFFor := cPaisFor := cPaisBc := cFoneFor := cCodNat := cCodPag := ''
-    Local cAliasSQL := cSQL := ''
-    Local lFor := .F.
-    Local xAux
-    Local nOpca := 0
-
-    Private oEmit := oXML:_NFEPROC:_NFE:_INFNFE:_EMIT
-    Private oEndEmit := oEmit:_ENDEREMIT
-    Private lMsErroAuto := .F.
-
-    cCodFor := CriaVar('A2_COD',.T.)
-    cLojFor := CriaVar('A2_LOJA',.T.)
-    cCodNat := CriaVar('A2_NATUREZ',.T.)
-    cCodPag := CriaVar('A2_COND',.T.)
-    cContaCtb := CriaVar('A2_CONTA',.T.)
-
-    cCgcFor := alltrim(oEmit:_CNPJ:TEXT)
-    cTipoPes:= iif(Len(cCgcFor) >= 14,'J',iif(empty(cCgcFor),'X','F'))
-    cInscEst:= oEmit:_IE:TEXT
-    cNomFor := fwNoAccent(Upper(substr(oEmit:_XNOME:TEXT,1,tamSX3('A2_NOME')[1])))
-    cNReduz := fwNoAccent(Upper(substr(oEmit:_XNOME:TEXT,1,tamSX3('A2_NREDUZ')[1])))
-    cEndFor := fwNoAccent(Upper(oEndEmit:_XLGR:TEXT))
-    cNrEnd  := fwNoAccent(Upper(oEndEmit:_NRO:TEXT))
-    cBairro := fwNoAccent(Upper(oEndEmit:_XBAIRRO:TEXT))
-    cCepFor := oEndEmit:_CEP:TEXT
-    cCodMun := substr(oEndEmit:_CMUN:TEXT,3)
-    cMunFor := fwNoAccent(Upper(oEndEmit:_XMUN:TEXT))
-    cUFFor  := Upper(oEndEmit:_UF:TEXT)
-    cPaisFor:= iif(type('oEndEmit:_CPAIS:TEXT') == 'C',substr(oEndEmit:_CPAIS:TEXT,1,3),Space(tamSX3('A2_PAIS')[1])) //substr(oEndEmit:_CPAIS:TEXT,1,3)
-    cPaisBc := iif(type('oEndEmit:_CPAIS:TEXT') == 'C',oEndEmit:_CPAIS:TEXT,Space(tamSX3('A2_CODPAIS')[1]))
-    cFoneFor:= iif(type('oEndEmit:_FONE:TEXT') == 'C',oEndEmit:_FONE:TEXT,Space(tamSX3('A2_TEL')[1]))
-    cPaisBc := strzero(val(cPaisBC),5)
-
-    IF empty(cCodFor); cCodFor := &('StaticCall(APPG003,getCod)');cLojFor := strzero(1,tamSX3('A2_LOJA')[1]);EndIF
-
-    IF Len(cCgcFor) >= 14
-
-        IF SA2->(dbSetOrder(RetOrder('SA2','A2_FILIAL+A2_CGC')),dbSeek(xFilial('SA2') + cCgcFor))
-            fwAlertInfo('Este CNPJ ja existe na base de dados')
-            RestArea(aArea)
-            (cAliasTmp)->(reclock(cAliasTmp,.F.),;
-                    CODPRO := SA2->A2_COD + '-' + SA2->A2_LOJA,;
-                   msunlock())
-            IF __LSX8;RollBackSX8();EndIF       
-            return
-        EndIF            
-        
-        cAliasSQL := GetNextAlias()
-
-        BeginSQL Alias cAliasSQL
-            SELECT * FROM %Table:sA2%
-            WHERE D_E_L_E_T_ = ' '
-            AND A2_FILIAL = %Exp:xFilial("SA2")%
-            AND SUBSTRING(A2_CGC,1,8) = %Exp:substr(cCgcFor,1,8)%
-            ORDER BY A2_FILIAL,A2_COD,A2_LOJA
-        EndSQL
-
-        (cAliasSQL)->(cSQL := GetLastQuery()[2],dbEval({|| cCodFor := A2_COD, cLojFor := A2_LOJA, xAux := A2_NOME, lFor := .T.}),dbCloseArea())
-
-        IF !empty(xAux)
-            IF msgYesNo('A raiz do cnpj ja foi utilizado no fornecedor ' + xAux + '. Deseja cadastrar o fornecedor informado no xml como uma nova loja do fornecedor encontrado?')
-                cLojFor := Soma1(cLojFor)
-                IF __LSX8;RollBackSX8();EndIF
-            Else
-                IF __LSX8;confirmSX8();EndIF    
-            EndIF
-        Else
-            IF __LSX8;confirmSX8();EndIF        
-        EndIF
-    Else
-        IF __LSX8;confirmSX8();EndIF
-    EndIF  
-
-    oDlg := tDialog():new(001,001,400,700,"Confirmacao do cadastro",,,,,CLR_BLACK,CLR_WHITE,,,.T.)
-    
-    oGrp := tGroup():new(005,005,170,345,'Dados do Fornecedor',oDlg,CLR_BLACK,CLR_WHITE,.T.)
-       
-    oSay := tSay():new(015,010,{|| 'Codigo'     },oGrp,,,,,,.T.)     
-    oSay := tSay():new(015,060,{|| 'Loja'       },oGrp,,,,,,.T.)
-    oSay := tSay():new(040,010,{|| 'Nome'       },oGrp,,,,,,.T.)
-    oSay := tSay():new(040,180,{|| 'Nome Reduz' },oGrp,,,,,,.T.)
-    oSay := tSay():new(065,010,{|| 'Tip. Pes.'  },oGrp,,,,,,.T.)
-    oSay := tSay():new(065,050,{|| 'CPF/CNPJ'   },oGrp,,,,,,.T.)
-    oSay := tSay():new(065,100,{|| 'Insc. Est.' },oGrp,,,,,,.T.)
-    oSay := tSay():new(090,010,{|| 'Logradouro' },oGrp,,,,,,.T.)
-    oSay := tSay():new(090,170,{|| 'Nr.'        },oGrp,,,,,,.T.)
-    oSay := tSay():new(090,200,{|| 'Bairro'     },oGrp,,,,,,.T.)
-    oSay := tSay():new(115,010,{|| 'Cod. Mun.'  },oGrp,,,,,,.T.)
-    oSay := tSay():new(115,050,{|| 'Municipio'  },oGrp,,,,,,.T.)
-    oSay := tSay():new(115,120,{|| 'Estado'     },oGrp,,,,,,.T.)
-    oSay := tSay():new(115,150,{|| 'Pais'       },oGrp,,,,,,.T.)
-    oSay := tSay():new(115,180,{|| 'Telefone'   },oGrp,,,,,,.T.)
-    oSay := tSay():new(140,010,{|| 'Natureza'   },oGrp,,,,,,.T.)
-    oSay := tSay():new(140,050,{|| 'Cond. Pagto'},oGrp,,,,,,.T.)
-    oSay := tSay():new(140,180,{|| 'Conta Ctb'  },oGrp,,,,,,.T.)
-
-    oGet := tGet():new(025,010,{|u|if(pCount()>0, cCodFor 	:= u,cCodFor 	)},oGrp,040,010,,{||!empty(cCodFor)                        },,,,,,.T.,,,,,.T.,,,,,'cCodFor' ,,,,.T.)
-    oGet := tGet():new(025,060,{|u|if(pCount()>0, cLojFor 	:= u,cLojFor 	)},oGrp,020,010,,{||!empty(cLojFor)                        },,,,,,.T.,,,,,.T.,,,,,'cLojFor' ,,,,.T.)
-    oGet := tGet():new(050,010,{|u|if(pCount()>0, cNomFor 	:= u,cNomFor 	)},oGrp,150,010,,{||!empty(cNomFor)                        },,,,,,.T.,,,,,.T.,,,,,'cNomFor' ,,,,.T.); oGet:bWhen := {|| .F.}
-    oGet := tGet():new(050,180,{|u|if(pCount()>0, cNReduz 	:= u,cNReduz 	)},oGrp,100,010,,{||!empty(cNReduz)                        },,,,,,.T.,,,,,.T.,,,,,'cNReduz' ,,,,.T.) 
-    oGet := tGet():new(075,010,{|u|if(pCount()>0, cTipoPes 	:= u,cTipoPes 	)},oGrp,030,010,,{||cTipoPes $ 'F/J/O/ '                        },,,,,,.T.,,,,,.T.,,,,,'cTipoPes',,,,.T.); oGet:bWhen := {|| .F. }
-    oGet := tGet():new(075,050,{|u|if(pCount()>0, cCgcfor 	:= u,cCgcFor 	)},oGrp,060,010,,{||.T.                                         },,,,,,.T.,,,,,.T.,,,,,'cCgcFor' ,,,,.T.); oGet:bWhen := {|| .F. }
-    oGet := tGet():new(075,120,{|u|if(pCount()>0, cInscEst	:= u,cInscEst 	)},oGrp,040,010,,{||.T.                                         },,,,,,.T.,,,,,.T.,,,,,'cInscEst',,,,.T.); oGet:bWhen := {|| .F. }
-    oGet := tGet():new(100,010,{|u|if(pCount()>0, cEndFor	:= u,cEndFor 	)},oGrp,150,010,,{||!empty(cEndFor)                        },,,,,,.T.,,,,,.T.,,,,,'cEndFor' ,,,,.T.); oGet:bWhen := {|| .F. }
-    oGet := tGet():new(100,170,{|u|if(pCount()>0, cNrEnd	:= u,cNrEnd 	)},oGrp,020,010,,{||.T.                                         },,,,,,.T.,,,,,.T.,,,,,'cNrEnd'  ,,,,.T.); oGet:bWhen := {|| .F. }
-    oGet := tGet():new(100,200,{|u|if(pCount()>0, cBairro	:= u,cBairro 	)},oGrp,040,010,,{||!empty(cBairro)                        },,,,,,.T.,,,,,.T.,,,,,'cBairro' ,,,,.T.); oGet:bWhen := {|| .F. }
-    oGet := tGet():new(125,010,{|u|if(pCount()>0, cCodMun	:= u,cCodMun 	)},oGrp,030,010,,{||!empty(cCodMun)                        },,,,,,.T.,,,,,.T.,,,,,'cCodMun' ,,,,.T.); oGet:bWhen := {|| .F. }
-    oGet := tGet():new(125,050,{|u|if(pCount()>0, cMunFor	:= u,cMunFor 	)},oGrp,060,010,,{||!empty(cMunFor)                        },,,,,,.T.,,,,,.T.,,,,,'cMunFor' ,,,,.T.); oGet:bWhen := {|| .F. }
-    oGet := tGet():new(125,120,{|u|if(pCount()>0, cUFFor	:= u,cUFFor 	)},oGrp,020,010,,{||!empty(cUFFor)                         },,,,,,.T.,,,,,.T.,,,,,'cUFFor'  ,,,,.T.); oGet:bWhen := {|| .F. }
-    oGet := tGet():new(125,150,{|u|if(pCount()>0, cPaisFor	:= u,cPaisFor 	)},oGrp,020,010,,{||!empty(cPaisFor)                       },,,,,,.T.,,,,,.T.,,,,,'cPaisFor',,,,.T.); oGet:bWhen := {|| .F. }
-    oGet := tGet():new(125,180,{|u|if(pCount()>0, cFoneFor	:= u,cFoneFor 	)},oGrp,050,010,,{||!empty(cFoneFor)                       },,,,,,.T.,,,,,.T.,,,,,'cFoneFor',,,,.T.)
-    oGet := tGet():new(150,010,{|u|if(pCount()>0, cCodNat	:= u,cCodNat 	)},oGrp,040,010,,{||empty(cCodNat) .Or. ExistCpo('SED',cCodNat) },,,,,,.T.,,,,,.T.,,,,,'cCodNat' ,,,,.T.);oGet:cF3 := 'SED'
-    oGet := tGet():new(150,050,{|u|if(pCount()>0, cCodPag	:= u,cCodPag 	)},oGrp,040,010,,{||empty(cCodPag) .Or. ExistCpo('SE4',cCodPag) },,,,,,.T.,,,,,.T.,,,,,'cCodPag' ,,,,.T.);oGet:cF3 := 'SE4'
-    oGet := tGet():new(150,180,{|u|if(pCount()>0, cContaCtb	:= u,cContaCtb 	)},oGrp,080,010,,{||.T.                                         },,,,,,.T.,,,,,.T.,,,,,'cContaCtb',,,,.T.);oGet:cF3 := 'CT1'
-
-    oBtn := tButton():new(180,230,"Confirmar", oDlg ,{|| iif(validfor(cCodFor,cLojFor,cCodNat,cCodPag),(nOpca := 1,oDlg:end()),Nil)},45,12,,,,.T.,,'Confirmar')
-    oBtn := tButton():new(180,280,"Cancelar" , oDlg ,{|| nOpca := 0,oDlg:end()},45,12,,,,.T.,,'Cancelar' )
-
-    oDlg:lCentered := .T.
-    oDlg:Activate()    
-
-    IF nOpca <> 1
-        return
-    EndIF     
-
-    CT1->(dbSetOrder(1),dbSeek(fwxFilial('CT1')+cContaCtb)) 
-
-    aadd(aDados,{"A2_COD",cCodFor,Nil})
-    aadd(aDados,{"A2_LOJA",cLojFor,Nil})
-    aadd(aDados,{"A2_CGC",cCgcFor,Nil})
-    aadd(aDados,{"A2_END",substr(cEndFor,1,tamSX3('A2_END')[1]),Nil})
-    aadd(aDados,{"A2_NOME",substr(cNomFor,1,tamSX3('A2_NOME')[1]),Nil})
-    aadd(aDados,{"A2_NREDUZ",substr(cNReduz,1,tamSX3('A2_NREDUZ')[1]),Nil})
-    aadd(aDados,{"A2_BAIRRO",substr(cBairro,1,tamSX3('A2_BAIRRO')[1]),Nil})  
-    aadd(aDados,{"A2_NR_END",cNrEnd,Nil})
-    aadd(aDados,{"A2_END",substr(cEndFor,1,tamSX3('A2_END')[1]),Nil})
-    aadd(aDados,{"A2_BAIRRO",substr(cBairro,1,tamSX3('A2_BAIRRO')[1]),Nil})
-    aadd(aDados,{"A2_EST",substr(cUFFor,1,tamSX3('A2_EST')[1]),Nil})  
-    aadd(aDados,{"A2_COD_MUN",cCodMun,Nil})
-    aadd(aDados,{"A2_MUN",substr(cMunFor,1,tamSX3('A2_MUN')[1]),Nil})
-    aadd(aDados,{"A2_TEL",cFoneFor,Nil})
-    aadd(aDados,{"A2_INSCR",cInscEst,Nil})
-    aadd(aDados,{"A2_TIPO",cTipoPes,Nil})
-    aadd(aDados,{"A2_PAIS",cPaisFor,Nil})
-    aadd(aDados,{"A2_CODPAIS",cPaisBC,Nil})
-    aadd(aDados,{"A2_NATUREZ",cCodNat,Nil})
-    aadd(aDados,{'A2_COND',cCodPag,Nil})
-    aadd(aDados,{'A2_CONTA',cContaCtb,Nil})
-
-    Mata020(aDados,3)
-
-    IF lMsErroAuto
-        MostraErro()
-        IF __LSX8;RollBackSX8();EndIF
-    Else 
-        //fwAlertInfo('Fornecedor cadastrado' + CRLF + "Codigo: " + cCodFor + "Loja: " + cLojFor)
-        IF __LSX8;confirmSX8();EndIF
-        (cAliasTmp)->(reclock(cAliasTmp,.F.),;
-                    CODPRO := cCodFor + '-' + cLojFor,;
-                   msunlock()) 
-    EndIF
-
-    RestArea(aArea)
-
-return
-
-/*/
-Funcao auxiliar para validacao do cadastro do fornecedor
-/*/
-Static Function validfor(cCodFor,cLojFor,cCodNat,cCodPag)
-
-    IF SA2->(dbSetOrder(1),dbSeek(fwxFilial('SA2')+cCodFor+cLojFor)); fwAlertError('Já há um fornecedor cadastrado com esse codigo e loja' + CRLF + SA2->A2_NOME); return .F.; EndIF
-    IF !empty(cCodNat);IF !SED->(dbSetOrder(1),dbSeek(fwxFilial('SED')+cCodNat)); fwAlertError('A natureza informada não foi encontrada no banco de dados'); return .F.; EndIF; EndIF
-    IF !empty(cCodPag);IF !SE4->(dbSetOrder(1),dbSeek(fwxFilial('SE4')+cCodPag)); fwAlertError('A condição de pagamento informada não foi encontrada no banco de dados'); return .F.; EndIF; EndIF
-
-return .T.
-
-/*/
-Funcao Auxiliar para criacao do grupo de perguntas
-/*/
-Static Function CriaPergs
-
-    Local cPerg := 'GETXMLPRD'
-
-    cPerg := PADR(cPerg,10)	
- 
-	IF !SX1->(dbSetOrder(1),dbSeek(cPerg + '01'))
-		SX1->(reclock("SX1",.T.))
-			SX1->X1_GRUPO	 	:= cPerg
-			SX1->X1_ORDEM 		:= '01'
-			SX1->X1_PERGUNT		:= 'Produto?'
-			SX1->X1_PERSPA		:= 'Produto?'
-			SX1->X1_PERENG		:= 'Produto?'
-			SX1->X1_VARIAVL		:= 'MV_CH1'
-			SX1->X1_TIPO		:= 'C'
-			SX1->X1_TAMANHO		:= tamSX3('B1_COD')[1]
-			SX1->X1_DECIMAL		:= 0
-			SX1->X1_PRESEL		:= 0
-			SX1->X1_GSC			:= 'G'
-			SX1->X1_VALID		:= ''
-			SX1->X1_VAR01		:= 'MV_PAR01'
-			SX1->X1_F3			:= 'SB1'
-		SX1->(msunlock())	
-	EndIF
-
-    cPerg := 'GETXMLFOR'
-    cPerg := PADR(cPerg,10)	
-
-	IF !SX1->(dbSetOrder(1),dbSeek(cPerg + '01'))
-		SX1->(reclock("SX1",.T.))
-			SX1->X1_GRUPO	 	:= cPerg
-			SX1->X1_ORDEM 		:= '01'
-			SX1->X1_PERGUNT		:= 'Fornecedor?'
-			SX1->X1_PERSPA		:= 'Fornecedor?'
-			SX1->X1_PERENG		:= 'Fornecedor?'
-			SX1->X1_VARIAVL		:= 'MV_CH1'
-			SX1->X1_TIPO		:= 'C'
-			SX1->X1_TAMANHO		:= tamSX3('A2_COD')[1]
-			SX1->X1_DECIMAL		:= 0
-			SX1->X1_PRESEL		:= 0
-			SX1->X1_GSC			:= 'G'
-			SX1->X1_VALID		:= ''
-			SX1->X1_VAR01		:= 'MV_PAR01'
-			SX1->X1_F3			:= 'SA2'
-		SX1->(msunlock())	
-	EndIF 
-
-	IF !SX1->(dbSetOrder(1),dbSeek(cPerg + '02'))
-		SX1->(reclock("SX1",.T.))
-			SX1->X1_GRUPO	 	:= cPerg
-			SX1->X1_ORDEM 		:= '02'
-			SX1->X1_PERGUNT		:= 'Loja?'
-			SX1->X1_PERSPA		:= 'Loja?'
-			SX1->X1_PERENG		:= 'Loja?'
-			SX1->X1_VARIAVL		:= 'MV_CH1'
-			SX1->X1_TIPO		:= 'C'
-			SX1->X1_TAMANHO		:= tamSX3('A2_LOJA')[1]
-			SX1->X1_DECIMAL		:= 0
-			SX1->X1_PRESEL		:= 0
-			SX1->X1_GSC			:= 'G'
-			SX1->X1_VALID		:= ''
-			SX1->X1_VAR01		:= 'MV_PAR02'
-			SX1->X1_F3			:= 'SA2'
-		SX1->(msunlock())	
-	EndIF       
-
-return
+Return cIdEnt

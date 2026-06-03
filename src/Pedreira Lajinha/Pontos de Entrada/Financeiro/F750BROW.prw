@@ -10,22 +10,23 @@
     
 User Function F750BROW
     
-    aadd(aRotina,{'Alterar Filial'		,'U_UFILSE2()',0,6})
+    aadd(aRotina,{'Alterar Filial'		    ,'U_UFILSE2()'                                                        ,0,6})
+    aadd(aRotina,{'Alterar Centro de Custos','custom.pedreira.lajinha.financeiro.pagar.U_ALTERAR_CENTRO_CUSTO_SE2',0,6})
 
 Return
 
 User Function UFILSE2
 
 	IF SE2->E2_SALDO <> SE2->E2_VALOR
-		Return MsgStop('Esse titulo possui baixa. A filial nao pode ser alterada')
+		Return fwAlertWarning('Esse titulo possui baixa. A filial nao pode ser alterada!','')
 	EndIF
 
-    IF MsgYesNo('Confirma a alteracao da filial')
+    IF fwAlertYesNo('Confirma a alteracao da filial?','')
 	    SE2->(reclock('SE2',.F.),E2_FILIAL := IIF(AllTrim(E2_FILIAL) == '0101','0201','0101'),E2_FILORIG := IIF(AllTrim(E2_FILORIG) == '0101','0201','0101'),msunlock())	
     Else
         Return
     EndIF        
 
-	MsgInfo('Filial atualizada')
+	fwAlertSuccess('Filial atualizada')
 
 Return

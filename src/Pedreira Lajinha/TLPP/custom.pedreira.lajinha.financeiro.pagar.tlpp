@@ -1,0 +1,39 @@
+#include 'totvs.ch'
+#include 'tlpp-core.th'
+
+namespace custom.pedreira.lajinha.financeiro.pagar
+
+/*/{Protheus.doc} U_ALTERAR_CENTRO_CUSTO_SE2
+    Funcao auxiliar para alterar o centro de custos cadastrado em um titulo a pagar que esteja com saldo em aberto.
+    @type  Function
+    @author Klaus Wolfgram
+    @since 03/06/2026
+    @version 1.0
+
+    custom.pedreira.lajinha.financeiro.pagar.U_ALTERAR_CENTRO_CUSTO_SE2()
+    /*/
+Function U_ALTERAR_CENTRO_CUSTO_SE2()
+
+    IF SE2->E2_SALDO <> SE2->E2_VALOR
+        return fwAlertWarning('Esse título ja possui baixas.','Operação não realizada')
+    EndIF
+
+    IF !empty(SE2->E2_CCUSTO)
+        IF !fwAlertYesNo('Esse título ja possui centro de custos informado: ' + SE2->(alltrim(E2_CCUSTO)) + '. Confirma a alteração?','')
+            return
+        EndIF
+    EndIF
+
+    IF !conpad1(,,,'CTT')
+        return
+    EndIF
+
+    IF !fwAlertYesNo('Confirma a seleção do centro de custos ' + CTT->(alltrim(CTT_CUSTO) + ' - ' + alltrim(CTT_DESC01)))
+        return
+    EndIF
+
+    SE2->(reclock(alias(),.F.), E2_CCUSTO := CTT->CTT_CUSTO, msunlock())
+
+    fwAlertSuccess('Centro de custos alterado com sucesso!','')
+    
+Return 
