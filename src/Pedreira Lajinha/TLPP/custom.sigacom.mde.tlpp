@@ -42,6 +42,12 @@ Function U_IMPXML(nOpc as Numeric,cParam as Character)
     Private cTempCab        as Character
     Private cTempItens      as Character
     Private lFornecedor     as Logical
+    Private cCliFor         as Character
+    Private cLoja           as Character
+    Private cNome           as Character
+    Private cCondicao       as Character
+    Private cNatureza       as Character
+    Private cLocPad         as Character
 
     bLastError              := errorBlock({|e| err := e, break(e)})
     err                     := errorClass():new()
@@ -125,16 +131,42 @@ Function U_IMPXML(nOpc as Numeric,cParam as Character)
             cInfCompl := oXML:_NFEPROC:_NFE:_INFNFE:_INFADIC:_INFCPL:TEXT
         EndIF        
 
+        cCliFor     := space(tamSX3('A2_COD'    )[1])
+        cLoja       := space(tamSX3('A2_LOJA'   )[1])
+        cNome       := space(tamSX3('A2_NOME'   )[1])
+        cNatureza   := space(tamSX3('A2_NATUREZ')[1])
+        cCondicao   := space(tamSX3('A2_COND'   )[1])
+
         IF nOpc == 1
-            IF !SA2->(dbSetOrder(3),dbSeek(xFilial(alias())+cCNPJ))
-                err:description := 'FORNECEDOR CNPJ: ' + cCNPJ + CRLF + 'NOME: ' + cNome + CRLF + 'MENSAGEM: FORNECEDOR NAO ENCONTRADO!'
-                break(err)
+            
+            IF SA2->(dbSetOrder(3),dbSeek(xFilial(alias())+cCNPJ))
+                
+                cCliFor     := SA2->A2_COD
+                cLoja       := SA2->A2_LOJA
+                cNome       := SA2->A2_NOME
+                cNatureza   := SA2->A2_NATUREZ
+                cCondicao   := SA2->A2_COND
+                
+                //-- err:description := 'FORNECEDOR CNPJ: ' + cCNPJ + CRLF + 'NOME: ' + cNome + CRLF + 'MENSAGEM: FORNECEDOR NAO ENCONTRADO!'
+                //-- break(err)
+
             EndIF
+
         Else
-            IF !SA1->(dbSetOrder(3),dbSeek(xFilial(alias())+cCNPJ))
-                err:description := 'CLIENTE CNPJ: ' + cCNPJ + CRLF + 'NOME: ' + cNome + CRLF + 'MENSAGEM: CLIENTE NAO ENCONTRADO!'
-                break(err)
-            EndIF        
+
+            IF SA1->(dbSetOrder(3),dbSeek(xFilial(alias())+cCNPJ))
+                
+                cCliFor     := SA1->A1_COD
+                cLoja       := SA1->A1_LOJA
+                cNome       := SA1->A1_NOME
+                cNatureza   := SA1->A1_NATUREZ
+                cCondicao   := SA1->A1_COND
+
+                //-- err:description := 'CLIENTE CNPJ: ' + cCNPJ + CRLF + 'NOME: ' + cNome + CRLF + 'MENSAGEM: CLIENTE NAO ENCONTRADO!'
+                //-- break(err)
+
+            EndIF    
+
         EndIF
 
         xItens               := array(0)
@@ -162,17 +194,21 @@ Function U_IMPXML(nOpc as Numeric,cParam as Character)
             jItem['OPERAC'  ]:= ''
 
             IF nOpc == 1
-                IF SA5->(dbSetOrder(RetOrder(alias(),'A5_FILIAL+A5_FORNECE+A5_LOJA+A5_CODPRF')),dbSeek(xFilial(alias())+SA2->(A2_COD+A2_LOJA)+LEFT(oProduto:_CPROD:TEXT,TAMSX3('A5_CODPRF')[1])))
+                
+                IF SA5->(dbSetOrder(RetOrder(alias(),'A5_FILIAL+A5_FORNECE+A5_LOJA+A5_CODPRF')),dbSeek(xFilial(alias())+cCliFor+cLoja+LEFT(oProduto:_CPROD:TEXT,TAMSX3('A5_CODPRF')[1])))
                     jItem['CODERP']:= SA5->A5_PRODUTO
                     jItem['LOCAL' ]:= posicione('SB1',1,xFilial("SB1")+SA5->A5_PRODUTO,'B1_LOCPAD')
                     jItem['DESC'  ]:= posicione('SB1',1,xFilial("SB1")+SA5->A5_PRODUTO,'B1_DESC'  )
-                EndIF     
+                EndIF   
+
             Else
-                IF SA7->(dbSetOrder(RetOrder(alias(),'A7_FILIAL+A7_CLIENTE+A7_LOJA+A7_CODCLI')),dbSeek(xFilial(alias())+SA1->(A1_COD+A1_LOJA)+LEFT(oProduto:_CPROD:TEXT,TAMSX3('A7_CODCLI')[1])))
+
+                IF SA7->(dbSetOrder(RetOrder(alias(),'A7_FILIAL+A7_CLIENTE+A7_LOJA+A7_CODCLI')),dbSeek(xFilial(alias())+cCliFor+cLoja+LEFT(oProduto:_CPROD:TEXT,TAMSX3('A7_CODCLI')[1])))
                     jItem['CODERP']:= SA7->A7_PRODUTO
                     jItem['LOCAL' ]:= posicione('SB1',1,xFilial("SB1")+SA7->A7_PRODUTO,'B1_LOCPAD')
                     jItem['DESC'  ]:= posicione('SB1',1,xFilial("SB1")+SA7->A7_PRODUTO,'B1_DESC'  )
                 EndIF
+
             EndIF                       
             
             aadd(xItens,jItem)
@@ -184,12 +220,12 @@ Function U_IMPXML(nOpc as Numeric,cParam as Character)
         jEmit                     := jsonObject():new()
         jEmit['entidade']         := if(nOpc == 1,'SA2'             ,'SA1'          )
         jEmit['tiponota']         := if(nOpc == 1,"N"               ,"B"            )
-        jEmit['codigo'  ]         := if(nOpc == 1,SA2->A2_COD       ,SA1->A1_COD    )
-        jEmit['loja'    ]         := if(nOpc == 1,SA2->A2_LOJA      ,SA1->A1_LOJA   )
-        jEmit['nome'    ]         := if(nOpc == 1,SA2->A2_NOME      ,SA1->A1_NOME   )
-        jEmit['cnpj'    ]         := if(nOpc == 1,SA2->A2_CGC       ,SA1->A1_CGC    )
-        jEmit['condicao']         := if(nOpc == 1,SA2->A2_COND      ,SA1->A1_COND   )
-        jEmit['natureza']         := if(nOpc == 1,SA2->A2_NATUREZ   ,SA1->A1_NATUREZ)
+        jEmit['codigo'  ]         := cCliFor
+        jEmit['loja'    ]         := cLoja
+        jEmit['nome'    ]         := cNome
+        jEmit['cnpj'    ]         := cCNPJ
+        jEmit['condicao']         := cCondicao
+        jEmit['natureza']         := cNatureza
         jEmit['nota'    ]         := oIDE:_NNF:TEXT
         jEmit['serie'   ]         := oIDE:_SERIE:TEXT
         jEmit['emissao' ]         := STOD(STRTRAN(LEFT(oIDE:_DHEMI:TEXT,10),"-",""))
@@ -293,14 +329,22 @@ Static Function fnMostraTela()
         cTipo    := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'D1_TIPO'   })]
         cItem    := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'D1_ITEM'   })]
         cEspecie := "SPED"
-        cCliFor  := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'D1_FORNECE'})]
-        cLoja    := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'D1_LOJA'   })]
+        
+        IF lFornecedor
+            cCliFor  := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'C7_FORNECE'})]
+            cLoja    := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'C7_LOJA'   })]
+        Else
+            cCliFor  := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'C6_CLI'    })]
+            cLoja    := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'C6_LOJA'   })]
+        EndIF
+
         cProduto := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'D1_COD'    })]
         cCodPrf  := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'A5_CODPRF' })]
         nQuant   := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'D1_QUANT'  })]
         nPreco   := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'D1_VUNIT'  })]
         nTotal   := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'D1_TOTAL'  })]
         cCFOP    := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'D1_CF'     })]
+        cLocPad  := aLinha[ascan(aHeader,{|y| alltrim(y[2]) == 'D1_LOCAL'  })]
 
         IF !empty(cProduto)
             IF SB1->(dbSetOrder(1),dbSeek(xFilial(alias())+cProduto))
@@ -308,9 +352,9 @@ Static Function fnMostraTela()
                     IF !SA5->(dbSetOrder(RetOrder(alias(),'A5_FILIAL+A5_FORNECE+A5_LOJA+A5_CODPRF')),dbSeek(xFilial(alias())+cCliFor+cLoja+cCodPrf))
                         SA5->(reclock(alias(),.T.))
                             SA5->A5_FILIAL   := xFilial('SA5')
-                            SA5->A5_FORNECE  := SA2->A2_COD
-                            SA5->A5_LOJA     := SA2->A2_LOJA
-                            SA5->A5_NOMEFOR  := SA2->A2_NOME
+                            SA5->A5_FORNECE  := cCliFor
+                            SA5->A5_LOJA     := cLoja
+                            SA5->A5_NOMEFOR  := cNome
                             SA5->A5_PRODUTO  := SB1->B1_COD
                             SA5->A5_NOMPROD  := SB1->B1_DESC                            
                             SA5->A5_CODPRF   := cCodPrf
@@ -322,6 +366,7 @@ Static Function fnMostraTela()
                         aadd(aCab,{"F1_FORMUL"  ,"N"       ,})
                         aadd(aCab,{"F1_TIPO"    ,cTipo     ,})
                         aadd(aCab,{"F1_DOC"     ,cDoc      ,})
+                        aadd(aCab,{"F1_SERIE"   ,cSerie    ,})
                         aadd(aCab,{"F1_FORNECE" ,cCliFor   ,})
                         aadd(aCab,{"F1_LOJA"    ,cLoja     ,})
                         aadd(aCab,{"F1_EMISSAO" ,dEmissao  ,})
@@ -331,11 +376,11 @@ Static Function fnMostraTela()
                         aadd(aCab,{"F1_CHVNFE"  ,cChaveNFE ,})
                     EndIF  
 
-                    IF !SA7->(dbSetOrder(RetOrder(alias(),'A7_FILIAL+A7_CLIENTE+A7_LOJA+A7_CODCLI')),dbSeek(xFilial(alias())+SA1->(A1_COD+A1_LOJA)+cCodPrf))
+                    IF !SA7->(dbSetOrder(RetOrder(alias(),'A7_FILIAL+A7_CLIENTE+A7_LOJA+A7_CODCLI')),dbSeek(xFilial(alias())+cCliFor+cLoja+cCodPrf))
                         SA7->(dbSetOrder(1),reclock(alias(),.T.))
                             SA7->A7_FILIAL   := xFilial('SA7')
-                            SA7->A7_CLIENTE  := SA1->A1_COD
-                            SA7->A7_LOJA     := SA1->A1_LOJA
+                            SA7->A7_CLIENTE  := cCliFor
+                            SA7->A7_LOJA     := cLoja
                             SA7->A7_PRODUTO  := SB1->B1_COD
                             SA7->A7_DESCCLI  := SB1->B1_DESC                            
                             SA7->A7_CODCLI   := cCodPrf                   
@@ -346,7 +391,7 @@ Static Function fnMostraTela()
                     aadd(aItem,{"D1_ITEM" , cItem                                    , NIL})
                     aadd(aItem,{"D1_COD"  , SB1->B1_COD                              , NIL})
                     aadd(aItem,{"D1_UM"   , SB1->B1_UM                               , NIL})
-                    aadd(aItem,{"D1_LOCAL", IF(empty(cLocal),SB1->B1_LOCPAD,cLocal)  , NIL})
+                    aadd(aItem,{"D1_LOCAL", IF(empty(cLocPad),SB1->B1_LOCPAD,cLocPad), NIL})
                     aadd(aItem,{"D1_QUANT", nQuant                                   , NIL})
                     aadd(aItem,{"D1_VUNIT", nPreco                                   , NIL})
                     aadd(aItem,{"D1_TOTAL", nTotal                                   , NIL})
@@ -395,7 +440,7 @@ Static Function fnMostraTela()
         IF !empty(aCab) .and. !empty(aItens)
 
             lMsErroAuto := .F.
-            msExecAuto({|x,y| mata140(aCab,aItens,3)})
+            fwMsgRun(,{|| msExecAuto({|x,y| mata140(aCab,aItens,3)})},"Gerando pré nota","Aguarde...")
 
             IF lMsErroAuto
                 mostraerro()
@@ -423,8 +468,15 @@ Static Function fnGeraArq()
 
     cCampo                                    := "F1_DOC"     ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
     cCampo                                    := "F1_SERIE"   ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
-    cCampo                                    := "F1_FORNECE" ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
-    cCampo                                    := "F1_LOJA"    ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    
+    IF lFornecedor
+        cCampo                                := "C7_FORNECE" ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+        cCampo                                := "C7_LOJA"    ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    Else
+        cCampo                                := "C6_CLI"     ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+        cCampo                                := "C6_LOJA"    ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    EndIF
+
     cCampo                                    := "A2_NOME"    ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
     cCampo                                    := "A2_CGC"     ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
     cCampo                                    := "F1_EMISSAO" ; aadd(aFieldsCab  ,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
@@ -439,8 +491,15 @@ Static Function fnGeraArq()
     
     cCampo                                    := "D1_DOC"     ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
     cCampo                                    := "D1_SERIE"   ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
-    cCampo                                    := "D1_FORNECE" ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
-    cCampo                                    := "D1_LOJA"    ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    
+    IF lFornecedor
+        cCampo                                := "C7_FORNECE" ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+        cCampo                                := "C7_LOJA"    ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+    Else
+        cCampo                                := "C6_CLI"     ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
+        cCampo                                := "C6_LOJA"    ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})    
+    EndIF
+    
     cCampo                                    := "D1_TIPO"    ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})    
     cCampo                                    := "D1_ITEM"    ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})    
     cCampo                                    := "D1_EMISSAO" ; aadd(aFieldsItens,{cCampo,getSX3Cache(cCampo,"X3_TIPO"),getSX3Cache(cCampo,"X3_TAMANHO"),getSX3Cache(cCampo,"X3_DECIMAL")})
@@ -459,13 +518,27 @@ Static Function fnGeraArq()
     cTempCab                                  := getNextAlias()
     oTempCab                                  := fwTemporaryTable():new(cTempCab)
     oTempCab:setFields(aFieldsCab)
-    oTempCab:addIndex("1", {"F1_DOC","F1_SERIE","F1_FORNECE","F1_LOJA","F1_TIPO"})
+    
+    IF lFornecedor
+        oTempCab:addIndex("1", {"F1_DOC","F1_SERIE","C7_FORNECE","C7_LOJA","F1_TIPO"})
+    Else
+        oTempCab:addIndex("1", {"F1_DOC","F1_SERIE","C6_CLI","C6_LOJA","F1_TIPO"})
+    EndIF
+    
     oTempCab:create()
 
     (cTempCab)->(reclock(alias(),.T.))
+        
         (cTempCab)->F1_TIPO                   := jEmit['tiponota']
-        (cTempCab)->F1_FORNECE                := jEmit['codigo'  ]
-        (cTempCab)->F1_LOJA                   := jEmit['loja'    ]
+        
+        IF lFornecedor
+            (cTempCab)->C7_FORNECE            := jEmit['codigo'  ]
+            (cTempCab)->C7_LOJA               := jEmit['loja'    ]
+        Else
+            (cTempCab)->C6_CLI                := jEmit['codigo'  ]
+            (cTempCab)->C6_LOJA               := jEmit['loja'    ]
+        EndIF
+        
         (cTempCab)->A2_NOME                   := jEmit['nome'    ]
         (cTempCab)->A2_CGC                    := jEmit['cnpj'    ]
         (cTempCab)->F1_COND                   := jEmit['condicao']
@@ -477,19 +550,28 @@ Static Function fnGeraArq()
         (cTempCab)->F1_HORNFE                 := jEmit['horanfe' ]
         (cTempCab)->F1_MENNOTA                := jEmit['infcompl']
         (cTempCab)->F1_CHVNFE                 := jEmit['chavenfe']
+
     (cTempCab)->(msunlock())
 
     cTempItens          := getNextAlias()
     oTempItens          := fwTemporaryTable():new(cTempItens)
     oTempItens:setFields(aFieldsItens)
-    oTempItens:addIndex("1", {"D1_DOC","D1_SERIE","D1_FORNECE","D1_LOJA","D1_TIPO"})
+    
+    IF lFornecedor
+        oTempItens:addIndex("1", {"D1_DOC","D1_SERIE","C7_FORNECE","C7_LOJA","D1_TIPO"})
+    Else
+        oTempItens:addIndex("1", {"D1_DOC","D1_SERIE","C6_CLI","C6_LOJA","D1_TIPO"})
+    EndIF
+
     oTempItens:create()    
 
     For x := 1 To Len(xItens)
         
         jItem                                 := xItens[x]
+        
         cPedido                               := if(empty(jItem['PEDIDO'  ]),'',STRZERO(VAL(jItem['PEDIDO' ]),TAMSX3('C7_NUM' )[1]))
         cItemPed                              := if(empty(jItem['ITEMPED' ]),'',STRZERO(VAL(jItem['ITEMPED']),TAMSX3('C7_ITEM')[1]))
+        
         cProduto                              := space(tamSX3('B1_COD')[1])
 
         IF !empty(cPedido)
@@ -503,13 +585,23 @@ Static Function fnGeraArq()
         jItem['ITEMPED']                      := cItemPed        
 
         (cTempItens)->(reclock(alias(),.T.))
+            
             (cTempItens)->D1_DOC              := (cTempCab)->F1_DOC               
-            (cTempItens)->D1_SERIE            := (cTempCab)->F1_SERIE             
-            (cTempItens)->D1_FORNECE          := (cTempCab)->F1_FORNECE           
-            (cTempItens)->D1_LOJA             := (cTempCab)->F1_LOJA              
+            (cTempItens)->D1_SERIE            := (cTempCab)->F1_SERIE    
+            
+            IF lFornecedor         
+                (cTempItens)->C7_FORNECE      := (cTempCab)->C7_FORNECE           
+                (cTempItens)->C7_LOJA         := (cTempCab)->C7_LOJA              
+            Else
+                (cTempItens)->C6_CLI          := (cTempCab)->C6_CLI           
+                (cTempItens)->C6_LOJA         := (cTempCab)->C6_LOJA  
+            EndIF
+            
             (cTempItens)->D1_TIPO             := (cTempCab)->F1_TIPO                          
             (cTempItens)->D1_EMISSAO          := (cTempCab)->F1_EMISSAO                           
+            
             (cTempItens)->D1_ITEM             := strzero(x,TAMSX3('D1_ITEM')[1])   
+            
             (cTempItens)->D1_PEDIDO           := jItem['PEDIDO'  ]                
             (cTempItens)->D1_ITEMPC           := jItem['ITEMPED' ]                               
             (cTempItens)->D1_COD              := jItem['CODERP'  ]                           
@@ -519,7 +611,8 @@ Static Function fnGeraArq()
             (cTempItens)->B1_POSIPI           := jItem['NCM'     ]                
             (cTempItens)->D1_QUANT            := jItem['QUANT'   ]                
             (cTempItens)->D1_VUNIT            := jItem['PRECO'   ]                
-            (cTempItens)->D1_TOTAL            := jItem['VALOR'   ]                
+            (cTempItens)->D1_TOTAL            := jItem['VALOR'   ]        
+
         (cTempItens)->(msunlock())
 
     Next
