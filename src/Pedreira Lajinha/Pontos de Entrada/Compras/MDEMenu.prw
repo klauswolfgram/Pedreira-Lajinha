@@ -50,7 +50,7 @@ Function U_MONITXML()
     setMVValue('MTA140I','MV_PAR04','999'       ) 
     setMVValue('MTA140I','MV_PAR05','      '    )
     setMVValue('MTA140I','MV_PAR06','ZZZZZZ'    )
-    setMVValue('MTA140I','MV_PAR07',date() - 60 )
+    setMVValue('MTA140I','MV_PAR07',ctod(space((8))) ) //Nilton
     setMVValue('MTA140I','MV_PAR08',ddatabase   )       
     
     //-- acessa o monitor do importador de XML
