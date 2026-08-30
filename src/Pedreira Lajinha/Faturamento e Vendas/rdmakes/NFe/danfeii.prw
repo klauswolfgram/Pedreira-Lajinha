@@ -18,10 +18,13 @@
 #DEFINE MAXITEMP2F 069					// M·ximo de produtos para a p·gina 2 em diante quando a p·gina n„o possui informaÁıes complementares
 #DEFINE MAXITEMP3  025					// M·ximo de produtos para a pagina 2 em diante (caso utilize a opÁ„o de impressao em verso) - Tratamento implementado para atender a legislacao que determina que a segunda pagina de ocupar 50%.
 #DEFINE MAXITEMC   035					// M·xima de caracteres por linha de produtos/serviÁos
-#DEFINE MAXMENLIN  080					// M·ximo de caracteres por linha de dados adicionais
+#DEFINE MAXMENLIN  062					// M·ximo de caracteres por linha de dados adicionais
 #DEFINE MAXMSG     013					// M·ximo de dados adicionais por p·gina
 #DEFINE MAXVALORC  009					// M·ximo de caracteres por linha de valores numÈricos
 #DEFINE MAXCODPRD  050					// M·ximo de caracteres do codigo de produtos/servicos conforme o tamanho do quadro "Cod. prod"
+
+static lspedTSSID	:= nil
+static lgetErpId	:= nil
 
 /*/
 ‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹
@@ -48,6 +51,7 @@ User Function PrtNfeSef(cIdEnt, cVal1		, cVal2		, oDanfe,;
 						oSetup, cFilePrint	, lIsLoja	, nTipo )
 
 Local aArea     	:= GetArea()
+local aDocTam		:= {}
 Local lExistNfe 	:= .F.
 Local lPergunte		:= .T.
 Local lRet			:= .T.
@@ -125,6 +129,14 @@ If nTipo <> 1
 		nQtdDocs 	:=Val(Alltrim(MV_PAR02)) - Val(Alltrim(MV_PAR01))
 		(cAliasChk)->(DbCloseArea())
 
+		if existFunc("SpedTamDoc")
+			aDocTam := SpedTamDoc("55", .T.)
+			MV_PAR01 := padr(MV_PAR01,aDocTam[2])
+			MV_PAR02 := padr(MV_PAR02,aDocTam[2])
+			MV_PAR03 := padr(MV_PAR03,aDocTam[1])
+			aDocTam := aSize(aDocTam,0)
+		endIf
+
 		if lJob
 			If nQtdTotal > nLimitImp .and. lImprime		
 				DivLtDanfeImp(oDanfe, nQtdDocs, nLimitImp, cIDEnt, cProg, lIsLoja, lJob, oSetup, @lExistNFe, @cNfceMens)
@@ -133,7 +145,7 @@ If nTipo <> 1
 				&cProg.(@oDanfe, , cIDEnt, Nil, Nil, @lExistNFe, lIsLoja)
 			endif
 		else			
-			if  nQtdTotal >= nLimitImp 
+			if nQtdTotal >= nLimitImp 
 			   	lImprime := FWAlertYesNo("Foram informadas "+Alltrim(Str(nQtdTotal))+" DANFE para impress„o."+(Chr(13)+Chr(10))+;
 					(Chr(13)+Chr(10))+(Chr(13)+Chr(10))+;
 					"Deseja prosseguir com a impress„o desta alta quantidade?" +(Chr(13)+Chr(10))+(Chr(13)+Chr(10))+(Chr(13)+Chr(10))+;
@@ -178,7 +190,7 @@ ElseIf nTipo == 1
 		endif
 	EndIf
 	
-EndIf 
+EndIf
 
 //Se SIGALOJA, o objeto oDANFE È destruido onde foi instanciado e retorna se houve impressao do DANFE
 If lIsLoja
@@ -557,13 +569,13 @@ If !lImpDir .or. MV_PAR04 == 0 /* Caso impress„o de DANFE seja realizada via Aut
 						// o objeto NFEPROC, caso tenha, deixarei na mesma estrutura do legado.
 						// @autor: Douglas Parreja	@since 30/10/2017
 						//-----------------------------------------------------------------------
-						oRetNF := XmlParser(aXML[nX][2],"_",@cAviso,@cErro)
+						oRetNF := TSSXmlParser(aXML[nX][2],"_",@cAviso,@cErro)
 						if ValAtrib("oRetNF:_NFEPROC") <> "U"
 							oNfe := WSAdvValue( oRetNF,"_NFEPROC","string",NIL,NIL,NIL,NIL,NIL)
 						else
 							oNfe := oRetNF
 						endif
-						oNfeDPEC := XmlParser(aXML[nX][4],"_",@cAviso,@cErro)
+						oNfeDPEC := TSSXmlParser(aXML[nX][4],"_",@cAviso,@cErro)
 						If Empty(cAviso) .And. Empty(cErro)
 							ImpDet(@oDanfe,oNFe,cAutoriza,cModalidade,oNfeDPEC,cCodAutDPEC,aXml[nX][6],aXml[nX][7],aNotas[nX],lImpSimp,nTipo,aXml[nX][11])
 							lExistNfe := .T.
@@ -665,10 +677,10 @@ If !lImpDir .or. MV_PAR04 == 0 /* Caso impress„o de DANFE seja realizada via Aut
 				cAviso := ""
 				cErro  := ""	
 
-				oRetNF := XmlParser(aXML[nX][2],"_",@cAviso,@cErro)
+				oRetNF := TSSXmlParser(aXML[nX][2],"_",@cAviso,@cErro)
 				IIf(ValAtrib("oRetNF:_NFEPROC") <> "U", oNfe := WSAdvValue( oRetNF,"_NFEPROC","string",NIL,NIL,NIL,NIL,NIL), oNfe := oRetNF)
 
-				oNfeDPEC := XmlParser(aXML[nX][4],"_",@cAviso,@cErro)
+				oNfeDPEC := TSSXmlParser(aXML[nX][4],"_",@cAviso,@cErro)
 				If Empty(cAviso) .And. Empty(cErro) .and. !Empty(aXML[nX][2])
 					ImpDet(@oDanfe,oNFe,cAutoriza,cModalidade,oNfeDPEC,cCodAutDPEC,aXml[nX][6],aXml[nX][7],aNotas[nX],lImpSimp,nTipo,aXml[nX][11])
 					lExistNfe := .T.
@@ -754,7 +766,6 @@ ElseIf  lImpDir
 				aadd(Atail(aNotas),(cAliasSFX)->DOC)
 				aadd(Atail(aNotas),if( MV_PAR04==1, (cAliasSFX)->FORNECE, ""))
 				aadd(Atail(aNotas),if( MV_PAR04==1, (cAliasSFX)->LOJA, ""))
-  
 				If ( (cAliasSFX)->(Eof()) )
 					exit
 				EndIF
@@ -817,14 +828,14 @@ ElseIf  lImpDir
 					// o objeto NFEPROC, caso tenha, deixarei na mesma estrutura do legado.
 					// @autor: Douglas Parreja	@since 30/10/2017
 					//-----------------------------------------------------------------------
-					oRetNF := XmlParser(aXML[nX][2],"_",@cAviso,@cErro)
+					oRetNF := TSSXmlParser(aXML[nX][2],"_",@cAviso,@cErro)
 					if ValAtrib("oRetNF:_NFEPROC") <> "U"
 						oNfe := WSAdvValue( oRetNF,"_NFEPROC","string",NIL,NIL,NIL,NIL,NIL)
 					else
 						oNfe := oRetNF
 					endif
 
-					oNfeDPEC := XmlParser(aXML[nX][4],"_",@cAviso,@cErro)
+					oNfeDPEC := TSSXmlParser(aXML[nX][4],"_",@cAviso,@cErro)
 					//(se possui protocolo ou protocolo dpec ou a modalidade de transmissao for 2 ou 5) E codigo retorno nao esta na lista
 					If ( !Empty(cAutoriza) .Or. !Empty(cCodAutDPEC) .Or. Alltrim(aXML[nX][8]) $ "2,5" ) .And. !cCodRetNFE $ RetCodDene()
 						If aNotas[nX][02]=="E" .And. MV_PAR04==1 .And. (oNfe:_NFE:_INFNFE:_IDE:_TPNF:TEXT=="0")
@@ -1289,6 +1300,7 @@ local nMaxUn		:= 2
 local cAuxUn		:= ""
 local lSpedCodOnu	:= existFunc("SpedCodOnu") .and. allTrim(superGetMv("MV_NONUINF",,"0")) == "1"
 Local lInfAdProd	:= .F.
+Local lFat853		:= .F.
 
 Default cDtHrRecCab := ""
 Default dDtReceb    := CToD("")
@@ -1312,7 +1324,17 @@ Private nXAux	  := 0
 Private lArt488MG := .F.
 Private lArt274SP := .F.
 
-nFaturas := IIf(oFatura<>Nil,IIf(ValType(oNF:_InfNfe:_Cobr:_Dup)=="A",Len(oNF:_InfNfe:_Cobr:_Dup),1),0)
+IF oFatura<>Nil .AND. type("oNF:_InfNfe:_Cobr:_Dup") <> "U"
+	IF ValType(oNF:_InfNfe:_Cobr:_Dup)=="A"
+		nFaturas := Len(oNF:_InfNfe:_Cobr:_Dup)
+	ELSE
+		nFaturas := 1
+	ENDIF
+elseif oFatura<>Nil .AND. type("oNF:_INFNFE:_PAG:_DETPAG:_INDPAG:TEXT") <> "U" .and. oNF:_INFNFE:_PAG:_DETPAG:_INDPAG:TEXT == '0'
+	nFaturas 	:= 1
+	lFat853		:= .T.
+ENDIF
+
 oDet := IIf(ValType(oDet)=="O",{oDet},oDet)
 
 nAjustImp  := 0
@@ -1515,37 +1537,7 @@ EndIf
 //≥Quadro Faturas                                                          ≥
 //¿ƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒŸ
 If nFaturas > 0
-	For nX := 1 To 3
-		aAux := {}
-		For nY := 1 To Min(9, nFaturas)
-			Do Case
-				Case nX == 1
-					If nFaturas > 1
-						AAdd(aAux, AllTrim(oFatura:_Dup[nY]:_nDup:TEXT))
-					Else
-						AAdd(aAux, AllTrim(oFatura:_Dup:_nDup:TEXT))
-					EndIf
-				Case nX == 2
-					If nFaturas > 1
-						AAdd(aAux, AllTrim(ConvDate(oFatura:_Dup[nY]:_dVenc:TEXT)))
-					Else
-						AAdd(aAux, AllTrim(ConvDate(oFatura:_Dup:_dVenc:TEXT)))
-					EndIf
-				Case nX == 3
-					If nFaturas > 1
-						AAdd(aAux, AllTrim(TransForm(Val(oFatura:_Dup[nY]:_vDup:TEXT), "@E 9,999,999,999,999.99")))
-					Else
-						AAdd(aAux, AllTrim(TransForm(Val(oFatura:_Dup:_vDup:TEXT), "@E 9,999,999,999,999.99")))
-					EndIf
-			EndCase
-		Next nY
-		If nY <= 9
-			For nY := 1 To 9
-				AAdd(aAux, Space(20))
-			Next nY
-		EndIf
-		AAdd(aFaturas, aAux)
-	Next nX
+	aFaturas := Fatura(oFatura,nFaturas,lFat853)
 EndIf
 
 //⁄ƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒø
@@ -1563,7 +1555,7 @@ If Type("oTransp:_Transporta")<>"U"
 	aTransp[04] := IIf(Type("oTransp:_VeicTransp:_Placa:TEXT")<>"U",oTransp:_VeicTransp:_Placa:TEXT,"")
 	aTransp[05] := IIf(Type("oTransp:_VeicTransp:_UF:TEXT")<>"U",oTransp:_VeicTransp:_UF:TEXT,"")
 	If Type("oTransp:_Transporta:_CNPJ:TEXT")<>"U"
-		aTransp[06] := Transform(oTransp:_Transporta:_CNPJ:TEXT,"@R! NN.NNN.NNN/NNNN-99")
+		aTransp[06] := Transform(oTransp:_Transporta:_CNPJ:TEXT,"@R! AA.AAA.AAA/AAAA-AA")
 	ElseIf Type("oTransp:_Transporta:_CPF:TEXT")<>"U"
 		aTransp[06] := Transform(oTransp:_Transporta:_CPF:TEXT,"@r 999.999.999-99")
 	EndIf
@@ -2984,9 +2976,9 @@ Endif
 oDanfe:Box(042,350,088,603)
 oDanfe:Box(075,350,110,603)
 if oDanfe:nDevice == 2
-	oDanfe:Say(095,355,TransForm(SubStr(oNF:_InfNfe:_ID:Text,4),"@r 9999 9999 9999 9999 9999 9999 9999 9999 9999 9999 9999"),oFont09N:oFont)
+	oDanfe:Say(095,355,TransForm(SubStr(oNF:_InfNfe:_ID:Text,4),"@R XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX"),oFont09N:oFont)
 else
-	oDanfe:Say(095,355,TransForm(SubStr(oNF:_InfNfe:_ID:Text,4),"@r 9999 9999 9999 9999 9999 9999 9999 9999 9999 9999 9999"),oFont12N:oFont)
+	oDanfe:Say(095,355,TransForm(SubStr(oNF:_InfNfe:_ID:Text,4),"@R XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX"),oFont12N:oFont)
 endif
 
 oDanfe:Box(105,350,137,603)
@@ -2997,9 +2989,8 @@ If nFolha == 1
 	else
 		oDanfe:Say(085,355,"CHAVE DE ACESSO DA "+iif(lNFCE,"NFC-E","NF-E"),oFont12N:oFont)
 	endif		
-	
-	nFontSize := 28
-	oDanfe:Code128C(072,370,SubStr(oNF:_InfNfe:_ID:Text,4), nFontSize )
+	nFontSize := 28		
+	iif(tssAlpha(SubStr(oNF:_InfNfe:_ID:Text,4)),oDanfe:Code128b(072,360,SubStr(oNF:_InfNfe:_ID:Text,4), 17 ),oDanfe:Code128C(072,370,SubStr(oNF:_InfNfe:_ID:Text,4), nFontSize ))
 
 EndIf
 
@@ -3048,7 +3039,7 @@ If !Empty(cUF) .And. !Empty(cDataEmi) .And. !Empty(cTPEmis) .And. !Empty(cValIcm
 		cCNPJCPF := ""
 	EndIf
 	cChaveCont += cUF+cTPEmis+cCNPJCPF+cValIcm+cICMSp+cICMSs+cDataEmi
-	cChaveCont := cChaveCont+Modulo11(cChaveCont)
+	cChaveCont := cChaveCont+getDigVer(cChaveCont)
 EndIf
 
 If Empty(cCodAutDPEC)
@@ -3075,16 +3066,9 @@ Endif
 
 // inicio do segundo codigo de barras ref. a transmissao CONTIGENCIA OFF LINE
 If !Empty(cChaveCont) .And. Empty(cCodAutDPEC) .And. !(Val(SubStr(oNF:_INFNFE:_IDE:_SERIE:TEXT,1,3)) >= 900)
-	If nFolha == 1
-		If !Empty(cChaveCont)
-			nFontSize := 28
-			oDanfe:Code128C(135,370,cChaveCont, nFontSize )
-		EndIf
-	Else
-		If !Empty(cChaveCont)
-			nFontSize := 28
-			oDanfe:Code128C(112,370,cChaveCont, nFontSize )
-		EndIf
+	If !Empty(cChaveCont)
+	nFontSize := 28		
+		Iif(tssAlpha(cChaveCont),oDanfe:Code128b(135,360,cChaveCont, 17 ),oDanfe:Code128C(135,370,cChaveCont, nFontSize ))
 	EndIf
 EndIf
 
@@ -3105,7 +3089,7 @@ If((oNFe:_NFE:_INFNFE:_IDE:_TPEMIS:TEXT)$"25")
 	oDanfe:Say(148,352,"DADOS DA "+iif(lNFCE,"NFC-E","NF-E"),oFont08N:oFont)
 Endif
 
-cDadosProt := IIF(!Empty(cCodAutDPEC),cCodAutDPEC+" "+AllTrim(IIF(!Empty(dDtReceb),ConvDate(DTOS(dDtReceb)),ConvDate(oNF:_InfNfe:_IDE:_DHEMI:Text)))+" "+AllTrim(cDtHrRecCab),IIF(!Empty(cCodAutSef) .And. ((Val(SubStr(oNF:_INFNFE:_IDE:_SERIE:TEXT,1,3)) >= 900).And.(oNFe:_NFE:_INFNFE:_IDE:_TPEMIS:TEXT)$"23") .Or. (oNFe:_NFE:_INFNFE:_IDE:_TPEMIS:TEXT)$"1|6|7",cCodAutSef+" "+AllTrim(IIF(!Empty(dDtReceb),ConvDate(DTOS(dDtReceb)),ConvDate(oNF:_InfNfe:_IDE:_DHEMI:Text)))+" "+AllTrim(cDtHrRecCab),TransForm(cChaveCont,"@r 9999 9999 9999 9999 9999 9999 9999 9999 9999")))
+cDadosProt := IIF(!Empty(cCodAutDPEC),cCodAutDPEC+" "+AllTrim(IIF(!Empty(dDtReceb),ConvDate(DTOS(dDtReceb)),ConvDate(oNF:_InfNfe:_IDE:_DHEMI:Text)))+" "+AllTrim(cDtHrRecCab),IIF(!Empty(cCodAutSef) .And. ((Val(SubStr(oNF:_INFNFE:_IDE:_SERIE:TEXT,1,3)) >= 900).And.(oNFe:_NFE:_INFNFE:_IDE:_TPEMIS:TEXT)$"23") .Or. (oNFe:_NFE:_INFNFE:_IDE:_TPEMIS:TEXT)$"1|6|7",cCodAutSef+" "+AllTrim(IIF(!Empty(dDtReceb),ConvDate(DTOS(dDtReceb)),ConvDate(oNF:_InfNfe:_IDE:_DHEMI:Text)))+" "+AllTrim(cDtHrRecCab),TransForm(cChaveCont,"@R XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX")))
 oDanfe:Say(158,354,cDadosProt,oFont08:oFont)
 
 nFolha++
@@ -3122,7 +3106,7 @@ oDanfe:Say(180,205,IIf(Type("oEmitente:_IEST:TEXT")<>"U",oEmitente:_IEST:TEXT,""
 oDanfe:Say(172,405,"CNPJ/CPF",oFont08N:oFont)
 Do Case
 	Case Type("oEmitente:_CNPJ")=="O"
-		cAux := TransForm(oEmitente:_CNPJ:TEXT,"@R! NN.NNN.NNN/NNNN-99")
+		cAux := TransForm(oEmitente:_CNPJ:TEXT,"@R! AA.AAA.AAA/AAAA-AA")
 	Case Type("oEmitente:_CPF")=="O"
 		cAux := TransForm(oEmitente:_CPF:TEXT,"@r 999.999.999-99")
 	OtherWise
@@ -3134,7 +3118,7 @@ oDanfe:Say(180,405,cAux,oFont08:oFont)
 //Quadro destinat·rio/remetente
 Do Case
 	Case Type("oDestino:_CNPJ")=="O"
-		cAux := TransForm(oDestino:_CNPJ:TEXT,"@R! NN.NNN.NNN/NNNN-99")
+		cAux := TransForm(oDestino:_CNPJ:TEXT,"@R! AA.AAA.AAA/AAAA-AA")
 	Case Type("oDestino:_CPF")=="O"
 		cAux := TransForm(oDestino:_CPF:TEXT,"@r 999.999.999-99")
 	OtherWise
@@ -3188,7 +3172,7 @@ oDanfe:Say(252,503,aHrEnt[01],oFont08:oFont)
 If valType(oRetirada)=="O"
 	Do Case
 		Case Type("oRetirada:_CNPJ")=="O"
-			cAux := TransForm(oRetirada:_CNPJ:TEXT,"@R! NN.NNN.NNN/NNNN-99")
+			cAux := TransForm(oRetirada:_CNPJ:TEXT,"@R! AA.AAA.AAA/AAAA-AA")
 		Case Type("oRetirada:_CPF")=="O"
 			cAux := TransForm(oRetirada:_CPF:TEXT,"@r 999.999.999-99")
 		OtherWise
@@ -3229,7 +3213,7 @@ endIf
 If valType(oEntrega)=="O"
 	Do Case
 		Case Type("oEntrega:_CNPJ")=="O"
-			cAux := TransForm(oEntrega:_CNPJ:TEXT,"@R! NN.NNN.NNN/NNNN-99")
+			cAux := TransForm(oEntrega:_CNPJ:TEXT,"@R! AA.AAA.AAA/AAAA-AA")
 		Case Type("oEntrega:_CPF")=="O"
 			cAux := TransForm(oEntrega:_CPF:TEXT,"@r 999.999.999-99")
 		OtherWise
@@ -3310,7 +3294,9 @@ If Len(aFaturas) >0
 	For nY := 1 To 9
 		oDanfe:Say(273+nAjustaFat,nColuna,aAux[1][nY][1],oFont08:oFont)
 		oDanfe:Say(281+nAjustaFat,nColuna,aAux[1][nY][2],oFont08:oFont)
-		oDanfe:Say(289+nAjustaFat,nColuna,aAux[1][nY][3],oFont08:oFont)
+ 		if !lFat853
+			oDanfe:Say(289+nAjustaFat,nColuna,aAux[1][nY][3],oFont08:oFont)
+		endif
 		nColuna:= nColuna+67
 	Next nY
 Endif
@@ -3726,16 +3712,15 @@ For nY := 1 To nLenItens
 			oDanfe:Box(040+nLinhavers,350,062+nLinhavers,603)
 			oDanfe:Box(063+nLinhavers,350,095+nLinhavers,603)
 			if oDanfe:nDevice == 2
-				oDanfe:Say(058+nLinhavers,355,TransForm(SubStr(oNF:_InfNfe:_ID:Text,4),"@r 9999 9999 9999 9999 9999 9999 9999 9999 9999 9999 9999"),oFont09N:oFont)
+				oDanfe:Say(058+nLinhavers,355,TransForm(SubStr(oNF:_InfNfe:_ID:Text,4),"@R XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX"),oFont09N:oFont)
 				oDanfe:Say(048+nLinhavers,355,"CHAVE DE ACESSO DA "+iif(lNFCE,"NFC-E","NF-E"),oFont09:oFont)
 			else
-				oDanfe:Say(058+nLinhavers,355,TransForm(SubStr(oNF:_InfNfe:_ID:Text,4),"@r 9999 9999 9999 9999 9999 9999 9999 9999 9999 9999 9999"),oFont12N:oFont)
+				oDanfe:Say(058+nLinhavers,355,TransForm(SubStr(oNF:_InfNfe:_ID:Text,4),"@R XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX"),oFont12N:oFont)
 				oDanfe:Say(048+nLinhavers,355,"CHAVE DE ACESSO DA "+iif(lNFCE,"NFC-E","NF-E"),oFont12N:oFont)
 			endif
 			
 			nFontSize := 28		
-			
-			oDanfe:Code128C(036+nLinhavers,370,SubStr(oNF:_InfNfe:_ID:Text,4), nFontSize )
+			Iif(tssAlpha(SubStr(oNF:_InfNfe:_ID:Text,4)),oDanfe:Code128b(036+nLinhavers,360,SubStr(oNF:_InfNfe:_ID:Text,4), 17 ),oDanfe:Code128C(036+nLinhavers,370,SubStr(oNF:_InfNfe:_ID:Text,4),nFontSize))
 
 			If lMv_Logod
 				oDanfe:SayBitmap(003+nLinhavers,003,cLogoD,090,090)
@@ -3758,26 +3743,11 @@ For nY := 1 To nLenItens
 				oDanfe:Say(085+nLinhavers,355,"www.nfe.fazenda.gov.br/portal ou no site da SEFAZ Autorizada",oFont12:oFont)
 			Endif
 
-
-			If nFolha == 1
-				If !Empty(cCodAutDPEC)
-					nFontSize := 28
-					oDanfe:Code128C(093+nLinhavers,370,cCodAutDPEC, nFontSize )
-				Endif
-			Endif
-
 			// inicio do segundo codigo de barras ref. a transmissao CONTIGENCIA OFF LINE
 			If !Empty(cChaveCont) .And. Empty(cCodAutDPEC) .And. !(Val(SubStr(oNF:_INFNFE:_IDE:_SERIE:TEXT,1,3)) >= 900)
-				If nFolha == 1
-					If !Empty(cChaveCont)
-						nFontSize := 28
-						oDanfe:Code128C(093+nLinhavers,370,cChaveCont, nFontSize )
-					EndIf
-				Else
-					If !Empty(cChaveCont)
-						nFontSize := 28
-						oDanfe:Code128C(093+nLinhavers,370,cChaveCont, nFontSize )
-					EndIf
+				If !Empty(cChaveCont)
+					nFontSize := 28
+					Iif(tssAlpha(cChaveCont),oDanfe:Code128b(093+nLinhavers,360,cChaveCont, 17 ),oDanfe:Code128C(093+nLinhavers,370,cChaveCont, nFontSize ))
 				EndIf
 			EndIf
 
@@ -3809,7 +3779,7 @@ For nY := 1 To nLenItens
 			oDanfe:Say(135+nLinhavers,405,"CNPJ/CPF",oFont08N:oFont)
 			Do Case
 				Case ValAtrib("oEmitente:_CNPJ")=="O"
-					cAux := TransForm(oEmitente:_CNPJ:TEXT,"@R! NN.NNN.NNN/NNNN-99")
+					cAux := TransForm(oEmitente:_CNPJ:TEXT,"@R! AA.AAA.AAA/AAAA-AA")
 				Case ValAtrib("oEmitente:_CPF")=="O"
 					cAux := TransForm(oEmitente:_CPF:TEXT,"@r 999.999.999-99")
 				OtherWise
@@ -3998,15 +3968,15 @@ For nY := 1 To nLenItens
 		oDanfe:Box(040,350,062,603)
 		oDanfe:Box(063,350,095,603)
 		if oDanfe:nDevice == 2
-			oDanfe:Say(058,355,TransForm(SubStr(oNF:_InfNfe:_ID:Text,4),"@r 9999 9999 9999 9999 9999 9999 9999 9999 9999 9999 9999"),oFont09N:oFont)
+			oDanfe:Say(058,355,TransForm(SubStr(oNF:_InfNfe:_ID:Text,4),"@R XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX"),oFont09N:oFont)
 			oDanfe:Say(048,355,"CHAVE DE ACESSO DA "+iif(lNFCE,"NFC-E","NF-E"),oFont09:oFont)
 		else
-			oDanfe:Say(058,355,TransForm(SubStr(oNF:_InfNfe:_ID:Text,4),"@r 9999 9999 9999 9999 9999 9999 9999 9999 9999 9999 9999"),oFont12N:oFont)
+			oDanfe:Say(058,355,TransForm(SubStr(oNF:_InfNfe:_ID:Text,4),"@R XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX"),oFont12N:oFont)
 			oDanfe:Say(048,355,"CHAVE DE ACESSO DA "+iif(lNFCE,"NFC-E","NF-E"),oFont12N:oFont)
 		endif
 		
 		nFontSize := 28
-		oDanfe:Code128C(036,370,SubStr(oNF:_InfNfe:_ID:Text,4), nFontSize )
+		Iif(tssAlpha(SubStr(oNF:_InfNfe:_ID:Text,4)),oDanfe:Code128b(036,360,SubStr(oNF:_InfNfe:_ID:Text,4), 17 ),oDanfe:Code128C(036,370,SubStr(oNF:_InfNfe:_ID:Text,4), nFontSize ))
 
 		If lMv_Logod
 			oDanfe:SayBitmap(003,003,cLogoD,090,090)
@@ -4024,26 +3994,11 @@ For nY := 1 To nLenItens
 			oDanfe:Say(085,355,"www.nfe.fazenda.gov.br/portal ou no site da SEFAZ Autorizada",oFont12:oFont)
 		Endif
 
-
-		If nFolha == 1
-			If !Empty(cCodAutDPEC)
-				nFontSize := 28
-				oDanfe:Code128C(093,370,cCodAutDPEC, nFontSize )
-			Endif
-		Endif
-
 		// inicio do segundo codigo de barras ref. a transmissao CONTIGENCIA OFF LINE
 		If !Empty(cChaveCont) .And. Empty(cCodAutDPEC) .And. !(Val(SubStr(oNF:_INFNFE:_IDE:_SERIE:TEXT,1,3)) >= 900)
-			If nFolha == 1
-				If !Empty(cChaveCont)
-					nFontSize := 28
-					oDanfe:Code128C(093,370,cChaveCont, nFontSize )
-				EndIf
-			Else
-				If !Empty(cChaveCont)
-					nFontSize := 28
-					oDanfe:Code128C(093,370,cChaveCont, nFontSize )
-				EndIf
+			If !Empty(cChaveCont)
+				nFontSize := 28
+				Iif(tssAlpha(cChaveCont),oDanfe:Code128b(093,360,cChaveCont, 17 ),oDanfe:Code128C(093,370,cChaveCont, nFontSize ))
 			EndIf
 		EndIf
 
@@ -4074,7 +4029,7 @@ For nY := 1 To nLenItens
 		oDanfe:Say(135,405,"CNPJ/CPF",oFont08N:oFont)
 		Do Case
 			Case ValAtrib("oEmitente:_CNPJ")=="O"
-				cAux := TransForm(oEmitente:_CNPJ:TEXT,"@R! NN.NNN.NNN/NNNN-99")
+				cAux := TransForm(oEmitente:_CNPJ:TEXT,"@R! AA.AAA.AAA/AAAA-AA")
 			Case ValAtrib("oEmitente:_CPF")=="O"
 				cAux := TransForm(oEmitente:_CPF:TEXT,"@r 999.999.999-99")
 			OtherWise
@@ -4482,11 +4437,11 @@ If lMensagens
 	oDanfe:Box(000,350,040,603)
 	oDanfe:Box(040,350,062,603)
 	oDanfe:Box(063,350,095,603)
-	oDanfe:Say(058,355,TransForm(SubStr(oNF:_InfNfe:_ID:Text,4),"@r 9999 9999 9999 9999 9999 9999 9999 9999 9999 9999 9999"),ValidDanfe(oDanfe:nDevice))
+	oDanfe:Say(058,355,TransForm(SubStr(oNF:_InfNfe:_ID:Text,4),"@R XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX"),ValidDanfe(oDanfe:nDevice))
 	
 	oDanfe:Say(048,355,"CHAVE DE ACESSO DA "+iif(lNFCE,"NFC-E","NF-E"),ValidDanfe(oDanfe:nDevice))
 	nFontSize := 28
-	oDanfe:Code128C(036,370,SubStr(oNF:_InfNfe:_ID:Text,4), nFontSize )
+	Iif(tssAlpha(SubStr(oNF:_InfNfe:_ID:Text,4)),oDanfe:Code128b(036,360,SubStr(oNF:_InfNfe:_ID:Text,4), 17 ),oDanfe:Code128C(036,370,SubStr(oNF:_InfNfe:_ID:Text,4), nFontSize ))
 
 	If lMv_Logod
 		oDanfe:SayBitmap(000,003,cLogoD,090,090)
@@ -4503,29 +4458,6 @@ If lMensagens
 		oDanfe:Say(075,355,"Consulta de autenticidade no portal nacional da "+iif(lNFCE,"NFC-e","NF-e"),oFont12:oFont)
 		oDanfe:Say(085,355,"www.nfe.fazenda.gov.br/portal ou no site da SEFAZ Autorizada",oFont12:oFont)
 	Endif
-
-
-	If nFolha == 1
-		If !Empty(cCodAutDPEC)
-			nFontSize := 28
-			oDanfe:Code128C(093,370,cCodAutDPEC, nFontSize )
-		Endif
-	Endif
-
-	// inicio do segundo codigo de barras ref. a transmissao CONTIGENCIA OFF LINE
-	If !Empty(cChaveCont) .And. Empty(cCodAutDPEC) .And. !(Val(SubStr(oNF:_INFNFE:_IDE:_SERIE:TEXT,1,3)) >= 900)
-		If nFolha == 1
-			If !Empty(cChaveCont)
-				nFontSize := 28
-				oDanfe:Code128C(093,370,cChaveCont, nFontSize )
-			EndIf
-		Else
-			If !Empty(cChaveCont)
-				nFontSize := 28
-				oDanfe:Code128C(093,370,cChaveCont, nFontSize )
-			EndIf
-		EndIf
-	EndIf
 
 	oDanfe:Box(100,000,123,603)
 	oDanfe:Box(100,000,123,300)
@@ -4586,7 +4518,7 @@ If lMensagens
 			cCNPJCPF := ""
 		EndIf
 		cChaveCont += cUF+cTPEmis+cCNPJCPF+cValIcm+cICMSp+cICMSs+cDataEmi
-		cChaveCont := cChaveCont+Modulo11(cChaveCont)
+		cChaveCont := cChaveCont+getDigVer(cChaveCont)
 	EndIf
 
 	oDanfe:Say(119,302,cDadosProt,oFont08:oFont)
@@ -4603,7 +4535,7 @@ If lMensagens
 	oDanfe:Say(135,405,"CNPJ/CPF",oFont08N:oFont)
 	Do Case
 		Case Type("oEmitente:_CNPJ")=="O"
-			cAux := TransForm(oEmitente:_CNPJ:TEXT,"@R! NN.NNN.NNN/NNNN-99")
+			cAux := TransForm(oEmitente:_CNPJ:TEXT,"@R! AA.AAA.AAA/AAAA-AA")
 		Case Type("oEmitente:_CPF")=="O"
 			cAux := TransForm(oEmitente:_CPF:TEXT,"@r 999.999.999-99")
 		OtherWise
@@ -5033,6 +4965,7 @@ Local cMsgNFE		:= ""
 local cMsgRet		:= ""
 Local cRetDPEC		:= ""
 Local cRetorno		:= ""
+local cIdERP		:= ""
 Local cURL			:= PadR(GetNewPar("MV_SPEDURL","http://localhost:8080/sped"),250)
 Local cCodStat		:= ""
 Local dDtRecib		:= CToD("")
@@ -5066,7 +4999,7 @@ if !lUsacolab
 	aadd(aRetorno,{"","",aIdNfe[nZ][4]+aIdNfe[nZ][5],"","","",CToD(""),"","","",""})
 
 	aadd(oWS:oWSNFEID:oWSNotas:oWSNFESID2,NFESBRA_NFESID2():New())
-	Atail(oWS:oWSNFEID:oWSNotas:oWSNFESID2):cID := aIdNfe[nZ][4]+aIdNfe[nZ][5]
+	Atail(oWS:oWSNFEID:oWSNotas:oWSNFESID2):cID := getIdTSS(aIdNfe[nZ][4]+aIdNfe[nZ][5], aIdNfe[nZ][4], aIdNfe[nZ][5], aIdNfe[nZ][6], aIdNfe[nZ][7], /*cTipo*/, /*cEspecie*/, /*lTransmissao*/, .T.)
 
 	If oWS:RETORNANOTASNX()
 
@@ -5075,7 +5008,7 @@ if !lUsacolab
 				cRetorno        := oWs:oWSRETORNANOTASNXRESULT:OWSNOTAS:OWSNFES5[nX]:oWSNFE:CXML
 				cProtocolo      := oWs:oWSRETORNANOTASNXRESULT:OWSNOTAS:OWSNFES5[nX]:oWSNFE:CPROTOCOLO
 				cDHRecbto  		:= oWs:oWSRETORNANOTASNXRESULT:OWSNOTAS:OWSNFES5[nX]:oWSNFE:CXMLPROT
-				oNFeRet			:= XmlParser(cRetorno,"_",@cAviso,@cErro)
+				oNFeRet			:= TSSXmlParser(cRetorno,"_",@cAviso,@cErro)
 				cModTrans		:= IIf(ValAtrib("oNFeRet:_NFE:_INFNFE:_IDE:_TPEMIS:TEXT") <> "U",IIf (!Empty("oNFeRet:_NFE:_INFNFE:_IDE:_TPEMIS:TEXT"),oNFeRet:_NFE:_INFNFE:_IDE:_TPEMIS:TEXT,1),1)
 				cCodStat		:= ""
 				If ValType(oWs:OWSRETORNANOTASNXRESULT:OWSNOTAS:OWSNFES5[nX]:OWSDPEC)=="O"
@@ -5085,7 +5018,7 @@ if !lUsacolab
 				
 				//Tratamento para gravar a hora da transmissao da NFe
 				If !Empty(cProtocolo)
-					oDHRecbto		:= XmlParser(cDHRecbto,"","","")
+					oDHRecbto		:= TSSXmlParser(cDHRecbto,"","","")
 					cDtHrRec		:= IIf(ValAtrib("oDHRecbto:_ProtNFE:_INFPROT:_DHRECBTO:TEXT")<>"U",oDHRecbto:_ProtNFE:_INFPROT:_DHRECBTO:TEXT,"")
 					nDtHrRec1		:= RAT("T",cDtHrRec)
 					cMsgRet 		:= IIf(ValAtrib("oDHRecbto:_ProtNFE:_INFPROT:_XMSG:TEXT")<>"U",oDHRecbto:_ProtNFE:_INFPROT:_XMSG:TEXT,"")
@@ -5098,11 +5031,11 @@ if !lUsacolab
 					AtuSF2Hora(cDtHrRec1,aIdNFe[nZ][5]+aIdNFe[nZ][4]+aIdNFe[nZ][6]+aIdNFe[nZ][7])
 
 				EndIf
+				cIdERP := getERPID(oWs:oWSRETORNANOTASNXRESULT:OWSNOTAS:OWSNFES5[nX]:CID, "55")[1]
+				nY := aScan(aIdNfe,{|x| x[4]+x[5] == cIdERP})
 
-				nY := aScan(aIdNfe,{|x| x[4]+x[5] == SubStr(oWs:oWSRETORNANOTASNXRESULT:OWSNOTAS:OWSNFES5[nX]:CID,1,Len(x[4]+x[5]))})
-
-				oWS:cIdInicial    := aIdNfe[nZ][4]+aIdNfe[nZ][5]
-				oWS:cIdFinal      := aIdNfe[nZ][4]+aIdNfe[nZ][5]
+				oWS:cIdInicial    := allTrim(oWs:oWSRETORNANOTASNXRESULT:OWSNOTAS:OWSNFES5[nX]:CID)
+				oWS:cIdFinal      := allTrim(oWs:oWSRETORNANOTASNXRESULT:OWSNOTAS:OWSNFES5[nX]:CID)
 				If oWS:MONITORFAIXA()
 					nPos    := 0
 					aWsErro := {}
@@ -5215,7 +5148,6 @@ endif
 
 freeObj(oWS)
 oWS	:= Nil
-
 aSize(aDados, 0)
 aDados:= nil
 aSize(aIdNfe, 0)
@@ -5544,9 +5476,9 @@ Endif
 oDanfe:Box(042,350,093,603)
 oDanfe:Box(085,350,115,603)
 	if oDanfe:nDevice == 2
-		oDanfe:Say(107,355,TransForm(SubStr(oNF:_InfNfe:_ID:Text,4),"@r 9999 9999 9999 9999 9999 9999 9999 9999 9999 9999 9999"),oFont09N:oFont)
+		oDanfe:Say(107,355,TransForm(SubStr(oNF:_InfNfe:_ID:Text,4),"@R XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX"),oFont09N:oFont)
 	else
-		oDanfe:Say(107,355,TransForm(SubStr(oNF:_InfNfe:_ID:Text,4),"@r 9999 9999 9999 9999 9999 9999 9999 9999 9999 9999 9999"),oFont12N:oFont)
+		oDanfe:Say(107,355,TransForm(SubStr(oNF:_InfNfe:_ID:Text,4),"@R XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX"),oFont12N:oFont)
 	endif	
 oDanfe:Box(115,350,147,603)
 
@@ -5599,7 +5531,7 @@ If !Empty(cUF) .And. !Empty(cDataEmi) .And. !Empty(cTPEmis) .And. !Empty(cValIcm
 		cCNPJCPF := ""
 	EndIf
 	cChaveCont += cUF+cTPEmis+cCNPJCPF+cValIcm+cICMSp+cICMSs+cDataEmi
-	cChaveCont := cChaveCont+Modulo11(cChaveCont)
+	cChaveCont := cChaveCont+getDigVer(cChaveCont)
 EndIf
 if oDanfe:nDevice == 2
 	oDanfe:Say(127,355,"Consulta de autenticidade no portal nacional da "+iif(lNFCE,"NFC-e","NF-e"),oFont09N:oFont)
@@ -5651,9 +5583,9 @@ If nFolha == 1
 		endif
 	EndIf
 	nFontSize := 28
-	oDanfe:Code128C(077,370,SubStr(oNF:_InfNfe:_ID:Text,4), nFontSize )
+	Iif(tssAlpha(SubStr(oNF:_InfNfe:_ID:Text,4)),oDanfe:Code128b(077,360,SubStr(oNF:_InfNfe:_ID:Text,4), 17 ),oDanfe:Code128C(077,370,SubStr(oNF:_InfNfe:_ID:Text,4), nFontSize ))
 EndIf
-cDadosProt := IIF(!Empty(cCodAutDPEC),cCodAutDPEC+" "+AllTrim(IIF(!Empty(dDtReceb),ConvDate(DTOS(dDtReceb)),ConvDate(oNF:_InfNfe:_IDE:_DHEMI:Text)))+" "+AllTrim(cDtHrRecCab),IIF(!Empty(cCodAutSef) .And. ((Val(SubStr(oNF:_INFNFE:_IDE:_SERIE:TEXT,1,3)) >= 900).And.(oNFe:_NFE:_INFNFE:_IDE:_TPEMIS:TEXT)$"23") .Or. (oNFe:_NFE:_INFNFE:_IDE:_TPEMIS:TEXT)$"1|6|7",cCodAutSef+" "+AllTrim(IIF(!Empty(dDtReceb),ConvDate(DTOS(dDtReceb)),ConvDate(oNF:_InfNfe:_IDE:_DHEMI:Text)))+" "+AllTrim(cDtHrRecCab),TransForm(cChaveCont,"@r 9999 9999 9999 9999 9999 9999 9999 9999 9999")))
+cDadosProt := IIF(!Empty(cCodAutDPEC),cCodAutDPEC+" "+AllTrim(IIF(!Empty(dDtReceb),ConvDate(DTOS(dDtReceb)),ConvDate(oNF:_InfNfe:_IDE:_DHEMI:Text)))+" "+AllTrim(cDtHrRecCab),IIF(!Empty(cCodAutSef) .And. ((Val(SubStr(oNF:_INFNFE:_IDE:_SERIE:TEXT,1,3)) >= 900).And.(oNFe:_NFE:_INFNFE:_IDE:_TPEMIS:TEXT)$"23") .Or. (oNFe:_NFE:_INFNFE:_IDE:_TPEMIS:TEXT)$"1|6|7",cCodAutSef+" "+AllTrim(IIF(!Empty(dDtReceb),ConvDate(DTOS(dDtReceb)),ConvDate(oNF:_InfNfe:_IDE:_DHEMI:Text)))+" "+AllTrim(cDtHrRecCab),TransForm(cChaveCont,"@R XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX")))
 oDanfe:Say(168,354,cDadosProt,oFont08:oFont)
 
 //Quadro 5
@@ -5669,7 +5601,7 @@ oDanfe:Say(182,405,"CNPJ/CPF",oFont08N:oFont)
 
 Do Case
 	Case Type("oEmitente:_CNPJ")=="O"
-		cAux := TransForm(oEmitente:_CNPJ:TEXT,"@R! NN.NNN.NNN/NNNN-99")
+		cAux := TransForm(oEmitente:_CNPJ:TEXT,"@R! AA.AAA.AAA/AAAA-AA")
 	Case Type("oEmitente:_CPF")=="O"
 		cAux := TransForm(oEmitente:_CPF:TEXT,"@r 999.999.999-99")
 	OtherWise
@@ -5704,7 +5636,7 @@ oDanfe:Say(190,405,cAux,oFont08:oFont)
 
 	Do Case
 		Case Type("oDestino:_CNPJ")=="O"
-			cAux := TransForm(oDestino:_CNPJ:TEXT,"@R! NN.NNN.NNN/NNNN-99")
+			cAux := TransForm(oDestino:_CNPJ:TEXT,"@R! AA.AAA.AAA/AAAA-AA")
 		Case Type("oDestino:_CPF")=="O"
 			cAux := TransForm(oDestino:_CPF:TEXT,"@r 999.999.999-99")
 		OtherWise
@@ -6172,7 +6104,7 @@ cAux	+=			'<xPais>BRASIL</xPais>'
 cAux 	+= 		'</enderDest>'
 cAux	+= '</dest>'
 
-oDestRet := XmlParser(cAux,"_","","")
+oDestRet := TSSXmlParser(cAux,"_","","")
 oDestRet := oDestRet:_dest
 
 Return oDestRet
@@ -6289,7 +6221,7 @@ Static Function DivLtDanfeImp(oDanfe, nQtdDocs, nLimitImp, cIDEnt, cProg, lIsLoj
 
 		If lExistNFe
 			oDanfe:Preview()
-			if nContProc == 1 .And. !lJob
+			if nContProc == 1 .And. !lJob .And. !Empty(oDanfe:cPathPDF)
 				oSetup:aOptions[6] := oDanfe:cPathPDF
 			endif
 
@@ -6480,3 +6412,181 @@ Static Function setQuery(cTabela, cCampos, lOrdena)
 	oQryExec := nil
 
 Return cAliasTmp
+
+//-----------------------------------------------------------------------
+/*/{Protheus.doc} Fatura
+Monta as informaÁıes para apresentar no BOX FATURA/DUPLICATA
+@author 	renan.botelho
+@since 		08/10/2025
+@version 	1
+@return 	Nil
+/*/
+//-----------------------------------------------------------------------
+static function Fatura(oFatura,nFaturas,lFat853)
+local aAux 			:= {}
+local aFaturas		:= {}
+local nX			:= 0
+local nY			:= 0
+
+default	lFat853		:= .F.
+default	nFaturas	:= 0
+default	oFatura		:= NIL
+
+IF lFat853
+	if type("oFatura:_FAT") <> "U"
+		For nX := 1 To 2
+			aAux := {}
+			For nY := 1 To Min(9, nFaturas)
+				Do Case
+					Case nX == 1
+						AAdd(aAux, "Fatura: " + AllTrim(oFatura:_FAT:_NFAT:TEXT))
+					Case nX == 2
+						AAdd(aAux, AllTrim(TransForm(Val(oFatura:_FAT:_VLIQ:TEXT), "@E 9,999,999,999,999.99")))
+						
+				EndCase
+			Next nY
+			If nY <= 9
+				For nY := 1 To 9
+					AAdd(aAux, Space(20))
+				Next nY
+			EndIf
+			AAdd(aFaturas, aAux)
+		Next nX
+	endif
+ELSE
+	IF type("oFatura:_DUP") <> "U"
+		For nX := 1 To 3
+			aAux := {}
+			For nY := 1 To Min(9, nFaturas)
+				Do Case
+					Case nX == 1
+						If nFaturas > 1
+							AAdd(aAux, AllTrim(oFatura:_Dup[nY]:_nDup:TEXT))
+						Else
+							AAdd(aAux, AllTrim(oFatura:_Dup:_nDup:TEXT))
+						EndIf
+					Case nX == 2
+						If nFaturas > 1
+							AAdd(aAux, AllTrim(ConvDate(oFatura:_Dup[nY]:_dVenc:TEXT)))
+						Else
+							AAdd(aAux, AllTrim(ConvDate(oFatura:_Dup:_dVenc:TEXT)))
+						EndIf
+					Case nX == 3
+						If nFaturas > 1
+							AAdd(aAux, AllTrim(TransForm(Val(oFatura:_Dup[nY]:_vDup:TEXT), "@E 9,999,999,999,999.99")))
+						Else
+							AAdd(aAux, AllTrim(TransForm(Val(oFatura:_Dup:_vDup:TEXT), "@E 9,999,999,999,999.99")))
+						EndIf
+				EndCase
+			Next nY
+			If nY <= 9
+				For nY := 1 To 9
+					AAdd(aAux, Space(20))
+				Next nY
+			EndIf
+			AAdd(aFaturas, aAux)
+		Next nX
+	endif
+ENDIF
+return aFaturas
+
+/*/{Protheus.doc} getIdTSS
+description
+@type function
+@version 12.1.2510
+@author fs.martinez
+@since 3/31/2026
+@return variant, return_description
+/*/
+static function getIdTSS(cID, cSerie, cDoc, cClifor, cLoja, cTipo, cEspecie, lTransmissao, lMonitor)
+	local cIDTSS 		:= ""
+
+	default cID 		:= ""
+	default cSerie 		:= ""
+	default cDoc 		:= ""
+	default cClifor 	:= ""
+	default cLoja 		:= ""
+	default cTipo 		:= "S"
+	default cEspecie	:= "SPED"
+	default lTransmissao:= .F.
+	default lMonitor	:= .F.
+	
+	cIDTSS := cID
+	if lspedTSSID == nil
+		lspedTSSID := existFunc("spedTSSID")
+	endIf
+	if lspedTSSID
+		cIDTSS := spedTSSID(cID, cSerie, cDoc, cClifor, cLoja, cTipo, cEspecie, "55", "NFE", lTransmissao, lMonitor)
+	endIf
+
+return cIDTSS
+
+/*/{Protheus.doc} getERPID
+Converte ID do TSS no ID para o ERP com serie e doc
+@type function
+@version 12.1.2510
+@author fs.martinez
+@since 4/30/2026
+@param cIDTSS, character, param_description
+@return variant, return_description
+/*/
+static function getERPID(cIDTSS, cModelo)
+	local aRet			:= {}
+	local cSerieERP 	:= ""
+	local cDocERP 		:= ""
+	local nSerTam		:= 3
+	local nDocTam		:= 9
+
+	if lgetErpId == nil
+		lgetErpId := tlpp.ffunc("totvs.protheus.backoffice.fiscal.tss.util.integration.getErpId")
+	endIf
+	if lgetErpId
+		aRet := totvs.protheus.backoffice.fiscal.tss.util.integration.getErpId(cIDTSS, cModelo)
+	else
+		//TODO: compatibilidade com legado - remover apos 12.1.2410 n„o tiver mais garantia estendida
+		cSerieERP	:= padr(subStr(cIDTSS, 1, nSerTam), nSerTam)
+		cDocERP		:= padr(allTrim(subStr(cIDTSS, nSerTam+1)), nDocTam)
+		aRet		:= {cSerieERP+cDocERP, cSerieERP, cDocERP}
+	endIf
+
+return aRet
+
+/*/{Protheus.doc} tssAlpha
+FunÁ„o est·tica valida se uma string possui caractere alfanumÈrico
+@type function
+@version 1.0
+@author l.barbosa
+@since 7/2/2026
+@param cString, character, string a ser tratada
+@return variant, retorna se encontrou caractere alfanumÈrico verdadeiro ou falso
+/*/
+Static Function tssAlpha(cString)
+
+	Local nLoop			:= 0
+	Local lFind			:= .F.
+	default cString		:= ""
+
+	If !empty(cString)
+		For nLoop := 1 To Len(cString)
+			If IsAlpha(SubStr(cString, nLoop, 1))
+				lFind := .T.
+				Exit
+			EndIf
+		Next nLoop
+	EndIf
+
+Return lFind
+
+static function getDigVer(cChave)
+    local cRet      := ""
+    default cChave  := ""
+    
+    if existFunc("DigVerTSS")
+        cRet := DigVerTSS(cChave)
+    elseif !tssAlpha(cChave)
+        cRet := Modulo11(cChave)
+    else
+        LogMsg(FunName() , 23, 4, 1, "TSSDANFE", '', "A chave '" + cChave + "' possui caracteres alfanumÈricos, o digito verificador incorreto. Ser· necess·rio a atualizaÁ„o do sistema (SPEDNFE.PRX) para a correta impress„o do DANFE.")
+    endIf
+
+return cRet

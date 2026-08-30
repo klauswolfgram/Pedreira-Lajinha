@@ -596,7 +596,7 @@ For nX := 1 To Len(aVeiculo)
 		cString += '<placa>' + ConvType(aVeiculo[nX][2]) + '</placa>'
 		cString += NfeTag('<RENAVAM>',ConvType((aVeiculo[nX][15]),11,0))
 		cString += '<tara>' + ConvType((aVeiculo[nX][4]),6,0) + '</tara>'
-		cString += NfeTag('<capKG>',ConvType((aVeiculo[nX][9]),6,0))
+		cString += NfeTag('<capKG>',AllTrim(Str(NOROUND((aVeiculo[nX][9]),0))))
 
 		//Converte Valor da capacidade KG para M3
 		If !Empty(aVeiculo[nX][10]) .and. !Empty(aVeiculo[nX][11]) .and. !Empty(aVeiculo[nX][12])
@@ -657,7 +657,7 @@ For nX := 1 To Len(aVeiculo)
 		//Inclusão do renavam NT2014/003
 		cString += NfeTag('<RENAVAM>',ConvType((aVeiculo[nX][15]),11,0))
 		cString += '<tara>' + ConvType((aVeiculo[nX][4]),6,0) + '</tara>'
-		cString += NfeTag('<capKG>',ConvType((aVeiculo[nX][9]),6,0))
+		cString += NfeTag('<capKG>',AllTrim(Str(NOROUND((aVeiculo[nX][9]),0))))
 
 		//Converte Valor da capacidade KG para M3
 		If !Empty(aVeiculo[nX][10]) .and. !Empty(aVeiculo[nX][11]) .and. !Empty(aVeiculo[nX][12])
@@ -1342,7 +1342,7 @@ if len(aValPed) > 0
 			cString += "<disp>"
 				cCgc := allTrim(aValPed[nI,1])
 				cString += "<CNPJForn>" + replic("0",14-len(cCgc)) + cCgc  + "</CNPJForn>" //CNPJ da empresa fornecedora do Vale-Pedágio
-				if !Empty(aValPed[nI,2])
+				if !Empty(aValPed[nI,2]) .and. val(aValPed[nI,2]) > 0
 					cCgc := StrTran(StrTran(StrTran(alltrim(aValPed[nI,2]),"."),"/"),"-")
 					if len(cCgc) < 14
 						cString += "<CPFPg>" +  replic("0",11-len(cCgc)) + cCgc + "</CPFPg>" //CPF do responsável pelo pagamento do Vale-Pedágio

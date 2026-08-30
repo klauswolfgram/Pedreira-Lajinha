@@ -2,38 +2,31 @@
 #INCLUDE "COLORS.CH"
 #INCLUDE "TBICONN.CH"
 #INCLUDE "fwlibversion.ch"
+
+//-----------------------------------------------------------------------
+/*/{Protheus.doc} NFSEXml003
+Geração de XML para a Nota Fiscal de Serviços Eletrônica modelo 003.
+
+@author Marcos Taranta
+@since 16/06/2011
+@version 1.0
+
+@param  cCodMun  Código do município.
+        cTipo    Tipo de nota (0 = entrada; 1 = saída).
+        dDtEmiss Data da emissão da nota.
+        cSerie   Série da nota.
+        cNota    Número da nota.
+        cClieFor Código do cliente/fornecedor.
+        cLoja    Número da loja do cliente/fornecedor.
+
+@return Array    {1} = XML da nota; {2} = Chave da nota
 /*/
-ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
-±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
-±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
-±±³Programa  ³NfdsXml001³ Autor ³ Roberto Souza         ³ Data ³21/05/2009³±±
-±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Descri‡…o ³Exemplo de geracao da Nota Fiscal Digital de Serviços       ³±±
-±±³          ³                                                            ³±±
-±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Retorno   ³Xml para envio                                              ³±±
-±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Parametros³ExpC1: Tipo da NF                                           ³±±
-±±³          ³       [0] Entrada                                          ³±±
-±±³          ³       [1] Saida                                            ³±±
-±±³          ³ExpC2: Serie da NF                                          ³±±
-±±³          ³ExpC3: Numero da nota fiscal                                ³±±
-±±³          ³ExpC4: Codigo do cliente ou fornecedor                      ³±±
-±±³          ³ExpC5: Loja do cliente ou fornecedor                        ³±±
-±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³   DATA   ³ Programador   ³Manutencao efetuada                         ³±±
-±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³          ³               ³                                            ³±±
-±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
-±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
-ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
-/*/
+//-----------------------------------------------------------------------
+User Function NfseM003(cCodMun,cTipo,dDtEmiss,cSerie,cNota,cClieFor,cLoja)
 
-User Function NfseM001(cCodMun,cTipo,dDtEmiss,cSerie,cNota,cClieFor,cLoja)
+Local nX        := 0
 
-//Local nX        := 0
-
-//Local oWSNfe   
+Local oWSNfe
 
 Local cString    := ""
 Local cAliasSE1  := "SE1"
@@ -47,28 +40,18 @@ Local cMensCli   := ""
 Local cMensFis   := ""
 Local cNFe       := ""
 Local cMV_LJTPNFE:= SuperGetMV("MV_LJTPNFE", ," ")
-Local	cMVSUBTRIB	:=	IIf(FindFunction("GETSUBTRIB"), GetSubTrib(), SuperGetMv("MV_SUBTRIB"))
+Local cMVSUBTRIB := IIf(FindFunction("GETSUBTRIB"), GetSubTrib(), SuperGetMv("MV_SUBTRIB"))
 Local cLJTPNFE	 := ""
 Local cWhere	 := ""
 Local cMunISS	 := ""
-Local cCdMun     := ""
-Local cEstMun    := ""
-Local cField     := ""
-Local cTipoPcc   := "PIS','COF','CSL','CF-','PI-','CS-"
-
 Local nPosI		 :=	0
 Local nPosF	     :=	0
-Local nRetPis	 := 0
-Local nRetCof	 := 0
-Local nRetCsl	 := 0
 
 Local lQuery    := .F.
 Local lCalSol	:= .F.
-Local lEasy		:= SuperGetMV("MV_EASY") == "S" 
+Local lEasy		:= SuperGetMV("MV_EASY") == "S"
 Local lEECFAT	:= SuperGetMv("MV_EECFAT")
 Local lNatOper  := GetNewPar("MV_SPEDNAT",.F.)
-Local lCrgTrib   := GetNewPar("MV_CRGTRIB",.F.)
-Local lNfsePcc  := GetNewPar("MV_NFSEPCC",.F.)
 
 Local aNota     := {}
 Local aDupl     := {}
@@ -87,7 +70,7 @@ Local aISS      := {}
 Local aCST      := {}
 Local aRetido   := {}
 Local aTransp   := {}
-//Local aImp      := {}
+Local aImp      := {}
 Local aVeiculo  := {}
 Local aReboque  := {}
 Local aEspVol   := {}
@@ -104,19 +87,17 @@ Local aDI		:= {}
 Local aAdi		:= {}
 Local aExp		:= {}
 Local aPisAlqZ	:= {}
-Local aCofAlqZ	:= {} 
+Local aCofAlqZ	:= {}
 Local aDeduz    := {}
 Local cMunPrest := ""
-Local cCodCli   := ''
-Local cLojCli   := ''
-Local cDescMunP := '' 
-Local cTpCliente:= '' 
-Local aRetSX5   := {}
-Local cDesSX5   := ""
+Local cCodCli   := ""
+Local cLojCli   := ""
+Local cDescMunP := ""
+Local aRetSX5 := {}
+Local cDesSX5 := ""
 Local cMsgSX5	 := ""
 Local cLibVersion := allTrim( FwLibVersion() )
 
-Private aUF     := {}
 
 DEFAULT cCodMun := PARAMIXB[1]
 DEFAULT cTipo   := PARAMIXB[2]
@@ -125,10 +106,9 @@ DEFAULT cNota   := PARAMIXB[5]
 DEFAULT cClieFor:= PARAMIXB[6]
 DEFAULT cLoja   := PARAMIXB[7]
 
+Private aUF     := {}
 
-//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
-//³Preenchimento do Array de UF                                           ³
-//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+// Preenchimento do Array de UF
 aadd(aUF,{"RO","11"})
 aadd(aUF,{"AC","12"})
 aadd(aUF,{"AM","13"})
@@ -157,6 +137,7 @@ aadd(aUF,{"DF","53"})
 aadd(aUF,{"SE","28"})
 aadd(aUF,{"BA","29"})
 aadd(aUF,{"EX","99"})
+
 //-----------------------------------------------------------------------------------
 // - Verifica a necessidade de atualizacao de LIB para utilizar o comando FWGetSX5
 //-----------------------------------------------------------------------------------
@@ -169,11 +150,8 @@ if( cLibVersion < "20170511" )
 	cMsgSX5 := ""
 EndIf
 
-
 If cTipo == "1"
-	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
-	//³Posiciona NF                                                             ³
-	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	// Posiciona NF
 	dbSelectArea("SF2")
 	dbSetOrder(1)// F2_FILIAL, F2_DOC, F2_SERIE, F2_CLIENTE, F2_LOJA, F2_FORMUL, R_E_C_N_O_, D_E_L_E_T_
 	DbGoTop()
@@ -185,16 +163,14 @@ If cTipo == "1"
 		aadd(aNota,cTipo)
 		aadd(aNota,SF2->F2_TIPO)
 		aadd(aNota,"1")
-		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
-		//³Posiciona cliente ou fornecedor                                         ³
-		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ	
+		// Posiciona cliente ou fornecedor
 		If !SF2->F2_TIPO $ "DB" 
 
 			If IntTMS()
 				DT6->(DbSetOrder(1)) //--DT6_FILIAL+DT6_FILDOC+DT6_DOC+DT6_SERIE
 				If DT6->(DbSeek(xFilial("DT6")+SF2->(F2_FILIAL+F2_DOC+F2_SERIE)))
-					cCodCli := DT6->DT6_CLIDEV
-					cLojCli := DT6->DT6_LOJDEV
+					cCodCli := DT6->DT6_CLIDES
+					cLojCli := DT6->DT6_LOJDES
 				Else
 					cCodCli := SF2->F2_CLIENTE
 					cLojCli := SF2->F2_LOJA
@@ -218,7 +194,7 @@ If cTipo == "1"
 				aadd(aDest,SA1->A1_COD_MUN)
 				aadd(aDest,SA1->A1_MUN)				
 			Else
-				aadd(aDest,"99999")			
+				aadd(aDest,"9999999")			
 				aadd(aDest,"EXTERIOR")
 			EndIf
 			aadd(aDest,Upper(SA1->A1_EST))
@@ -232,13 +208,17 @@ If cTipo == "1"
 			aadd(aDest,SA1->A1_INSCRM) 
 			aadd(aDest,SA1->A1_CODSIAF)
 			aadd(aDest,SA1->A1_NATUREZ)            
-
+			If SA1->A1_PAIS = "105"
+				aadd(aDest,"BRASIL")
+			ELSE
+				aadd(aDest,"EXTERIOR")
+			ENDIF
+			aadd(aDest,Iif(SA1->A1_RECISS == "1",.T.,.F.))
+			
 			//--Retorna para o cliente do SF2:
 			SA1->(DbSeek(xFilial("SA1")+SF2->F2_CLIENTE+SF2->F2_LOJA))
 			
-			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
-			//³Posiciona Natureza                                                      ³
-			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			// Posiciona Natureza
 			DbSelectArea("SED")
 			DbSetOrder(1)
 			DbSeek(xFilial("SED")+SA1->A1_NATUREZ) 			
@@ -274,7 +254,7 @@ If cTipo == "1"
 				aadd(aDest,SA2->A2_COD_MUN)
 				aadd(aDest,SA2->A2_MUN)				
 			Else
-				aadd(aDest,"99999")			
+				aadd(aDest,"9999999")			
 				aadd(aDest,"EXTERIOR")
 			EndIf			
 			aadd(aDest,Upper(SA2->A2_EST))
@@ -288,18 +268,19 @@ If cTipo == "1"
 			aadd(aDest,SA2->A2_INSCRM) 
 			aadd(aDest,SA2->A2_CODSIAF)
 			aadd(aDest,SA2->A2_NATUREZ)			
-	
-			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
-			//³Posiciona Natureza                                                      ³
-			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	   		If SA2->A2_PAIS = "105"
+				aadd(aDest,"BRASIL")
+			ELSE
+				aadd(aDest,"EXTERIOR")
+			ENDIF
+			aadd(aDest,.F.)
+			// Posiciona Natureza
 			DbSelectArea("SED")
 			DbSetOrder(1)
 			DbSeek(xFilial("SED")+SA2->A2_NATUREZ) 
 			
 		EndIf
-		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
-		//³Posiciona transportador                                                 ³
-		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		// Posiciona transportador
 		If !Empty(SF2->F2_TRANSP)
 			dbSelectArea("SA4")
 			dbSetOrder(1)
@@ -335,9 +316,7 @@ If cTipo == "1"
 			EndIf
 		EndIf
 		dbSelectArea("SF2")
-		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
-		//³Volumes                                                                 ³
-		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		// Volumes
 		cScan := "1"
 		While ( !Empty(cScan) )
 			cEspecie := Upper(FieldGet(FieldPos("F2_ESPECI"+cScan)))
@@ -354,10 +333,7 @@ If cTipo == "1"
 				cScan := ""
 			EndIf
 		EndDo
-		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
-		//³Procura duplicatas                                                      ³
-		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
-		
+		// Procura duplicatas
 		If !Empty(SF2->F2_DUPL)	
 			cLJTPNFE := (StrTran(cMV_LJTPNFE," ,"," ','"))+" "
 			cWhere := cLJTPNFE
@@ -368,14 +344,13 @@ If cTipo == "1"
 				cAliasSE1 := GetNextAlias()
 				BeginSql Alias cAliasSE1
 					COLUMN E1_VENCORI AS DATE
-					SELECT E1_FILIAL,E1_PREFIXO,E1_NUM,E1_PARCELA,E1_TIPO,E1_VENCORI,E1_VALOR,E1_ORIGEM,E1_CSLL, E1_COFINS,E1_PIS
+					SELECT E1_FILIAL,E1_PREFIXO,E1_NUM,E1_PARCELA,E1_TIPO,E1_VENCORI,E1_VALOR,E1_ORIGEM
 					FROM %Table:SE1% SE1
 					WHERE
 					SE1.E1_FILIAL = %xFilial:SE1% AND
 					SE1.E1_PREFIXO = %Exp:SF2->F2_PREFIXO% AND 
 					SE1.E1_NUM = %Exp:SF2->F2_DUPL% AND 
 					((SE1.E1_TIPO = %Exp:MVNOTAFIS%) OR
-					  SE1.E1_TIPO IN (%Exp:cTipoPcc%) OR
 					 (SE1.E1_ORIGEM = 'LOJA701' AND SE1.E1_TIPO IN (%Exp:cWhere%))) AND
 					SE1.%NotDel%
 					ORDER BY %Order:SE1%
@@ -392,26 +367,6 @@ If cTipo == "1"
 					aadd(aDupl,{(cAliasSE1)->E1_PREFIXO+(cAliasSE1)->E1_NUM+(cAliasSE1)->E1_PARCELA,(cAliasSE1)->E1_VENCORI,(cAliasSE1)->E1_VALOR})
 				
 				EndIf
-
-				//Tratamento para saber se existem titulos de retenção de PIS,COFINS e CSLL
-				If lNfsePcc
-					If Alltrim((cAliasSE1)->E1_TIPO) $ "NF"
-						nRetCsl += (cAliasSE1)->E1_CSLL 
-						nRetCof += (cAliasSE1)->E1_COFINS
-						nRetPis += (cAliasSE1)->E1_PIS
-					EndIf	
-				Else
-					If 	(cAliasSE1)->E1_TIPO $ cTipoPcc
-						If (cAliasSE1)->E1_TIPO $ "PIS,PI-"
-							nRetPis	+= 	(cAliasSE1)->E1_VALOR
-						ElseIf (cAliasSE1)->E1_TIPO $ "COF,CF-"
-							nRetCof	+= 	(cAliasSE1)->E1_VALOR						
-						ElseIf (cAliasSE1)->E1_TIPO $ "CSL,CS-"
-							nRetCsl	+= 	(cAliasSE1)->E1_VALOR
-						EndIf				 							
-					EndIf
-				EndIf
-
 				dbSelectArea(cAliasSE1)
 				dbSkip()
 		    EndDo
@@ -423,38 +378,26 @@ If cTipo == "1"
 		Else
 			aDupl := {}
 		EndIf
-		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
-		//³Analisa os impostos de retencao                                         ³
-		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
-		aadd(aRetido,{"PIS",0,nRetPis,SED->ED_PERCPIS})
-		
-		aadd(aRetido,{"COFINS",0,nRetCof,SED->ED_PERCCOF})
-		
-		aadd(aRetido,{"CSLL",0,nRetCsl,SED->ED_PERCCSL})
-
+		// Analisa os impostos de retencao
+		If SF2->(FieldPos("F2_VALPIS"))<>0 .and. SF2->F2_VALPIS>0
+			aadd(aRetido,{"PIS",0,SF2->F2_VALPIS,SED->ED_PERCPIS})
+		EndIf
+		If SF2->(FieldPos("F2_VALCOFI"))<>0 .and. SF2->F2_VALCOFI>0
+			aadd(aRetido,{"COFINS",0,SF2->F2_VALCOFI,SED->ED_PERCCOF})
+		EndIf
+		If SF2->(FieldPos("F2_VALCSLL"))<>0 .and. SF2->F2_VALCSLL>0
+			aadd(aRetido,{"CSLL",0,SF2->F2_VALCSLL,SED->ED_PERCCSL})
+		EndIf
 		If SF2->(FieldPos("F2_VALIRRF"))<>0 .and. SF2->F2_VALIRRF>0
 			aadd(aRetido,{"IRRF",SF2->F2_BASEIRR,SF2->F2_VALIRRF,SED->ED_PERCIRF})
 		EndIf	
 		If SF2->(FieldPos("F2_BASEINS"))<>0 .and. SF2->F2_BASEINS>0
 			aadd(aRetido,{"INSS",SF2->F2_BASEINS,SF2->F2_VALINSS,SED->ED_PERCINS})
-		EndIf 
-		
-		//Verifica tipo do cliente.
-		cTpCliente := Alltrim(SF2->F2_TIPOCLI)
-		
-		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
-		//³Pesquisa itens de nota                                                  ³
-		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ	
-		//////INCLUSAO DE CAMPOS NA QUERY////////////
-			
-		cField := "%"
-		
-		If SD2->(FieldPos("D2_TOTIMP"))<>0
-		   cField  +=",D2_TOTIMP"				    
-		EndIf			 
-		
-		cField += "%"
-
+		EndIf
+		If SF2->(FieldPos("F2_VALISS"))<>0 .and. SF2->F2_BASEISS>0
+			aadd(aRetido,{"ISS",SF2->F2_BASEISS,SF2->F2_VALISS})
+		EndIf
+		// Pesquisa itens de nota
 		dbSelectArea("SD2")
 		dbSetOrder(3)	
 		#IFDEF TOP
@@ -463,7 +406,7 @@ If cTipo == "1"
 			BeginSql Alias cAliasSD2
 				SELECT D2_FILIAL,D2_SERIE,D2_DOC,D2_CLIENTE,D2_LOJA,D2_COD,D2_TES,D2_NFORI,D2_SERIORI,D2_ITEMORI,D2_TIPO,D2_ITEM,D2_CF,
 					D2_QUANT,D2_TOTAL,D2_DESCON,D2_VALFRE,D2_SEGURO,D2_PEDIDO,D2_ITEMPV,D2_DESPESA,D2_VALBRUT,D2_VALISS,D2_PRUNIT,
-					D2_CLASFIS,D2_PRCVEN,D2_CODISS,D2_DESCZFR,D2_PREEMB,D2_ORIGLAN %Exp:cField%
+					D2_CLASFIS,D2_PRCVEN,D2_CODISS,D2_DESCZFR,D2_PREEMB,D2_ALIQISS,D2_BASEISS,D2_VALIMP1,D2_VALIMP2,D2_VALIMP3,D2_VALIMP4,D2_VALIMP5
 				FROM %Table:SD2% SD2
 				WHERE
 				SD2.D2_FILIAL = %xFilial:SD2% AND
@@ -481,9 +424,7 @@ If cTipo == "1"
 		While !Eof() .And. xFilial("SD2") == (cAliasSD2)->D2_FILIAL .And.;
 			SF2->F2_SERIE == (cAliasSD2)->D2_SERIE .And.;
 			SF2->F2_DOC == (cAliasSD2)->D2_DOC
-			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
-			//³Verifica a natureza da operacao                                         ³
-			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			// Verifica a natureza da operacao
 			dbSelectArea("SF4")
 			dbSetOrder(1)
 			DbSeek(xFilial("SF4")+(cAliasSD2)->D2_TES)				
@@ -494,19 +435,17 @@ If cTipo == "1"
 			Else	
 				dbSelectArea("SX5")
 				dbSetOrder(1)
-				aRetSX5 := FWGetSX5( '13',SF4->F4_CF )
+				aRetSX5 := FWGetSX5( '13',SF4->F4_CF)
 
-				if( !Empty( aRetSX5) )
-					cDesSX5 := aRetSX5[1][4]				
-					cDesSX5 := AllTrim( Substr( cDesSX5,1,55))
+				if( !Empty( aRetSX5 ) )
+					cDesSX5 := aRetSX5[ 1 ][ 4 ]
+					cDesSX5 := AllTrim( SubStr( cDesSX5,1,55 ) )
 				Endif
 				If Empty(cNatOper)
 					cNatOper := cDesSX5
     			EndIf
-			EndIf 
-			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
-			//³Verifica as notas vinculadas                                            ³
-			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+    		EndIf 
+			// Verifica as notas vinculadas
 			If !Empty((cAliasSD2)->D2_NFORI) 
 				If (cAliasSD2)->D2_TIPO $ "DBN"
 					dbSelectArea("SD1")
@@ -552,9 +491,7 @@ If cTipo == "1"
 					RestArea(aOldReg2)
 				EndIf
 			EndIf
-			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
-			//³Obtem os dados do produto                                               ³
-			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ			
+			// Obtem os dados do produto
 			dbSelectArea("SB1")
 			dbSetOrder(1)
 			DbSeek(xFilial("SB1")+(cAliasSD2)->D2_COD)
@@ -603,57 +540,39 @@ If cTipo == "1"
 			If !Empty(SC5->C5_MENPAD) .And. !AllTrim(FORMULA(SC5->C5_MENPAD)) $ cMensFis
 				cMensFis += If(FindFunction('CleanSpecChar'),CleanSpecChar(AllTrim(FORMULA(SC5->C5_MENPAD))),AllTrim(FORMULA(SC5->C5_MENPAD)))
 			EndIf
-
-			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
-			//³TRATAMENTO - INTEGRACAO COM TMS-GESTAO DE TRANSPORTES³
-			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			
+			// TRATAMENTO - INTEGRACAO COM TMS-GESTAO DE TRANSPORTES
 			If IntTms()
 				DT6->(DbSetOrder(1)) //--DT6_FILIAL+DT6_FILDOC+DT6_DOC+DT6_SERIE
 				If DT6->(DbSeek(xFilial("DT6")+SF2->(F2_FILIAL+F2_DOC+F2_SERIE)))
 					cModFrete := DT6->DT6_TIPFRE
-					
-					cCdMun 		:= Subs(Alltrim(Posicione("SM0",1, cEmpAnt+DT6->DT6_FILORI, "M0_CODMUN")),3,5) //CodMun da Empresa/filial
-					cEstMun 	:= Posicione("SM0",1, cEmpAnt+DT6->DT6_FILORI, "M0_ESTENT") // Uf da Filial
-					cMunPrest 	:= Posicione("CC2",1, xFilial("CC2")+cEstMun+PadR(cCdMun,TamSx3("CC2_CODMUN")[1]) , "CC2_CDSIAF")// codigo SIAF do CC2
-					cDescMunP	:= Posicione("CC2",1, xFilial("CC2")+cEstMun+PadR(cCdMun,TamSx3("CC2_CODMUN")[1]) , "CC2_MUN")// Descricao Municipio
+					If DUY->(FieldPos("DUY_CODMUN")) > 0
+						DUY->(DbSetOrder(1)) //--DUY_FILIAL+DUY_GRPVEN
+						If DUY->(DbSeek(xFilial("DUY")+DT6->DT6_CDRDES))
+							cMunPrest := DUY->DUY_CODMUN
+						EndIf							
+					Else
+						SA1->(DbSetOrder(1))
+						If SA1->(DbSeek(xFilial("SA1")+DT6->(DT6_CLIDES+DT6_LOJDES)))
+							cMunPrest := SA1->A1_COD_MUN
+						EndIf
+					EndIf					
 				Else
-					If SC5->(FieldPos("C5_MUNPRES")) > 0 .And. !Empty(SC5->C5_MUNPRES)
+					If SC5->(FieldPos("C5_MUNPRES")) > 0 
 						cMunPrest := SC5->C5_MUNPRES
 						cDescMunP := SC5->C5_DESCMUN
 					Else
-						IF ((cAliasSD2)->D2_ORIGLAN $ "LO")
-							cMunPrest := SM0->M0_CODMUN
-						elseif ((cAliasSD2)->D2_ORIGLAN $ "VD")
-							cMunPrest := aDest[18]
-							If Empty(cMunPrest)
-								cMunPrest := SM0->M0_CODMUN
-							EndIf
-				   		else 
-					 		cMunPrest := aDest[18]
-				  		Endif						
+						cMunPrest := aDest[18]
 						cDescMunP := aDest[08]
 						cModFrete := IIF(SC5->C5_TPFRETE=="C","0","1")
 					EndIf
 				EndIf			
 			Else
-				If SC5->(FieldPos("C5_MUNPRES")) > 0 .And. !Empty(SC5->C5_MUNPRES)
+				If SC5->(FieldPos("C5_MUNPRES")) > 0 
 					cMunPrest := SC5->C5_MUNPRES
 					cDescMunP := SC5->C5_DESCMUN
 				Else
-					IF ((cAliasSD2)->D2_ORIGLAN $ "LO-VD")
-						if cCodMun == "1501402" //Belém - PA
-							cMunPrest := aDest[18]
-						else
-							If (cAliasSD2)->D2_ORIGLAN $ "VD"
-								cMunPrest := Iif(!Empty(aDest[18]),aDest[18],cMunPrest)
-							Else
-								cMunPrest := SM0->M0_CODMUN
-							EndIf
-						endif
-						
-					else 
-						cMunPrest := aDest[18]
-					Endif
+					cMunPrest := aDest[18]
 					cDescMunP := aDest[08]
 					cModFrete := IIF(SC5->C5_TPFRETE=="C","0","1")
 				EndIf
@@ -685,8 +604,16 @@ If cTipo == "1"
 							SF3->F3_RECISS,;
 							SF3->F3_ISSSUB,;
 							SF3->F3_ISSMAT,;
-							IIF(lCrgTrib .And. cTpCliente == "F",IIF((cAliasSD2)->(FieldPos("D2_TOTIMP"))<>0,(cAliasSD2)->D2_TOTIMP,0),0),; //Carga Tributária - Lei transparência
-							IIF(Empty(SC6->C6_CODISS),SB1->B1_CODISS,SC6->C6_CODISS),;
+							SF3->F3_CODISS,;  //23
+							(cAliasSD2)->D2_ALIQISS,; //24
+							(cAliasSD2)->D2_VALISS,;  //25
+							(cAliasSD2)->D2_BASEISS,; //26
+							(cAliasSD2)->D2_VALIMP1,; //27
+							(cAliasSD2)->D2_VALIMP2,; //28
+							(cAliasSD2)->D2_VALIMP3,; //29
+							(cAliasSD2)->D2_VALIMP4,; //30
+							(cAliasSD2)->D2_VALIMP5,; //31
+							RetFldProd(SB1->B1_COD,"B1_TRIBMUN"),; //32
 							}) 
             If SC6->(FieldPos("C6_TPDEDUZ")) > 0 .And. !Empty(SC6->C6_TPDEDUZ)
 	            aadd(aDeduz,{SC6->C6_TPDEDUZ,;
@@ -697,8 +624,9 @@ If cTipo == "1"
 	            			 SC6->C6_NFDED  ,;
 	            			 SC6->C6_VLNFD  ,;
 	            			 SC6->C6_PCDED  ,;
-	            			 SC6->C6_VLDED  })	            				            			 	            			 
-	            			 
+	            			 SC6->C6_VLDED ,;
+	            			 })
+    			 
 			EndIf			
 			aadd(aCST,{IIF(!Empty((cAliasSD2)->D2_CLASFIS),SubStr((cAliasSD2)->D2_CLASFIS,2,2),'50'),;
 			           IIF(!Empty((cAliasSD2)->D2_CLASFIS),SubStr((cAliasSD2)->D2_CLASFIS,1,1),'0')})
@@ -711,10 +639,8 @@ If cTipo == "1"
 			aadd(aCOFINSST,{})
 			aadd(aISSQN,{0,0,0,"",""})
 			aadd(aAdi,{})
-			aadd(aDi,{})				
-			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
-			//³Tratamento para TAG Exportação quando existe a integração com a EEC     ³
-			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ				
+			aadd(aDi,{})
+			// Tratamento para TAG Exportação quando existe a integração com a EEC
 			If lEECFAT .And. !Empty((cAliasSD2)->D2_PREEMB)
 				aadd(aExp,(GETNFEEXP((cAliasSD2)->D2_PREEMB)))				
 			Else
@@ -745,7 +671,9 @@ If cTipo == "1"
 			Else
 				dbSetOrder(2)
 			EndIf
-			dbSeek(xFilial("CD2")+"S"+SF2->F2_SERIE+SF2->F2_DOC+SF2->F2_CLIENTE+SF2->F2_LOJA+PadR((cAliasSD2)->D2_ITEM,4)+RTrim((cAliasSD2)->D2_COD))
+			If !DbSeek(xFilial("CD2")+"S"+SF2->F2_SERIE+SF2->F2_DOC+SF2->F2_CLIENTE+SF2->F2_LOJA+PadR((cAliasSD2)->D2_ITEM,4)+(cAliasSD2)->D2_COD)
+
+			EndIf
 			While !Eof() .And. xFilial("CD2") == CD2->CD2_FILIAL .And.;
 				"S" == CD2->CD2_TPMOV .And.;
 				SF2->F2_SERIE == CD2->CD2_SERIE .And.;
@@ -753,7 +681,7 @@ If cTipo == "1"
 				SF2->F2_CLIENTE == IIF(!(cAliasSD2)->D2_TIPO $ "DB",CD2->CD2_CODCLI,CD2->CD2_CODFOR) .And.;
 				SF2->F2_LOJA == IIF(!(cAliasSD2)->D2_TIPO $ "DB",CD2->CD2_LOJCLI,CD2->CD2_LOJFOR) .And.;
 				(cAliasSD2)->D2_ITEM == SubStr(CD2->CD2_ITEM,1,Len((cAliasSD2)->D2_ITEM)) .And.;
-				RTrim((cAliasSD2)->D2_COD) == RTrim(CD2->CD2_CODPRO)
+				(cAliasSD2)->D2_COD == CD2->CD2_CODPRO
 				
 				Do Case
 					Case AllTrim(CD2->CD2_IMP) == "ICM"
@@ -836,9 +764,7 @@ Else
 	dbSelectArea("SF1")
 	dbSetOrder(1)
 	If DbSeek(xFilial("SF1")+cNota+cSerie+cClieFor+cLoja)
-		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
-		//³Tratamento temporario do CTe                                            ³
-		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ			
+		// Tratamento temporario do CTe
 		If FunName() == "SPEDCTE" .Or. AModNot(SF1->F1_ESPECIE)=="57"
 			cNFe := "CTe35080944990901000143570000000000200000168648"
 			cString := '<infNFe versao="T02.00" modelo="57" >'
@@ -868,7 +794,7 @@ Else
 					aadd(aDest,SA1->A1_COD_MUN)
 					aadd(aDest,SA1->A1_MUN)				
 				Else
-					aadd(aDest,"99999")			
+					aadd(aDest,"9999999")			
 					aadd(aDest,"EXTERIOR")
 				EndIf
 				aadd(aDest,Upper(SA1->A1_EST))
@@ -895,7 +821,7 @@ Else
 					aadd(aDest,SA2->A2_COD_MUN)
 					aadd(aDest,SA2->A2_MUN)				
 				Else
-					aadd(aDest,"99999")			
+					aadd(aDest,"9999999")			
 					aadd(aDest,"EXTERIOR")
 				EndIf			
 				aadd(aDest,Upper(SA2->A2_EST))
@@ -918,9 +844,7 @@ Else
 				dbSetOrder(1)
 				DbSeek(xFilial("SA2")+SF1->F1_FORNECE+SF1->F1_LOJA)	
 			EndIf
-			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
-			//³Analisa os impostos de retencao                                         ³
-			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			// Analisa os impostos de retencao
 			If SF1->(FieldPos("F1_VALPIS"))<>0 .And. SF1->F1_VALPIS>0
 				aadd(aRetido,{"PIS",0,SF1->F1_VALPIS})
 			EndIf
@@ -933,8 +857,12 @@ Else
 			If SF1->(FieldPos("F1_IRRF"))<>0 .And. SF1->F1_IRRF>0
 				aadd(aRetido,{"IRRF",0,SF1->F1_IRRF})
 			EndIf	
-		If SF1->(FieldPos("F1_INSS"))<>0 .and. SF1->F1_INSS>0
+			If SF1->(FieldPos("F1_INSS"))<>0 .and. SF1->F1_INSS>0
 				aadd(aRetido,{"INSS",SF1->F1_BASEINS,SF1->F1_INSS})
+			If SF1->(FieldPos("F1_VALISS"))<>0 .and. SF1->F1_BASEISS>0
+				aadd(aRetido,{"ISS",SF1->F1_BASEISS,SF1->F1_VALISS})
+			EndIf
+			
 			EndIf
 			dbSelectArea("SD1")
 			dbSetOrder(1)	
@@ -976,20 +904,20 @@ Else
 						cNatOper := SF4->F4_TEXTO					
 					EndIf
 				Else
-					dbSelectArea("SX5")
-					dbSetOrder(1)
+					dbSelectArea( "SX5" )
+					dbSetOrder( 1 )
 					aRetSX5 := FWGetSX5( '13',SF4->F4_CF )
-					if( !Empty( aRetSX5) )
-						cDesSX5 := aRetSX5[1][4]				
-						cDesSX5 := AllTrim( Substr( cDesSX5,1,55))
-					Endif
+					
+					if( !empty( aRetSX5 ) )
+						cDesSX5 := aRetSX5[ 1 ][ 4 ]
+						cDesSX5 := allTrim( subStr( cDesSX5,1,55 ) )
+					endIf
+
 					If Empty(cNatOper)
 						cNatOper := cDesSX5
-    				EndIf
-				EndIf 
-				//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
-				//³Verifica as notas vinculadas                                            ³
-				//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ			
+					EndIf
+	    		EndIf
+				// Verifica as notas vinculadas
 				If !Empty((cAliasSD1)->D1_NFORI) 
 					If !(cAliasSD1)->D1_TIPO $ "DBN"
 						aOldReg  := SD1->(GetArea())
@@ -1038,9 +966,7 @@ Else
 				
 				EndIf
 				
-				//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
-				//³Obtem os dados do produto                                               ³
-				//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ			
+				// Obtem os dados do produto
 				dbSelectArea("SB1")
 				dbSetOrder(1)
 				DbSeek(xFilial("SB1")+(cAliasSD1)->D1_COD)
@@ -1091,9 +1017,7 @@ Else
 								SF3->F3_RECISS,;
 								SF3->F3_ISSSUB,;
 								SF3->F3_ISSMAT,;
-								IIF(lCrgTrib .And. cTpCliente == "F",IIF((cAliasSD1)->(FieldPos("D1_TOTIMP"))<>0,(cAliasSD1)->D1_TOTIMP,0),0),; //Carga Tributária - Lei transparência
-								IIF(Empty(SC6->C6_CODISS),SB1->B1_CODISS,SC6->C6_CODISS),;
-								0,;
+								SF3->F3_CODISS,;
 								}) 
 
 				aadd(aCST,{IIF(!Empty((cAliasSD1)->D1_CLASFIS),SubStr((cAliasSD1)->D1_CLASFIS,2,2),'50'),;
@@ -1108,15 +1032,11 @@ Else
 				aadd(aISSQN,{})
 				aadd(aExp,{})				
 				If lEasy				
-					If !(cAliasSD1)->D1_TIPO$"IP" 
-						//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
-						//³Tratamento para TAG Importação quando existe a integração com a EIC  (Se a nota for primeira ou unica)|
-						//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+					If !(cAliasSD1)->D1_TIPO $ "IP"
+						// Tratamento para TAG Importação quando existe a integração com a EIC  (Se a nota for primeira ou unica)
 						aadd(aDI,(GetNFEIMP(.F.,(cAliasSD1)->D1_DOC,(cAliasSD1)->D1_SERIE,(cAliasSD1)->D1_FORNECE,(cAliasSD1)->D1_LOJA,(cAliasSD1)->D1_TIPO_NF,(cAliasSD1)->D1_PEDIDO,(cAliasSD1)->D1_ITEMPC)))
 					Else
-						//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
-						//³Tratamento para TAG Importação quando existe a integração com a EIC  (Se a nota for complementar)     |
-						//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+						// Tratamento para TAG Importação quando existe a integração com a EIC  (Se a nota for complementar)
 						aadd(aDI,(GetNFEIMP(.F.,(cAliasSD1)->D1_NFORI,(cAliasSD1)->D1_SERIORI,(cAliasSD1)->D1_FORNECE,(cAliasSD1)->D1_LOJA ,(cAliasSD1)->D1_TIPO_NF, ,(cAliasSD1)->D1_ITEMORI)))
 					EndIf
 					aAdi := aDI				
@@ -1241,20 +1161,17 @@ Else
 	EndIf
 EndIf
 
-//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
-//³Geracao do arquivo XML                                                  ³
-//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
-
+// Geracao do arquivo XML
 If !Empty(aNota)
 	cString := '<RPS Id="rps:'+AllTrim(Str(Val(aNota[02])))+'">'
 	cString += NFSEAssina(cCodMun,aNota,aProd,aTotal,aDest,aDeduz)
-	cString += NFSECab(cCodMun,aNota)	
-	cString += NFSEDest(cCodMun,aDest)
-	cString += NFSEFat(cCodMun,aDupl)	
+	cString += NFSECab(cCodMun,aNota)
+	cString += NFSEDest(cCodMun,aDest,cMunPrest)
+	cString += NFSEFat(cCodMun,aDupl)
 	cString += NFSEItem(cCodMun,aProd,aICMS,aICMSST,aIPI,aPIS,aPISST,aCOFINS,aCOFINSST,aISSQN,aCST,aMed,aArma,aveicProd,aDI,aAdi,aExp,aPisAlqZ,aCofAlqZ,aDest, aNota,aTotal,aRetido,cMensCli,cMensFis,cMunPrest,cDescMunP,aDeduz)
-	cString += NFSETransp()
-	cString += '</RPS>' 
-EndIf	
+	cString += NFSETransp(cCodMun)
+	cString += '</RPS>'
+EndIf
 
 Return({EncodeUTF8(cString),cNfe})
 
@@ -1264,7 +1181,6 @@ Static Function NFSEAssina(cCodMun,aNota,aProd,aTotal,aDest,aDeduz)
 Local cAssinatura := ""  
 Local Nx := 0
 Local nDeduz := 0
-Local cMVCODREG:= SuperGetMV("MV_CODREG", ," ")
 
 For Nx:=1 to Len(aDeduz)
 	nDeduz += Iif(aDeduz[nx][1]=="2",aDeduz[nx][8],0)
@@ -1276,11 +1192,7 @@ cAssinatura += Dtos(aNota[03])
 
 Do Case
 	Case aTotal[3] $ "2"
-		If !Empty(cMVCODREG) .And.  (cMVCODREG == "2" .Or. cMVCODREG == "1")
-			cAssinatura += "H "
-		Else	
-			cAssinatura += "E "
-		EndIF	
+		cAssinatura += "E "
     Case aTotal[3] $ "3"
 		cAssinatura += "C "
 	Case aTotal[3] $ "4"
@@ -1294,11 +1206,7 @@ Do Case
     Case aTotal[3] $ "8"
 		cAssinatura += "M "		
 	OtherWise
-		If !Empty(cMVCODREG) .And.  (cMVCODREG == "2" .Or. cMVCODREG == "1")
-			cAssinatura += "H "
-		Else	
-			cAssinatura += "T "
-		EndIF
+		cAssinatura += "T "
 EndCase
 
 cAssinatura += "N" 
@@ -1306,11 +1214,7 @@ cAssinatura += Iif((aProd[1][20])=='1',"S","N")
 cAssinatura += StrZero((aTotal[2] - nDeduz )*100,15)  //"000000001200012"
 cAssinatura += StrZero(nDeduz *100,15)
 cAssinatura += AllTrim(StrZero(Val(aProd[1][19]),10))
-If  (aDest[9] == "EX") 
-	cAssinatura += AllTrim("00077777777777")
-Else
-	cAssinatura += AllTrim(StrZero(Val(aDest[01]),14))
-Endif
+cAssinatura += AllTrim(StrZero(Val(aDest[01]),14))
 
 //MemoWrite("c:\p10\xml\"+"RPS"+Strzero(Val(aNota[02]),9)+".TXT",cAssinatura)
 
@@ -1321,64 +1225,69 @@ Return(cAssinatura)
 
 //Cabeçalho
 Static Function NfseCab(cCodMun,aNota)
-Local cString := ""
-Local cImPrestador:=AllTrim(SM0->M0_INSCM)
-Local lUsaGesEmp := IIF(FindFunction("FWFilialName") .And. FindFunction("FWSizeFilial") .And. FWSizeFilial() > 2,.T.,.F.)
-                                       
 
-cImPrestador := StrTran(cImPrestador,"-","")
-cImPrestador := StrTran(cImPrestador,"/","")
+Local cString      := ""
+Local cImPrestador := AllTrim(SM0->M0_INSCM)
 
-cString += '<InscricaoMunicipalPrestador>'+StrZero(val(cImPrestador),TamInscMun(cCodMun))+'</InscricaoMunicipalPrestador>'
-cString += '<RazaoSocialPrestador>'+IIF(lUsaGesEmp,FWFilialName(),Alltrim(SM0->M0_NOME))+'</RazaoSocialPrestador>'
-cString += '<TipoRPS>RPS</TipoRPS>'
-cString += '<SerieRPS>NF</SerieRPS>'
+cImPrestador := StrTran(cImPrestador, "-", "")
+cImPrestador := StrTran(cImPrestador, "/", "")
+
+cString += '<InscricaoMunicipalPrestador>'+StrZero(val(cImPrestador),8)+'</InscricaoMunicipalPrestador>'
+cString += "<CPFCNPJPrestador>" + AllTrim(SM0->M0_CGC) + "</CPFCNPJPrestador>"
+cString += '<RazaoSocialPrestador>'+AllTrim(SM0->M0_NOMECOM)+'</RazaoSocialPrestador>'
+cString += '<TipoRPS>1</TipoRPS>'
+cString += '<SerieRPS>' + AllTrim(aNota[01]) + '</SerieRPS>'
 cString += '<NumeroRPS>'+AllTrim(Str(Val(aNota[02])))+'</NumeroRPS>'
 cString += '<DataEmissaoRPS>'+Substr(Dtos(aNota[03]),1,4)+"-"+  Substr(Dtos(aNota[03]),5,2)+"-"+ Substr(Dtos(aNota[03]),7,2)+'T'+Time()+'</DataEmissaoRPS>'
 cString += '<SituacaoRPS>N</SituacaoRPS>'
-cString += '<SerieRPSSubstituido></SerieRPSSubstituido>'
-cString += '<NumeroRPSSubstituido>0</NumeroRPSSubstituido>'
-cString += '<NumeroNFSeSubstituida>0</NumeroNFSeSubstituida>'
 cString += '<DataEmissaoNFSeSubstituida>1900-01-01</DataEmissaoNFSeSubstituida>'
 cString += '<SeriePrestacao>99</SeriePrestacao>'
 
-
-
-
 Return(cString)
 
-
 //Tomador
-Static Function NFSEDest(cCodMun,aDest)
-Local cString := ""
-
-cString += '<InscricaoMunicipalTomador>'+Iif(Upper(aDest[17])=='ISENTO' .OR. Empty(aDest[17]),"0000000",aDest[17])+'</InscricaoMunicipalTomador>'
-cString += '<CPFCNPJTomador>'+AllTrim(aDest[01])+'</CPFCNPJTomador>'
-cString += '<RazaoSocialTomador>'+AllTrim(aDest[02])+'</RazaoSocialTomador>'
-cString += '<TipoLogradouroTomador>Rua</TipoLogradouroTomador>'
-cString += '<LogradouroTomador>'+AllTrim(aDest[03])+'</LogradouroTomador>'
-cString += '<NumeroEnderecoTomador>'+AllTrim(aDest[04])+'</NumeroEnderecoTomador>'
-If !Empty(aDest[05])
-	cString += '<ComplementoEnderecoTomador>'+AllTrim(aDest[05])+'</ComplementoEnderecoTomador>'
-Else
-	cString += '<ComplementoEnderecoTomador>-</ComplementoEnderecoTomador>'
-EndIf
-cString += '<TipoBairroTomador>Bairro</TipoBairroTomador>'
-cString += '<BairroTomador>'+AllTrim(aDest[06])+'</BairroTomador>'
-cString += '<CidadeTomador>'+StrZero(Val(aDest[18]),10)+'</CidadeTomador>'
-cString += '<CidadeTomadorDescricao>'+AllTrim(aDest[08])+'</CidadeTomadorDescricao>'
-cString += '<CEPTomador>'+AllTrim(aDest[10])+'</CEPTomador>'
-cString += '<EmailTomador>'+AllTrim(aDest[16])+'</EmailTomador>'
-                                            
-
+Static Function NFSEDest(cCodMun,aDest,cMunPrest)
+	
+	Local cString := ""
+	
+	cString += '<InscricaoMunicipalTomador>'+Iif(Upper(aDest[17])=='ISENTO' .OR. Empty(aDest[17]),"0000000",aDest[17])+'</InscricaoMunicipalTomador>'
+	cString += '<CPFCNPJTomador>'+AllTrim(aDest[01])+'</CPFCNPJTomador>'
+	cString += '<RazaoSocialTomador>'+AllTrim(aDest[02])+'</RazaoSocialTomador>'
+	cString += '<TipoLogradouroTomador>Rua</TipoLogradouroTomador>'
+	cString += '<LogradouroTomador>'+AllTrim(aDest[03])+'</LogradouroTomador>'
+	cString += '<NumeroEnderecoTomador>'+AllTrim(aDest[04])+'</NumeroEnderecoTomador>'
+	If !Empty(aDest[05])
+		cString += '<ComplementoEnderecoTomador>'+AllTrim(aDest[05])+'</ComplementoEnderecoTomador>'
+	Else
+		cString += '<ComplementoEnderecoTomador>-</ComplementoEnderecoTomador>'
+	EndIf
+	cString += '<TipoBairroTomador>Bairro</TipoBairroTomador>'
+	cString += '<BairroTomador>'+AllTrim(aDest[06])+'</BairroTomador>'
+	cString += '<CidadeTomador>'+StrZero(Val( Iif( Empty(cMunPrest), aDest[07] ,cMunPrest ) ),7)+'</CidadeTomador>'
+	cString += '<CidadeTomadorDescricao>'+AllTrim(aDest[08])+'</CidadeTomadorDescricao>'
+	cString += '<UfTomador>'+AllTrim(aDest[09])+'</UfTomador>'
+	cString += '<CEPTomador>'+AllTrim(aDest[10])+'</CEPTomador>'
+	cString += '<EmailTomador>'+AllTrim(aDest[16])+'</EmailTomador>'
+	If Empty (aDest[16])
+		cString += '<NotificaTomador>false</NotificaTomador>' //Manter o conteúdo em minúsculo
+	Else
+		cString += '<NotificaTomador>true</NotificaTomador>'
+	EndIf		
+	If cCodMun == "3534401" .And. aDest[21]
+		cString += '<SituacaoEspecial>true</SituacaoEspecial>'
+	Else
+		cString += '<SituacaoEspecial>false</SituacaoEspecial>'
+	EndIf
+	cString += '<DescrPaisTomador>'+AllTrim(aDest[12])+'</DescrPaisTomador>'
+	
 Return(cString)
 
 
 //Fatura
 Static Function NFSEFat(cCodMun,aDupl)
-Local cString := ""
-  
-   
+	
+	Local cString := ""
+	
 Return(cString)
 
 
@@ -1388,16 +1297,14 @@ Static Function NFSEItem(cCodMun,aProd,aICMS,aICMSST,aIPI,aPIS,aPISST,aCOFINS,aC
 Local cXml       := ""
 Local cString    := ""
 Local Nx         := 0
-//Local nDeduz     := 0
+Local nDeduz     := 0
 Local aPisXml    := {0,0}
 Local aCofinsXml := {0,0}
 Local aCSLLXml   := {0,0}
 Local aIrrfXml   := {0,0}
 Local aInssXml   := {0,0}
+Local aISSXml	 :=	{0,0}
 Local cDeduz     := ""          
-Local cMVCODREG:= SuperGetMV("MV_CODREG", ," ") 
-Local cCargaTrb	 := ""
-        
 DEFAULT aICMS    := {}
 DEFAULT aICMSST  := {}
 DEFAULT aIPI     := {}
@@ -1413,12 +1320,11 @@ DEFAULT aDI		 := {}
 DEFAULT aAdi	 := {}
 DEFAULT aExp	 := {}
 DEFAULT cMunPrest:= ""
-DEFAULT cDescMunP:= "" 
+DEFAULT cDescMunP:= ""
 
 cString := ''
-cString += '<CodigoAtividade>'+AllTrim(aProd[1][19])+'</CodigoAtividade>'                                                        
-
-cString += '<AliquotaAtividade>'+ConvType(aISSQN[1][02],7,4)+'</AliquotaAtividade>'
+cString += '<CodigoAtividade>'+AllTrim(aProd[1][19])+'</CodigoAtividade>'
+cString += '<AliquotaAtividade>'+ConvType(aISSQN[1][02],5)+'</AliquotaAtividade>'
 cString += '<TipoRecolhimento>'+Iif((aProd[1][20])=='1',"R","A")+'</TipoRecolhimento>'
 cString += '<MunicipioPrestacao>'+StrZero(Val( Iif( Empty(cMunPrest), aDest[18] ,cMunPrest ) ),10)+'</MunicipioPrestacao>'
 cString += '<MunicipioPrestacaoDescricao>'+AllTrim(Iif( Empty(cDescMunP), aDest[08] ,cDescMunP))+'</MunicipioPrestacaoDescricao>'
@@ -1434,12 +1340,7 @@ EndCase
        
 Do Case
 	Case aTotal[3] $ "2"
-		//Verifica se é optante do Simples Nacional
-		If !Empty(cMVCODREG) .And.  (cMVCODREG == "2" .Or. cMVCODREG == "1")
-			cString += '<Tributacao>H</Tributacao>'
-		Else
-			cString += '<Tributacao>E</Tributacao>'
-		EndIf	 
+		cString += '<Tributacao>E</Tributacao>'
     Case aTotal[3] $ "3"
 		cString += '<Tributacao>C</Tributacao>'
 	Case aTotal[3] $ "4"
@@ -1453,11 +1354,7 @@ Do Case
     Case aTotal[3] $ "8"
 		cString += '<Tributacao>M</Tributacao>'
 	OtherWise
-		If !Empty(cMVCODREG) .And.  (cMVCODREG == "2" .Or. cMVCODREG == "1")
-			cString += '<Tributacao>H</Tributacao>'
-		Else
-			cString += '<Tributacao>T</Tributacao>'
-		EndIf	
+		cString += '<Tributacao>T</Tributacao>'
 EndCase
 
 
@@ -1491,21 +1388,25 @@ If nScan > 0
 	aInssXml[2] += aRetido[nScan][4]
 EndIf
 
+nScan := aScan(aRetido,{|x| x[1] == "ISS"})
+If nScan > 0
+	aISSXml[1] := aRetido[nScan][3] //Valor ISS
+	aISSXml[1] += aRetido[nScan][2] //Base ISS
+EndIf
+/*
 cString += '<ValorPIS>'+ConvType(aPisXml[1],15,2)+'</ValorPIS>'
 cString += '<ValorCOFINS>'+ConvType(aCofinsXml[1],15,2)+'</ValorCOFINS>'
 cString += '<ValorINSS>'+ConvType(aInssXml[1],15,2)+'</ValorINSS>'
 cString += '<ValorIR>'+ConvType(aIRRFXml[1],15,2)+'</ValorIR>'
 cString += '<ValorCSLL>'+ConvType(aCSLLXml[1],15,2)+'</ValorCSLL>'
+cString += '<ValorISS>'+ConvType(aISSXml[1],15,2)+'</ValorISS>'
 
 cString += '<AliquotaPIS>'+ConvType(aPisXml[2],15,4)+'</AliquotaPIS>'
 cString += '<AliquotaCOFINS>'+ConvType(aCofinsXml[2],15,4)+'</AliquotaCOFINS>'
 cString += '<AliquotaINSS>'+ConvType(aInssXml[2],15,4)+'</AliquotaINSS>'
 cString += '<AliquotaIR>'+ConvType(aIrrfXml[2],15,4)+'</AliquotaIR>'
 cString += '<AliquotaCSLL>'+ConvType(aCSLLXml[2],15,4)+'</AliquotaCSLL>'
-
-
-
-
+*/
 cString += '<DescricaoRPS>'+cMensCli+Space(1)+cMensFis+'</DescricaoRPS>'
 
 //Retorna ddd + Telefone do Prestador, gerando as respectivas Tag's <DDDPrestador> e <TelefonePrestador>
@@ -1513,6 +1414,7 @@ cString += getDDDTel(SM0->M0_TEL)
 cString += '<DDDTomador>'+AllTrim(Str(Val(SubsTr(aDest[13],1,3))))+'</DDDTomador>'
 cString += '<TelefoneTomador>'+AllTrim(Str(Val(SubsTr(aDest[13],4,15))))+'</TelefoneTomador>'
 cString += '<MotCancelamento></MotCancelamento>'
+cString += '<observacao>'+cMensCli+Space(1)+cMensFis+'</observacao>'
 
 //A operação J-Intermediação é utilizada apenas na prefeitura de Campo Grande, nas demais
 //prefeituras não deve ser utilizada. Quando informado o tipo de operação J-Intermediação deve se
@@ -1524,20 +1426,30 @@ EndIf
  
 atel:= IIF(GetAPOInfo("MATA950.prx")[4] >= Ctod("29/10/2020"), FisGetTel(aDest[13],,,.T.),FisGetTel( aDest[13] ))
 
-For Nx := 1 to Len(aProd)
-	//Carga Tributária
-	If aProd[Nx][23] > 0 
-		cCargaTrb := " - Valor aproximado dos tributos: R$ " + ConvType(aProd[Nx][23],15,2) +"."
-	EndIf
+//ITAJUBA
 
+For Nx := 1 to Len(aProd)
 	cXml += '<Item>'
-	cXml += '<Itemlistaservico>'+ConvType(aProd[Nx][24],120)+'</Itemlistaservico>'
-	cXml += '<DiscriminacaoServico>'+ConvType(aProd[Nx][04],120)+cCargaTrb+'</DiscriminacaoServico>'
+	cXml += '<DiscriminacaoServico>'+ConvType(aProd[Nx][04],120)+'</DiscriminacaoServico>'
 	cXml += '<Quantidade>'+AllTrim(Str(aProd[Nx][09]))+'</Quantidade>'
+	cXml += '<Aliquota>'+AllTrim(Str(aProd[Nx][24]))+'</Aliquota>'	
+	cXml += '<ValorISS>'+AllTrim(ConvType(aProd[Nx][25],15,2))+'</ValorISS>'	
 	cXml += '<ValorUnitario>'+AllTrim(ConvType(aProd[Nx][10],15,2))+'</ValorUnitario>'
 	cXml += '<ValorTotal>'+AllTrim(ConvType((aProd[Nx][10] * aProd[Nx][09]),15,2))+'</ValorTotal>'
+	cXml += '<ItemListaServico>'+AllTrim(aProd[Nx][23])+'</ItemListaServico>'
+	cXml += '<ISSRetido>'+AllTrim(aProd[Nx][20])+'</ISSRetido>'
+	If ( Len(aProd[Nx]) >= 25 ) 
+		cXml += '<ValorISSRetido>'+AllTrim(aProd[Nx][25])+'</ValorISSRetido>'
+	EndIf
+	cXml += '<ValorIR>'+AllTrim(ConvType(aProd[Nx][27],15,2))+'</ValorIR>'
+	cXml += '<ValorPIS>'+AllTrim(ConvType(aProd[Nx][28],15,2))+'</ValorPIS>'
+	cXml += '<ValorCOFINS>'+AllTrim(ConvType(aProd[Nx][29],15,2))+'</ValorCOFINS>'
+	cXml += '<ValorINSS>'+AllTrim(ConvType(aProd[Nx][30],15,2))+'</ValorINSS>'
+	cXml += '<ValorCSLL>'+AllTrim(ConvType(aProd[Nx][31],15,2))+'</ValorCSLL>'
+	cXml +=	'<BaseCalculo>'+AllTrim(ConvType(aProd[Nx][26],15,2))+'</BaseCalculo>'
+	cXml += "<CodigoTribMunic>" + AllTrim(aProd[nX][32]) + "</CodigoTribMunic>"
+	cXml += '<ValorDeducoes>0.00</ValorDeducoes>' //Retirar
 	cXml += '</Item>'
-//	nDeduz += aProd[Nx][21] + aProd[Nx][22]
 Next
 
 If Len(aDeduz) > 0
@@ -1568,201 +1480,148 @@ cString += '</Itens>'
 
 Return(cString)
 
-
-
-
 //Transportadora - Adicionais
 Static Function NFSETransp()
-Local cString := ""
-
+	
+	Local cString := ""
+	
 Return(cString)
 
-
-
-
-
 Static Function ConvType(xValor,nTam,nDec)
-Local cNovo := ""
-DEFAULT nDec := 0
-Do Case
-	Case ValType(xValor)=="N"
-		If xValor <> 0
-			cNovo := AllTrim(Str(xValor,nTam,nDec))
-			cNovo := StrTran(cNovo,",",".")
-		Else
-			cNovo := "0"
-		EndIf
-	Case ValType(xValor)=="D"
-		cNovo := FsDateConv(xValor,"YYYYMMDD")
-		cNovo := SubStr(cNovo,1,4)+"-"+SubStr(cNovo,5,2)+"-"+SubStr(cNovo,7)
-	Case ValType(xValor)=="C"
-		If nTam==Nil
-			xValor := AllTrim(xValor)
-		EndIf
-		DEFAULT nTam := 60
-		cNovo := AllTrim(EnCodeUtf8(NoAcento(SubStr(xValor,1,nTam))))
-EndCase
+	
+	Local cNovo := ""
+	DEFAULT nDec := 0
+	Do Case
+		Case ValType(xValor)=="N"
+			If xValor <> 0
+				cNovo := AllTrim(Str(xValor,nTam,nDec))
+				cNovo := StrTran(cNovo,",",".")
+			Else
+				cNovo := "0"
+			EndIf
+		Case ValType(xValor)=="D"
+			cNovo := FsDateConv(xValor,"YYYYMMDD")
+			cNovo := SubStr(cNovo,1,4)+"-"+SubStr(cNovo,5,2)+"-"+SubStr(cNovo,7)
+		Case ValType(xValor)=="C"
+			If nTam==Nil
+				xValor := AllTrim(xValor)
+			EndIf
+			DEFAULT nTam := 60
+			cNovo := AllTrim(EnCodeUtf8(NoAcento(SubStr(xValor,1,nTam))))
+	EndCase
+	
 Return(cNovo)
 
-
-Static Function NFSETag(cTag,cConteudo)
-Local cRetorno := ""
-
-If (!Empty(AllTrim(cConteudo)) .And. IsAlpha(AllTrim(cConteudo))) .Or. Val(AllTrim(cConteudo))<>0
-	cRetorno := cTag+AllTrim(cConteudo)+SubStr(cTag,1,1)+"/"+SubStr(cTag,2)
-ElseIf Empty(AllTrim(cConteudo))
-	cRetorno := cTag+AllTrim(cConteudo)+SubStr(cTag,1,1)+"/"+SubStr(cTag,2)
-EndIf
-
-Return(cRetorno)
-
-
-
-
 Static Function VldIE(cInsc,lContr)
-Local cRet	:=	""
-Local nI	:=	1
-DEFAULT lContr  :=      .T.
-For nI:=1 To Len(cInsc)
-	If Isdigit(Subs(cInsc,nI,1)) .Or. IsAlpha(Subs(cInsc,nI,1))
-		cRet+=Subs(cInsc,nI,1)
-	Endif
-Next
-cRet := AllTrim(cRet)
-If "ISENT"$Upper(cRet)
-	cRet := ""
-EndIf
-If !(lContr) .And. !Empty(cRet)
-	cRet := "ISENTO"
-EndIf
+	
+	Local cRet	:=	""
+	Local nI	:=	1
+	DEFAULT lContr  :=      .T.
+	For nI:=1 To Len(cInsc)
+		If Isdigit(Subs(cInsc,nI,1)) .Or. IsAlpha(Subs(cInsc,nI,1))
+			cRet+=Subs(cInsc,nI,1)
+		Endif
+	Next
+	cRet := AllTrim(cRet)
+	If "ISENT"$Upper(cRet)
+		cRet := ""
+	EndIf
+	If !(lContr) .And. !Empty(cRet)
+		cRet := "ISENTO"
+	EndIf
+	
 Return(cRet)
-                                   
 
-
-
-static FUNCTION NoAcento(cString)
-Local cChar  := ""
-Local nX     := 0 
-Local nY     := 0
-Local cVogal := "aeiouAEIOU"
-Local cAgudo := "áéíóú"+"ÁÉÍÓÚ"
-Local cCircu := "âêîôû"+"ÂÊÎÔÛ"
-Local cTrema := "äëïöü"+"ÄËÏÖÜ"
-Local cCrase := "àèìòù"+"ÀÈÌÒÙ" 
-Local cTio   := "ãõ"
-Local cCecid := "çÇ"
-
-For nX:= 1 To Len(cString)
-	cChar:=SubStr(cString, nX, 1)
-	IF cChar$cAgudo+cCircu+cTrema+cCecid+cTio+cCrase
-		nY:= At(cChar,cAgudo)
-		If nY > 0
-			cString := StrTran(cString,cChar,SubStr(cVogal,nY,1))
-		EndIf
-		nY:= At(cChar,cCircu)
-		If nY > 0
-			cString := StrTran(cString,cChar,SubStr(cVogal,nY,1))
-		EndIf
-		nY:= At(cChar,cTrema)
-		If nY > 0
-			cString := StrTran(cString,cChar,SubStr(cVogal,nY,1))
-		EndIf
-		nY:= At(cChar,cCrase)
-		If nY > 0
-			cString := StrTran(cString,cChar,SubStr(cVogal,nY,1))
-		EndIf		
-		nY:= At(cChar,cTio)
-		If nY > 0
-			cString := StrTran(cString,cChar,SubStr("ao",nY,1))
-		EndIf		
-		nY:= At(cChar,cCecid)
-		If nY > 0
-			cString := StrTran(cString,cChar,SubStr("cC",nY,1))
-		EndIf
-	Endif
-Next
-For nX:=1 To Len(cString)
-	cChar:=SubStr(cString, nX, 1)
-	If Asc(cChar) < 32 .Or. Asc(cChar) > 123
-		cString:=StrTran(cString,cChar,".")
-	Endif
-Next nX
-cString := _NoTags(cString)
+Static Function NoAcento(cString)
+	
+	Local cChar  := ""
+	Local nX     := 0 
+	Local nY     := 0
+	Local cVogal := "aeiouAEIOU"
+	Local cAgudo := "áéíóú"+"ÁÉÍÓÚ"
+	Local cCircu := "âêîôû"+"ÂÊÎÔÛ"
+	Local cTrema := "äëïöü"+"ÄËÏÖÜ"
+	Local cCrase := "àèìòù"+"ÀÈÌÒÙ" 
+	Local cTio   := "ãõ"
+	Local cCecid := "çÇ"
+	
+	For nX:= 1 To Len(cString)
+		cChar:=SubStr(cString, nX, 1)
+		IF cChar$cAgudo+cCircu+cTrema+cCecid+cTio+cCrase
+			nY:= At(cChar,cAgudo)
+			If nY > 0
+				cString := StrTran(cString,cChar,SubStr(cVogal,nY,1))
+			EndIf
+			nY:= At(cChar,cCircu)
+			If nY > 0
+				cString := StrTran(cString,cChar,SubStr(cVogal,nY,1))
+			EndIf
+			nY:= At(cChar,cTrema)
+			If nY > 0
+				cString := StrTran(cString,cChar,SubStr(cVogal,nY,1))
+			EndIf
+			nY:= At(cChar,cCrase)
+			If nY > 0
+				cString := StrTran(cString,cChar,SubStr(cVogal,nY,1))
+			EndIf		
+			nY:= At(cChar,cTio)
+			If nY > 0
+				cString := StrTran(cString,cChar,SubStr("ao",nY,1))
+			EndIf		
+			nY:= At(cChar,cCecid)
+			If nY > 0
+				cString := StrTran(cString,cChar,SubStr("cC",nY,1))
+			EndIf
+		Endif
+	Next
+	For nX:=1 To Len(cString)
+		cChar:=SubStr(cString, nX, 1)
+		If Asc(cChar) < 32 .Or. Asc(cChar) > 123
+			cString:=StrTran(cString,cChar,".")
+		Endif
+	Next nX
+	cString := _NoTags(cString)
+	
 Return cString
 
-/*ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
-±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
-±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
-±±³Fun‡…o    ³MyGetEnd  ³ Autor ³ Liber De Esteban             ³ Data ³ 19/03/09 ³±±
-±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Descri‡…o ³ Verifica se o participante e do DF, ou se tem um tipo de endereco ³±±
-±±³          ³ que nao se enquadra na regra padrao de preenchimento de endereco  ³±±
-±±³          ³ por exemplo: Enderecos de Area Rural (essa verificção e feita     ³±±
-±±³          ³ atraves do campo ENDNOT).                                         ³±±
-±±³          ³ Caso seja do DF, ou ENDNOT = 'S', somente ira retornar o campo    ³±±
-±±³          ³ Endereco (sem numero ou complemento). Caso contrario ira retornar ³±±
-±±³          ³ o padrao do FisGetEnd                                             ³±±
-±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³ Obs.     ³ Esta funcao so pode ser usada quando ha um posicionamento de      ³±±
-±±³          ³ registro, pois será verificado o ENDNOT do registro corrente      ³±±
-±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³ Uso      ³ SIGAFIS                                                           ³±±
-±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
-±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
-ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß*/
-Static Function MyGetEnd(cEndereco,cAlias)
-
-Local cCmpEndN	:= SubStr(cAlias,2,2)+"_ENDNOT"
-Local cCmpEst	:= SubStr(cAlias,2,2)+"_EST"
-Local aRet		:= {"",0,"",""}
-
-//Campo ENDNOT indica que endereco participante mao esta no formato <logradouro>, <numero> <complemento>
-//Se tiver com 'S' somente o campo de logradouro sera atualizado (numero sera SN)
-If (&(cAlias+"->"+cCmpEst) == "DF") .Or. ((cAlias)->(FieldPos(cCmpEndN)) > 0 .And. &(cAlias+"->"+cCmpEndN) == "1")
-	aRet[1] := cEndereco
-	aRet[3] := "SN"
-Else
-	aRet := FisGetEnd(cEndereco)
-EndIf
-
-Return aRet
-
-
 //-----------------------------------------------------------------------
-/*/{Protheus.doc} TamInscMun
-Função para retorno do Tamanho da Inscrição Municipal
+/*/{Protheus.doc} NFSEXml003
+Verifica se o participante e do DF, ou se tem um tipo de endereco
+  que nao se enquadra na regra padrao de preenchimento de endereco
+  por exemplo: Enderecos de Area Rural (essa verificção e feita
+  atraves do campo ENDNOT).
+Caso seja do DF, ou ENDNOT = 'S', somente ira retornar o campo
+  Endereco (sem numero ou complemento). Caso contrario ira retornar
+  o padrao do FisGetEnd
+Esta funcao so pode ser usada quando ha um posicionamento de
+  registro, pois será verificado o ENDNOT do registro corrente
 
-@author Rafael Iaquinto
-@since 03.03.2011
+@author Liber De Esteban
+@since 19/03/09
 @version 1.0 
 
-@param		cCodMun			Codigo de Municipio
+@param  cEndereco Endereço
+        cAlias    Alias posicionado no registro
 
-@return		nTam			Tamanho da Inscrição a ser configurada.
-@obs		
+@return Array    {1} = Logradouro; {2} = Número
 /*/
 //-----------------------------------------------------------------------
-
-Static Function TamInscMun(cCodMun)
-
-Local nTam:= 0
-
-Do Case
-	Case cCodMun $ "2211001-1501402"	// PI-Teresina e PA-Belem 
-		nTam:= 7
-	Case cCodMun $ "5002704-2111300"	// MS-Campo Grande e MA-São Luis
-		nTam:= 11
-	Case cCodMun $ "3170206"			//MG-Uberlandia
-		nTam:= 8	
-	Case cCodMun $ "3303500"			//RJ-Nova Iguacu
-		nTam:= 6
-	Case cCodMun $ "3509502-3552205"	// SP-Campinas e SP-Sorocaba
-		nTam:= 9
-	OtherWise
-		nTam := 8			
-EndCase
-
-Return(nTam)
+Static Function MyGetEnd(cEndereco,cAlias)
+	
+	Local cCmpEndN	:= SubStr(cAlias,2,2)+"_ENDNOT"
+	Local cCmpEst	:= SubStr(cAlias,2,2)+"_EST"
+	Local aRet		:= {"",0,"",""}
+	
+	// Campo ENDNOT indica que endereco participante mao esta no formato <logradouro>, <numero> <complemento>
+	// Se tiver com 'S' somente o campo de logradouro sera atualizado (numero sera SN)
+	If (&(cAlias+"->"+cCmpEst) == "DF") .Or. ((cAlias)->(FieldPos(cCmpEndN)) > 0 .And. &(cAlias+"->"+cCmpEndN) == "1")
+		aRet[1] := cEndereco
+		aRet[3] := "SN"
+	Else
+		aRet := FisGetEnd(cEndereco)
+	EndIf
+	
+Return aRet
 
 //-----------------------------------------------------------------------
 /*/{Protheus.doc} getDDDTel
