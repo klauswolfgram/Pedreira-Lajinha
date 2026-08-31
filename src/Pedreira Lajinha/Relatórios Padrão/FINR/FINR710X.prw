@@ -263,8 +263,8 @@ EndSql
 
 oSection1:EndQuery()
 oSection2:SetParentQuery()
-oSection1:SetLineCondition( { ||	 U_FR710Chk(1,cAliasSea) } )
-oSection2:SetLineCondition( { ||	 U_FR710Chk(2,cAliasSea) } )
+oSection1:SetLineCondition( { ||	 U_XFR710Chk(1,cAliasSea) } )
+oSection2:SetLineCondition( { ||	 U_XFR710Chk(2,cAliasSea) } )
 cFilSA6 := xFilial("SA6", (cAliasSea)->EA_FILIAL)
 
 TRPosition():New(oSection2,"SE2",1,{|| If( Empty((cAliasSea)->EA_FILORIG) .AND. !Empty(xFilial("SE2")),;
@@ -662,7 +662,7 @@ Return lRet
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function FR710Chk(nValid,cAliasQuery)
+User Function XFR710Chk(nValid,cAliasQuery)
 Local aArea    := GetArea()
 Local aAreaQry := (cAliasQuery)->(GetArea())
 Local lRetorno := .T.

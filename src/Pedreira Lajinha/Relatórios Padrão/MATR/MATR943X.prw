@@ -340,7 +340,7 @@ For i:=1 to Len(aSaidas)
 		R943Cabec()
 	Else
 		If i==1
-			U_R943AcertCab(@aL)
+			U_XR943AcertCab(@aL)
 			FmtLin(,{aL[11],aL[13],aL[14],aL[15],aL[16],aL[69],aL[18],aL[19],aL[20],al[21]},,,@nLin)
 		EndIf
 	Endif
@@ -390,7 +390,7 @@ For i:=1 to Len(aSaidas)
 	Endif
 Next i
 If Len(aSaidas)==0
-	U_R943AcertCab(@aL)
+	U_XR943AcertCab(@aL)
 	FmtLin(,{aL[11],aL[13],aL[14],aL[15],aL[16],aL[69],aL[18],aL[19],aL[20],al[21]},,,@nLin)
 	FmtLin({"     ",STR0001,,,,},aL[22],,,@nLin) //"SEM MOVIMENTO"
 	While nLin<60
@@ -840,7 +840,7 @@ Aadd(aL,STR0041) // [68]  //"|  SUBTOTAL    | ################## |  ############
 Aadd(aL,STR0042) // [69] //"|              |                    |             OPERACOES COM CREDITO           |               OPERACOES SEM CREDITO            |"
 //       123456789x123456789x123456789x123456789x123456789x123456789x123456789x123456789x123456789x123456789x123456789x123456789x123456789x123456789x
 //                10        20        30        40        50        60        70        80        90        100       110       120       30
-U_R943AcertCab(@aL)
+U_XR943AcertCab(@aL)
 Return
 /*/
 ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
@@ -904,10 +904,10 @@ FMTLIN(,aL[10],,,@nLin)
 //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
 Do Case
 	Case cImprimindo=="AP_ENT" 		// Apuracao (Entradas)
-		U_R943AcertCab(@aL)
+		U_XR943AcertCab(@aL)
 		FMTLIN(,{aL[11],aL[12],aL[14],aL[15],aL[16],aL[17],aL[18],aL[19],aL[20],al[21]},,,@nLin)
 	Case cImprimindo=="AP_SAI" 		// Apuracao (Saidas)
-		U_R943AcertCab(@aL)
+		U_XR943AcertCab(@aL)
 		FMTLIN(,{aL[11],aL[13],aL[14],aL[15],aL[16],aL[69],aL[18],aL[19],aL[20],al[21]},,,@nLin)
 	Case cImprimindo=="DEMO_CRED" 	// Demonstrativo de Creditos
 		FMTLIN(,{aL[24],aL[25],aL[26],aL[27],aL[28]},,,@nLin)
@@ -953,7 +953,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function R943AcertCab(aL)
+User Function XR943AcertCab(aL)
 
 If cImprimindo == "AP_SAI"
 	aL[20]:= STR0038 // [17] //"|    FISCAL    |  VALORES CONTABEIS |    BASE DE CALCULO   |  IMPOSTO DEBITADO    | ISENTAS OU NAO TRIBUTADAS |      OUTRAS        |"

@@ -37,7 +37,7 @@ If TRepInUse()
 	oReport := ReportDef()
 	oReport:PrintDialog()
 Else
-	Return U_Finr840R3() // Executa versão anterior do fonte
+	Return U_XFinr840R3() // Executa versão anterior do fonte
 Endif
 
 RestArea(aArea)  
@@ -268,7 +268,7 @@ nMoeda  := mv_par12
 cTitulo += " - " + GetMv("MV_MOEDA"+Str(nMoeda,1))
 oReport:SetTitle(cTitulo)
 
-aBlocos  :=U_CriaBlocos(mv_par01,mv_par02,mv_par13)
+aBlocos  :=U_XCriaBlocos(mv_par01,mv_par02,mv_par13)
 dPesqIni := aBlocos[1][1]
 dPesqFin := aBlocos[len(aBlocos)][2]
 
@@ -941,7 +941,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function FINR840R3()
+User Function XFINR840R3()
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 //³ Define Vari veis  ³
 //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
@@ -1016,7 +1016,7 @@ nMoeda	:= mv_par12
 cTexto	:= " - " + GetMv("MV_MOEDA"+Str(nMoeda,1))
 Titulo	+= cTexto
 
-RptStatus({|lEnd| U_FA840Imp(@lEnd,wnRel,cString)},Titulo)
+RptStatus({|lEnd| U_XFA840Imp(@lEnd,wnRel,cString)},Titulo)
 Return
 
 /*/
@@ -1030,7 +1030,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function FA840Imp(lEnd,wnRel,cString)
+User Function XFA840Imp(lEnd,wnRel,cString)
 LOCAL cbCont		:=0
 LOCAL CbTxt			:= Space(10)
 LOCAL nSaldoTit		:= 0
@@ -1055,7 +1055,7 @@ Local cLstDesc		:= FN022LSTCB(2)	//Lista das situacoes de cobranca (Descontada)
 	Local cAliasTrb
 	Local cSepProv  := If("|"$MVPROVIS,"|",",") 
 #ENDIF
-aBlocos:=U_CriaBlocos(mv_par01,mv_par02,mv_par13)
+aBlocos:=U_XCriaBlocos(mv_par01,mv_par02,mv_par13)
 
 dPesqIni := aBlocos[1][1]
 dPesqFin := aBlocos[len(aBlocos)][2]
@@ -1531,7 +1531,7 @@ Return Nil
 ±±³Descri‡„o ³ Retorna a segunda-feira da semana da data passada como     ³±±
 ±±³          ³ parametro.                                                 ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe   ³ U_RetSegunda(<dData>)                                        ³±±
+±±³Sintaxe   ³ U_XRetSegunda(<dData>)                                        ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Parametros³ dData  := Data a ser considerada                           ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
@@ -1540,7 +1540,7 @@ Return Nil
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function RetSegunda(dDataAjusta)
+User Function XRetSegunda(dDataAjusta)
 
 IF dow(dDataAjusta)>=2				// Se passou de segunda-feira...
 	Do While dow(dDataAjusta)<>2	// Volta at‚ Segunda-Feira
@@ -1571,7 +1571,7 @@ Return dDataAjusta
 ±±³          ³ [5]      | Num. |  Saldo Total a Pagar em Aberto    (0)    ³±±
 ±±³          ³ [6]      | Num. |  Saldo Total a Pagar Realizado    (0)    ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe   ³ U_CriaBlocos(<nTipQuebra>,<nNumQuebras>,<nTipInicio>)        ³±±
+±±³Sintaxe   ³ U_XCriaBlocos(<nTipQuebra>,<nNumQuebras>,<nTipInicio>)        ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Parametros³ <nTipQuebra>  = Tipo da Quebra / Periodo                   ³±±
 ±±³          ³ 1 = Diario               2 = Semanal                       ³±±
@@ -1585,7 +1585,7 @@ Return dDataAjusta
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function CriaBlocos(nTipQuebra,nNumQuebras,nTipInicio)
+User Function XCriaBlocos(nTipQuebra,nNumQuebras,nTipInicio)
 Local dInicio:=dDataBase
 Local nAtual,dFinal
 Local aMontar:={}
@@ -1594,7 +1594,7 @@ IF nTipInicio == 2		// Inicio do Periodo <> Data Base
 	//³ Calcula a Data de Inicio caso <> Data Base       ³
 	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
 	IF nTipQuebra=2
-		dInicio:=DataValida(U_RetSegunda(dInicio))
+		dInicio:=DataValida(U_XRetSegunda(dInicio))
 	ENDIF
 	IF nTipQuebra=3		// Relatorio Quinzenal
 		If day(dInicio)>15

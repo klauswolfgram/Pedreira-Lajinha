@@ -75,7 +75,7 @@ oDlg := FWDialogModal():New()
 	@ 06,097  	MSGET cIdioma Picture "@!" F3 "F8" Valid (Empty(cIdioma) .Or. ExistCpo( "SX5","F8" + cIdioma )) When(IIF(Empty(Alltrim(cIdioma)),.T.,.F.)) OF oPanel  PIXEL
 	
 	@ 21,015  	SAY STR0003		OF oPanel PIXEL //"Modelo"
-	@ 19,040  	MSGET cCodigo	Picture "@!" F3 "AZ1AGR"  Valid Empty(cCodigo) .Or. (U_r600Posic(M->cCodigo,@oGet1,@cDescri).AND. MsgRun(STR0004,STR0016,{||R600Tree(cCodigo,@aComponente,cPais,cIdioma,oTree)})) When(IIF(Empty(Alltrim(cCodigo)),.T.,.F.)) OF oPanel PIXEL //"Carregando modelo ..."
+	@ 19,040  	MSGET cCodigo	Picture "@!" F3 "AZ1AGR"  Valid Empty(cCodigo) .Or. (U_Xr600Posic(M->cCodigo,@oGet1,@cDescri).AND. MsgRun(STR0004,STR0016,{||R600Tree(cCodigo,@aComponente,cPais,cIdioma,oTree)})) When(IIF(Empty(Alltrim(cCodigo)),.T.,.F.)) OF oPanel PIXEL //"Carregando modelo ..."
 	@ 19,073   	MSGET oGet1 VAR cDescri   When .F.  Size 135,10 OF oPanel PIXEL
 
 	///--- tree
@@ -450,7 +450,7 @@ Local cRevisao		:= ''                                                           
 Local cArqUsr		:= ''                                                           //cPathFinal+cNomeWord+cRevisao+'.doc'
 LocaL nCount 		:= 1                                                            //Contador utilizado na revisao do documento
 
-Local lPdf 		:= IIf( Type("M->AD1_PROVEN")<>"U", U_R600ImpPDF(), .F. ) 	//Verifica se o tipo de impressão será PDF
+Local lPdf 		:= IIf( Type("M->AD1_PROVEN")<>"U", U_XR600ImpPDF(), .F. ) 	//Verifica se o tipo de impressão será PDF
 
 Private cNomeWord	:= STR0010														// Nome do arquivo Word gerado
 
@@ -516,14 +516,14 @@ If lMsDocument
 	If lPdf
 		If !DbSeek(xFilial("ACB")+Upper(cNomeWord+'.pdf'))
 			OLE_SaveAsFile(hWord,cPathFinal+cNomeWord,,,.F.,oleWdFormatDocument)
-			MsgRun(STR0031,STR0032,{||U_ConvPDF(hWord,cPathFinal,cNomeWord)}) //"Aguarde"##Impressão em PDF...
+			MsgRun(STR0031,STR0032,{||U_XConvPDF(hWord,cPathFinal,cNomeWord)}) //"Aguarde"##Impressão em PDF...
 			MsgInfo(cNomeWord+STR0017+cPathFinal,STR0002)
 		Else
 			While ACB->(!Eof())
 				cRevisao := ' - R'+cValToChar(nCount)
 				If !DbSeek(xFilial("ACB")+Upper(cNomeWord+cRevisao+'.pdf'))
 					OLE_SaveAsFile(hWord,cPathFinal+cNomeWord+cRevisao,,,.F.,oleWdFormatDocument)
-					MsgRun(STR0031,STR0032,{||U_ConvPDF(hWord,cPathFinal,cNomeWord,cRevisao)})//"Aguarde"##Impressão em PDF...
+					MsgRun(STR0031,STR0032,{||U_XConvPDF(hWord,cPathFinal,cNomeWord,cRevisao)})//"Aguarde"##Impressão em PDF...
 					MsgInfo(cNomeWord+cRevisao+STR0017+cPathFinal,STR0002)
 					Exit
 				EndIf
@@ -572,7 +572,7 @@ Else
 	OLE_SaveAsFile(hWord,cPathFinal+cNomeWord,,,.F.,oleWdFormatDocument)
 	
 	If lPdf
-		MsgRun(STR0031,STR0032,{||U_ConvPDF(hWord,cPathFinal,cNomeWord)})//"Aguarde"##Impressão em PDF...
+		MsgRun(STR0031,STR0032,{||U_XConvPDF(hWord,cPathFinal,cNomeWord)})//"Aguarde"##Impressão em PDF...
 	EndIf
 	
 	MsgInfo(cNomeWord+STR0017+cPathFinal,STR0002) //" salva no diretório:"###"Atenção"
@@ -1390,7 +1390,7 @@ Return Nil
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function R600ImpPDF()
+User Function XR600ImpPDF()
 Local lRetorno	:= .F.
 Local cTipImp	:= M->AD1_PROVEN		
 
@@ -1420,7 +1420,7 @@ Return(lRetorno)
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function ConvPDF(hWord,cPathFinal,cNomeWord,cRevisao)
+User Function XConvPDF(hWord,cPathFinal,cNomeWord,cRevisao)
 
 Default cRevisao	:= ""
 
@@ -1576,7 +1576,7 @@ Posiciona o modelo .DOT  na tabela AG1 - Se existir cadastrado Regras Comerciais
 @version	12.1.6
 /*/
 //------------------------------------------------------------------------------
-User Function r600Posic(cCodigo,oGet1,cDescri) 
+User Function Xr600Posic(cCodigo,oGet1,cDescri) 
 Local 	cQuery 	:= ""
 Local   lRet    := .T.
 Local  nCount   := 0

@@ -382,7 +382,7 @@ While !oReport:Cancel() .And. SC1->(!Eof()) .And. SC1->C1_FILIAL == xFilial() .A
 					oSection1:Cell("C7_LOJA"):SetValue((cAliasSC7)->C7_LOJA)
 					oSection1:Cell("C7_EMISSAO"):SetValue((cAliasSC7)->C7_EMISSAO)
 					
-					U_ImprimeSC(lFirst,0,@oSection1)
+					U_IxprimeSC(lFirst,0,@oSection1)
 					
 					If lFirst 
 					   lFirst := .F.
@@ -393,7 +393,7 @@ While !oReport:Cancel() .And. SC1->(!Eof()) .And. SC1->C1_FILIAL == xFilial() .A
 				EndDo
 				dbSelectArea("SC7")
 			Else
-	    		U_ImprimeSC(.T.,1,@oSection1)
+	    		U_IxprimeSC(.T.,1,@oSection1)
 			EndIf
 		Else
 			lFirst := .T.
@@ -426,10 +426,10 @@ While !oReport:Cancel() .And. SC1->(!Eof()) .And. SC1->C1_FILIAL == xFilial() .A
 					oSection1:Cell("C7_EMISSAO"):SetValue(TMP->C7_EMISSAO)
 					
 					If lFirst 
-						U_ImprimeSC(lFirst,0,@oSection1)
+						U_IxprimeSC(lFirst,0,@oSection1)
 						lFirst := .F.
 					Else
-						U_ImprimeSC(lFirst,0,@oSection1)
+						U_IxprimeSC(lFirst,0,@oSection1)
                     Endif
 
 					dbSelectArea("TMP")
@@ -437,7 +437,7 @@ While !oReport:Cancel() .And. SC1->(!Eof()) .And. SC1->C1_FILIAL == xFilial() .A
 				EndDo
 			Else
 				lCotacao  := .F.
-				U_ImprimeSc(.T.,1,@oSection1)
+				U_IxprimeSc(.T.,1,@oSection1)
 			EndIf
 		EndIf
 	Else    
@@ -452,7 +452,7 @@ While !oReport:Cancel() .And. SC1->(!Eof()) .And. SC1->C1_FILIAL == xFilial() .A
 		dbSelectArea("SC7")
 		dbSeek(xFilial()+SC1->C1_NUM+SC1->C1_ITEM+SC1->C1_PRODUTO)
 		
-		U_ImprimeSc(.T.,1,@oSection1)
+		U_IxprimeSc(.T.,1,@oSection1)
 	EndIf
 	cCotacao := IIF(!Empty(SC1->C1_COTACAO) .And. SC1->C1_COTACAO <> "XXXXXX" .And. lCotacao,SC1->C1_COTACAO,"")
 	dbSelectArea("SC1")
@@ -488,7 +488,7 @@ Return NIL
 ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄ¿±±
-±±³Fun‡…o    ³ ImprimeSC³ Autor ³ Julio C.Guerato³ Data ³27/05/2009 |     |±±
+±±³Fun‡…o    ³ IxprimeSC³ Autor ³ Julio C.Guerato³ Data ³27/05/2009 |     |±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄ´±±
 ±±³Descri‡…o ³ Imprime Dados da SC na versão R4                           ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±   
@@ -502,7 +502,7 @@ Return NIL
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
 
-User Function ImprimeSC(lAtiva,nTipo,oSection1)
+User Function IxprimeSC(lAtiva,nTipo,oSection1)
 
 If lAtiva 
 	oSection1:Cell("C1_NUM"):Show()

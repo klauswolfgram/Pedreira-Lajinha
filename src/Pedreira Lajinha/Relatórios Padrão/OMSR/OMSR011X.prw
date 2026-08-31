@@ -59,7 +59,7 @@ EndIf
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 //³ Impressao do Relatorio                         ³
 //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
-RptStatus( { |lEnd| U_R011imp(@lEnd,wnRel)})
+RptStatus( { |lEnd| U_XR011imp(@lEnd,wnRel)})
 
 MS_FLUSH()
 
@@ -83,7 +83,7 @@ Return Nil
 ±±ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 /*/
-User Function R011Imp(lEnd,wnRel)
+User Function XR011Imp(lEnd,wnRel)
 Local oTempTable	:= Nil
 Local c 			:= 0
 Local n 			:= 0

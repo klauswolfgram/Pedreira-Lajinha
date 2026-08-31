@@ -32,7 +32,7 @@ Aprenda sobre Protheus, entre outras tecnologias, de forma prática e de fácil en
 */
 User Function Matr996()
 
-	U_Matr996A() //llamada del reporte en TREPORT
+	U_XMatr996A() //llamada del reporte en TREPORT
 
 Return
 
@@ -595,7 +595,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function MATR996A()
+User Function XMATR996A()
 	Local oReport
 	Local aArea := GetArea()
 	

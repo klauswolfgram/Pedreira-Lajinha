@@ -501,7 +501,7 @@ Local aTam	   := TamSx3("C7_PRECO")
 Local nTxMoeda := IIF((cAliasSC7)->C7_TXMOEDA > 0,(cAliasSC7)->C7_TXMOEDA,Nil)
 
 If !Empty((cAliasSC7)->C7_REAJUST)
-	nVlrUnit := xMoeda(U_Form120((cAliasSC7)->C7_REAJUST),(cAliasSC7)->C7_MOEDA,mv_par13,(cAliasSC7)->C7_DATPRF,aTam[2],nTxMoeda) 
+	nVlrUnit := xMoeda(U_XForm120((cAliasSC7)->C7_REAJUST),(cAliasSC7)->C7_MOEDA,mv_par13,(cAliasSC7)->C7_DATPRF,aTam[2],nTxMoeda) 
 Else
 	nVlrUnit := xMoeda((cAliasSC7)->C7_PRECO,(cAliasSC7)->C7_MOEDA,mv_par13,(cAliasSC7)->C7_DATPRF,aTam[2],nTxMoeda) 
 Endif
@@ -676,7 +676,7 @@ Return(nVlrDesc)
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
 
-User Function Form120(cFormula)
+User Function XForm120(cFormula)
 Local xAlias 
 Local cForm		:= "" , xValor
 Local cString 	:= "SC7->"

@@ -31,7 +31,7 @@ If FindFunction("TRepInUse") .And. TRepInUse()
 	FATPDUnload()
 	ASize(aFieldsPD, 0)
 Else
-	U_MATR680R3()
+	U_XMATR680R3()
 EndIf
 
 Return
@@ -1127,7 +1127,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function Matr680R3()
+User Function XMatr680R3()
 
 Local titulo    := OemToAnsi(STR0001)	//"Relacao de Pedidos nao entregues"
 Local cDesc1    := OemToAnsi(STR0002)	//"Este programa ira emitir a relacao dos Pedidos Pendentes,"

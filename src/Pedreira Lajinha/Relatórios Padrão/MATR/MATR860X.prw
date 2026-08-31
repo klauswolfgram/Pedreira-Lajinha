@@ -54,7 +54,7 @@ If lRetMsg
 		oReport:= ReportDef()
 		oReport:PrintDialog()
 	Else
-		U_MATR860R3()
+		U_XMATR860R3()
 	EndIf
 EndIf
 
@@ -345,7 +345,7 @@ While !oReport:Cancel() .And. !(cQryOP)->(Eof())
 	While (cQryOP)->D3_FILIAL+(cQryOP)->D3_OP == xFilial("SD3")+cOpAnt
 		oReport:Section(1):Cell('D3_OP'   ):SetValue( (cQryOP)->D3_OP )
 		If ((cQryOP)->ISMOD == 'S')
-			oReport:Section(1):Cell('D3_QUANT'):SetValue( If(SubStr((cQryOP)->D3_CF,1,2)=="DE",( -U_R860ToDec((cQryOP)->D3_QUANT )),U_R860ToDec((cQryOP)->D3_QUANT)) )
+			oReport:Section(1):Cell('D3_QUANT'):SetValue( If(SubStr((cQryOP)->D3_CF,1,2)=="DE",( -U_XR860ToDec((cQryOP)->D3_QUANT )),U_XR860ToDec((cQryOP)->D3_QUANT)) )
 		Else
 			oReport:Section(1):Cell('D3_QUANT'):SetValue( If(SubStr((cQryOP)->D3_CF,1,2)=="DE",( -(cQryOP)->D3_QUANT ),(cQryOP)->D3_QUANT) )
 		EndIf
@@ -414,7 +414,7 @@ Return NIL
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function MATR860R3()
+User Function XMATR860R3()
 Local titulo   	:= STR0001	//"Relacao por Ordem de Producao"
 Local cDesc1   	:= STR0002	//"O objetivo deste relat¢rio ‚ exibir detalhadamente todas as movimenta-"
 Local cDesc2   	:= STR0003	//"‡”es feitas para cada Ordem de Produ‡„o ,mostrando inclusive os custos."
@@ -728,7 +728,7 @@ While lContinua .And. !Eof()
 		@ Li,aColPos[05] PSay SubStr(SB1->B1_DESC,1,30)
 		If SubStr(D3_CF,1,2) == "DE"
 			If IsProdMod(SD3->D3_COD)
-				@ Li,aColPos[06] PSay ( -U_R860ToDec(D3_QUANT) )			Picture PesqPict("SD3","D3_QUANT" ,15)
+				@ Li,aColPos[06] PSay ( -U_XR860ToDec(D3_QUANT) )			Picture PesqPict("SD3","D3_QUANT" ,15)
 			Else
 				@ Li,aColPos[06] PSay ( -D3_QUANT )			Picture PesqPict("SD3","D3_QUANT" ,15)
 			EndIf
@@ -737,7 +737,7 @@ While lContinua .And. !Eof()
 			@ Li,aColPos[09] PSay ( -nCusto )			Picture PesqPict("SD3","D3_CUSTO1",17)
 		Else
 			If IsProdMod(SD3->D3_COD)
-				@ Li,aColPos[06] PSay ( U_R860ToDec(D3_QUANT) )			Picture PesqPict("SD3","D3_QUANT" ,15)
+				@ Li,aColPos[06] PSay ( U_XR860ToDec(D3_QUANT) )			Picture PesqPict("SD3","D3_QUANT" ,15)
 			Else
 				@ Li,aColPos[06] PSay ( D3_QUANT )			Picture PesqPict("SD3","D3_QUANT" ,15)
 			EndIf
@@ -814,7 +814,7 @@ While lContinua .And. !Eof()
 		Li++
 		If nTotQuantMod <> 0 .Or. nTotCustoMod <> 0
 			@ Li,000  PSay STR0012	//"       MAO DE OBRA:"
-			@ Li,aColPos[14] PSay U_R860ToDec(nTotQuantMod) Picture PesqPict("SD3","D3_QUANT" ,17)
+			@ Li,aColPos[14] PSay U_XR860ToDec(nTotQuantMod) Picture PesqPict("SD3","D3_QUANT" ,17)
 			@ Li,aColPos[15] PSay nTotCustoMod Picture PesqPict("SD3","D3_CUSTO1",17)
 			Li++
 		Endif
@@ -944,7 +944,7 @@ Return NIL
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function R860ToDec(nValor)
+User Function XR860ToDec(nValor)
 Local nHoras
 Local nMinutos
 Local nTotal

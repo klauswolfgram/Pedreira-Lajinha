@@ -1243,7 +1243,7 @@ If nTipoMov == 2 .Or. nTipoMov == 3
 	#ENDIF
 Endif
 
-U_R917LayOut(@aLay)
+U_XR917LayOut(@aLay)
 
 If nTipoMov == 1 .Or. nTipoMov == 3
 	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
@@ -1881,7 +1881,7 @@ Return( .T. )
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function R917LayOut(aLay)
+User Function XR917LayOut(aLay)
 
 	aLay[01] :=           "+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+"
 	aLay[02] := STR0019 //"|                                                                       RESUMO DE MOVIMENTOS DE PRODUTOS INCENTIVADOS / NAO INCENTIVADOS - PRODEPE                                                        PAGINA: ######   |"
@@ -1981,7 +1981,7 @@ Static Function Mtr917Cabec(nPagina,nTipo)
 Local nLinha := 0
 Local aLay   := Array(40)
 
-U_R917LayOut(@aLay)
+U_XR917LayOut(@aLay)
 
 @ nLinha,000 PSAY AvalImp(Limite)
 

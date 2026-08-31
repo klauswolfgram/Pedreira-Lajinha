@@ -567,7 +567,7 @@ Else
 	dbSelectArea("SE5")
 	dbSetOrder(7)
 	cChave  := IndexKey()
-	IndRegua("SE5",cIndex3,cChave,,U_FR801ChecF(aMeses),STR0008)  //"Selecionando Registros..."
+	IndRegua("SE5",cIndex3,cChave,,U_XFR801ChecF(aMeses),STR0008)  //"Selecionando Registros..."
 	nIndex := RetIndex("SE5")
 	dbSelectArea("SE5")
 	dbSetIndex(cIndex3+OrdBagExt())
@@ -798,7 +798,7 @@ Return Nil
 ±±³Descri‡„o ³ Filtra o arquivo de Movimenta‡„o Banc ria para analisar o  ³±±
 ±±³          ³ Realizado.                                                 ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe   ³ U_FR801ChecF()                                               ³±±
+±±³Sintaxe   ³ U_XFR801ChecF()                                               ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Parametros³                                                            ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
@@ -807,7 +807,7 @@ Return Nil
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function FR801ChecF(aMeses)
+User Function XFR801ChecF(aMeses)
 
 Local cFiltro := "E5_FILIAL='"+xFilial("SE5")+"' .And. "
 

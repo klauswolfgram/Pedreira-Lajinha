@@ -406,7 +406,7 @@ For nC := 1 To Len(aSelFil) Step 1
 		cSituaca := FN022LstCb(0)	//Lista com todas as situacoes de cobranca	
 	Endif
 	
-	Processa( { || U_Fin730Cria(@cArqTmp,,,,,,,,,.T.,oReport) }, STR0036 ) //"Criando arquivo temporário de trabalho"
+	Processa( { || U_XFin730Cria(@cArqTmp,,,,,,,,,.T.,oReport) }, STR0036 ) //"Criando arquivo temporário de trabalho"
 
 	/*
 	ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
@@ -883,11 +883,11 @@ Return
 ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
-±±³Fun‡„o    ³U_BegOfYea()³ Autor ³ Vin¡cius Barreira     ³ Data ³ 05/09/94 ³±±
+±±³Fun‡„o    ³U_XBegOfYea()³ Autor ³ Vin¡cius Barreira     ³ Data ³ 05/09/94 ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Descri‡„o ³ Retorna o primeiro dia do ano daquela data.                ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe   ³ dData := U_BegOfYea(dDataRef)                                ³±±
+±±³Sintaxe   ³ dData := U_XBegOfYea(dDataRef)                                ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Parametros³ dDataRef: data de referˆncia                               ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
@@ -896,7 +896,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function BegOfYea(dData)
+User Function XBegOfYea(dData)
 If ValType( dData ) # "D"
 	 dData := mv_par07
 Endif
@@ -906,11 +906,11 @@ Return cTod("01/01" + "/" + StrZero(Year(dData),4,0),"ddmmyy" )
 ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
-±±³Fun‡„o    ³U_EndOfYea()³ Autor ³ Vin¡cius Barreira     ³ Data ³ 05/09/94 ³±±
+±±³Fun‡„o    ³U_XEndOfYea()³ Autor ³ Vin¡cius Barreira     ³ Data ³ 05/09/94 ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Descri‡„o ³ Retorna o £ltimo   dia do ano     daquela data.            ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe   ³ dData := U_EndOfYea(dDataRef)                                ³±±
+±±³Sintaxe   ³ dData := U_XEndOfYea(dDataRef)                                ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Parametros³ dDataRef: data de referˆncia                               ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
@@ -919,7 +919,7 @@ Return cTod("01/01" + "/" + StrZero(Year(dData),4,0),"ddmmyy" )
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function EndOfYea(dData)
+User Function XEndOfYea(dData)
 If ValType( dData ) # "D"
 	dData := mv_par07
 Endif
@@ -934,7 +934,7 @@ Return cTod("31/12" + "/" + StrZero(Year(dData),4,0),"ddmmyy" )
 ±±³Descri‡„o ³ Posiciona o arquivo tempor rio de acordo com a natureza    ³±±
 ±±³          ³ e data (mˆs) passado como parƒmetro.                       ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe   ³ U_Fr733Pos(cNatureza,dData)                                  ³±±
+±±³Sintaxe   ³ U_XFr733Pos(cNatureza,dData)                                  ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Parametros³ Natureza e Data                                            ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
@@ -943,7 +943,7 @@ Return cTod("31/12" + "/" + StrZero(Year(dData),4,0),"ddmmyy" )
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function fr733Pos(cNaturez,dData,cEntr,cSaid)
+User Function Xfr733Pos(cNaturez,dData,cEntr,cSaid)
 Local cMes := "  "
 Local nMeses := 0        
 
@@ -979,7 +979,7 @@ Return Nil
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Descri‡„o ³ Monta arquivo temporario para apresentacao orcado x real   ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe   ³ U_Fin730Cria(cArqTmp,cIndex1,cIndex2,cIndex3,lRelato,lR4)    ³±±
+±±³Sintaxe   ³ U_XFin730Cria(cArqTmp,cIndex1,cIndex2,cIndex3,lRelato,lR4)    ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Parametros³ cArqTmp - Nome do Arquivo temporario a ser criado          ³±±
 ±±³          ³ cIndex1 - Nome do indice temporario  Contas a Receber      ³±±
@@ -995,7 +995,7 @@ Return Nil
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function Fin730Cria(cArqTmp As Character, cIndex1 As Character, cIndex2 As Character, cIndex3 As Character, lRelato As Logical, ;
+User Function XFin730Cria(cArqTmp As Character, cIndex1 As Character, cIndex2 As Character, cIndex3 As Character, lRelato As Logical, ;
 			aNiveis As Array, aQuebR As Array, aQuebO As Array, aQuebA As Array, lR4 As Logical, oReport As Object, cSitua As Character) As Array
 
 Local nMoedaBco	As Numeric
@@ -1109,11 +1109,11 @@ cQuery += " AND ( SE5.E5_NATUREZ BETWEEN '"+ mv_par01 + "' AND '" + mv_par02 + "
 cQuery += " OR  SE5.E5_NATUREZ BETWEEN '"+ mv_par03 + "' AND '" + mv_par04 + "' )"
 
 If mv_par05 == 1 // Regime de caixa
-	cQuery += " AND SE5.E5_DATA >= '" + Dtos(U_BegOfYea(mv_par07)) + "'"
-	cQuery += " AND SE5.E5_DATA <= '" + Dtos(U_EndOfYea(mv_par07)) + "'"
+	cQuery += " AND SE5.E5_DATA >= '" + Dtos(U_XBegOfYea(mv_par07)) + "'"
+	cQuery += " AND SE5.E5_DATA <= '" + Dtos(U_XEndOfYea(mv_par07)) + "'"
 Else
-	cQuery += " AND SE5.E5_DTDIGIT >= '" + Dtos(U_BegOfYea(mv_par07)) + "'"
-	cQuery += " AND SE5.E5_DTDIGIT <= '" + Dtos(U_EndOfYea(mv_par07)) + "'"
+	cQuery += " AND SE5.E5_DTDIGIT >= '" + Dtos(U_XBegOfYea(mv_par07)) + "'"
+	cQuery += " AND SE5.E5_DTDIGIT <= '" + Dtos(U_XEndOfYea(mv_par07)) + "'"
 EndIf
 cQuery += " AND SE5.E5_TIPODOC NOT IN ('DC','JR','MT','CM','D2','J2','M2','C2','TL','CP','BL')"
 cQuery += " AND SE5.E5_SITUACA NOT IN ('C','E','X')"
@@ -1230,8 +1230,8 @@ While SE5->(!Eof()) .and. SE5->E5_FILIAL==xFilial("SE5")
 		If !Empty(SE5->E5_NUMERO) // Regime de competˆncia
 			If SE5->E5_RECPAG == "R"
 				If SE1->(dbSeek(xFilial("SE1")+SE5->(E5_PREFIXO+E5_NUMERO+E5_PARCELA+E5_TIPO)))
-					If SE1->E1_EMIS1 < U_BegOfYea(mv_par07) .OR. ;
-						SE1->E1_EMIS1 > U_EndOfYea(mv_par07)
+					If SE1->E1_EMIS1 < U_XBegOfYea(mv_par07) .OR. ;
+						SE1->E1_EMIS1 > U_XEndOfYea(mv_par07)
 						lRet := .F.
 					Else
 						cEntr := "S"
@@ -1240,8 +1240,8 @@ While SE5->(!Eof()) .and. SE5->E5_FILIAL==xFilial("SE5")
 				Endif
 			Else
 				If SE2->(dbSeek(xFilial("SE2")+SE5->(E5_PREFIXO+E5_NUMERO+E5_PARCELA+E5_TIPO+E5_CLIFOR)))
-					If SE2->E2_EMIS1 < U_BegOfYea(mv_par07) .OR. ;
-						SE2->E2_EMIS1 > U_EndOfYea(mv_par07)
+					If SE2->E2_EMIS1 < U_XBegOfYea(mv_par07) .OR. ;
+						SE2->E2_EMIS1 > U_XEndOfYea(mv_par07)
 						lRet := .F.
 					Else
 						dDataTemp := SE2->E2_EMIS1
@@ -1271,7 +1271,7 @@ While SE5->(!Eof()) .and. SE5->E5_FILIAL==xFilial("SE5")
 				//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
 				If ((SEV->EV_NATUREZ >= mv_par01 .And. SEV->EV_NATUREZ <= mv_par02) .Or.;
 				(SEV->EV_NATUREZ >= mv_par03 .And. SEV->EV_NATUREZ <= mv_par04))			
-					U_fr733Pos(SEV->EV_NATUREZ,dDataTemp,cEntr)
+					U_Xfr733Pos(SEV->EV_NATUREZ,dDataTemp,cEntr)
 					FR730ProcNat(nMoedaBco,nDecs)
 				EndIf 
 	  			SEV->(DbSkip()) 
@@ -1290,7 +1290,7 @@ While SE5->(!Eof()) .and. SE5->E5_FILIAL==xFilial("SE5")
 				//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
 				If ((SEV->EV_NATUREZ >= mv_par01 .And. SEV->EV_NATUREZ <= mv_par02) .Or.;
 				(SEV->EV_NATUREZ >= mv_par03 .And. SEV->EV_NATUREZ <= mv_par04))			
-					U_fr733Pos(SEV->EV_NATUREZ,dDataTemp,cEntr)
+					U_Xfr733Pos(SEV->EV_NATUREZ,dDataTemp,cEntr)
 					FR730ProcNat(nMoedaBco,nDecs)
 				EndIf 
 				SEV->(DbSkip()) 
@@ -1301,7 +1301,7 @@ While SE5->(!Eof()) .and. SE5->E5_FILIAL==xFilial("SE5")
 			//³ Posiciona o arquivo tempor rio na natureza/mes  ³
 			//³ correspondente … aquele registro                ³
 			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
-		  	U_fr733Pos(SE5->E5_NATUREZ,dDataTemp,cEntr)
+		  	U_Xfr733Pos(SE5->E5_NATUREZ,dDataTemp,cEntr)
 			If !(SE5->E5_TIPODOC $ "TR/TE")		//Se nao for transferencia e estorno
 				if SE5->E5_TIPODOC != "ES"	// Estorno
 					If SE5->E5_RECPAG == "R"
@@ -1681,8 +1681,8 @@ If cDbMs $ "DB2|MYSQL|POSTGRES|MSSQL|MSSQL7|MSSQL5|INFORMIX|ORACLE"
 	cQuery += " AND SE1.E1_FILORIG = '" + cFilAnt + "'"
 	cQuery += " AND SE1.E1_SITUACA IN " + FormatIN(cSituaca,"|")
 	cQuery += " AND SE1.E1_TIPO NOT IN " + FormatIN(cStringMV,",") // cStringMV definida no inicio da FR731IMP
-	cQuery += " AND SE1.E1_VENCREA >= '" + dTos(U_BegOfYea(mv_par07)) + "'"
-	cQuery += " AND SE1.E1_VENCREA <= '" + dTos(U_EndOfYea(mv_par07)) + "'"
+	cQuery += " AND SE1.E1_VENCREA >= '" + dTos(U_XBegOfYea(mv_par07)) + "'"
+	cQuery += " AND SE1.E1_VENCREA <= '" + dTos(U_XEndOfYea(mv_par07)) + "'"
 	cQuery += " AND SE1.E1_SALDO > 0 "
 	cQuery += " AND SE1.D_E_L_E_T_ = ' '"		
 Else
@@ -1696,8 +1696,8 @@ If !(cDbMs $ "DB2|MYSQL|POSTGRES|MSSQL|MSSQL7|MSSQL5|INFORMIX|ORACLE")
 	cQuery += " AND SE1.E1_FILORIG = '" + cFilAnt + "'"
 	cQuery += " AND SE1.E1_SITUACA IN " + FormatIN(cSituaca,"|")
 	cQuery += " AND SE1.E1_TIPO NOT IN " + FormatIN(cStringMV,",") // cStringMV definida no inicio da FR731IMP
-	cQuery += " AND SE1.E1_VENCREA >= '" + dTos(U_BegOfYea(mv_par07)) + "'"
-	cQuery += " AND SE1.E1_VENCREA <= '" + dTos(U_EndOfYea(mv_par07)) + "'"
+	cQuery += " AND SE1.E1_VENCREA >= '" + dTos(U_XBegOfYea(mv_par07)) + "'"
+	cQuery += " AND SE1.E1_VENCREA <= '" + dTos(U_XEndOfYea(mv_par07)) + "'"
 	cQuery += " AND SE1.E1_SALDO > 0 "
 Endif
 
@@ -1722,8 +1722,8 @@ If cDbMs $ "DB2|MYSQL|POSTGRES|MSSQL|MSSQL7|MSSQL5|INFORMIX|ORACLE"
 	cQuery += " ON ( SED.ED_CODIGO = SE2.E2_NATUREZ ) "
 	cQuery += " AND SE2.E2_FILORIG = '" + cFilAnt + "'"
 	cQuery += " AND SE2.E2_TIPO NOT IN " + FormatIN(cStringMV,",") // cStringMV definida no inicio da FR731IMP
-	cQuery += " AND SE2.E2_VENCREA >= '" + dTos(U_BegOfYea(mv_par07)) + "'"
-	cQuery += " AND SE2.E2_VENCREA <= '" + dTos(U_EndOfYea(mv_par07)) + "'"
+	cQuery += " AND SE2.E2_VENCREA >= '" + dTos(U_XBegOfYea(mv_par07)) + "'"
+	cQuery += " AND SE2.E2_VENCREA <= '" + dTos(U_XEndOfYea(mv_par07)) + "'"
 	cQuery += " AND SE2.E2_SALDO > 0 "
 	cQuery += " AND SE2.D_E_L_E_T_ = ' '"	
 Else
@@ -1737,8 +1737,8 @@ If !(cDbMs $ "DB2|MYSQL|POSTGRES|MSSQL|MSSQL7|MSSQL5|INFORMIX|ORACLE")
 	cQuery += " AND SED.ED_CODIGO *= SE2.E2_NATUREZ "
 	cQuery += " AND SE2.E2_FILORIG = '" + cFilAnt + "'"
 	cQuery += " AND SE2.E2_TIPO NOT IN " + FormatIN(cStringMV,",") // cStringMV definida no inicio da FR731IMP
-	cQuery += " AND SE2.E2_VENCREA >= '" + dTos(U_BegOfYea(mv_par07)) + "'"
-	cQuery += " AND SE2.E2_VENCREA <= '" + dTos(U_EndOfYea(mv_par07)) + "'"
+	cQuery += " AND SE2.E2_VENCREA >= '" + dTos(U_XBegOfYea(mv_par07)) + "'"
+	cQuery += " AND SE2.E2_VENCREA <= '" + dTos(U_XEndOfYea(mv_par07)) + "'"
 	cQuery += " AND SE2.E2_SALDO > 0 "
 Endif
 
@@ -1853,7 +1853,7 @@ While TRB->(!EOF())
 									MV_PAR06		,;
 									.F.,,,"SE1")
 			For nX := 1 To Len( aSaldoTit )
-				U_fr733Pos(aSaldoTit[nX][1],TRB->VENCREA,If(TRB->ED_TIPO=="R","S",""),If(TRB->ED_TIPO!="R","S",""))
+				U_Xfr733Pos(aSaldoTit[nX][1],TRB->VENCREA,If(TRB->ED_TIPO=="R","S",""),If(TRB->ED_TIPO!="R","S",""))
 				IF !cArqTmp->(EOF())
 					cArqTmp->aEntr += aSaldoTit[nX][2]
 					cArqTmp->(MsUnlock())
@@ -1872,7 +1872,7 @@ While TRB->(!EOF())
 									MV_PAR06		,;
 									.F.,,,"SE2")
 			For nX := 1 To Len( aSaldoTit )
-				U_fr733Pos(aSaldoTit[nX][1],TRB->VENCREA,If(TRB->ED_TIPO=="R","S",""),If(TRB->ED_TIPO!="R","S",""))
+				U_Xfr733Pos(aSaldoTit[nX][1],TRB->VENCREA,If(TRB->ED_TIPO=="R","S",""),If(TRB->ED_TIPO!="R","S",""))
 				IF !cArqTmp->(EOF())
 					cArqTmp->aSaid += aSaldoTit[nX][2]	// Atualiza a Realizar
 					cArqTMP->(MsUnlock())

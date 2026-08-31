@@ -527,7 +527,7 @@ dbSelectArea("SFT")
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 //³ Layout                                 ³      		
 //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
-U_R987LayOut(@aLay)           
+U_XR987LayOut(@aLay)           
 
 If nTipoMov == 1 .And. Len(aRetCred)>0
 
@@ -744,7 +744,7 @@ Return( .T. )
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function R987LayOut(aLay)
+User Function XR987LayOut(aLay)
 
 						//   0	     1         2         3         4         5         6         7         8         9         10        11        12        13
 						//   01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890
@@ -794,7 +794,7 @@ Static Function Mtr987Cabec(nPagina,dDataIni,dDataFin)
 Local nLinha	:= 0
 Local aLay		:= Array(23)
 
-U_R987LayOut(@aLay)
+U_XR987LayOut(@aLay)
 	
 @nLinha,000 PSAY AvalImp(Limite)
 	

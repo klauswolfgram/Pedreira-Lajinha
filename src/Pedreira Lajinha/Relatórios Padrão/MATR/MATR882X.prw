@@ -40,7 +40,7 @@ If TRepInUse()
 	oReport := ReportDef(lUsed)
 	oReport:PrintDialog()
 Else
-	U_MATR882R3(lUsed)
+	U_XMATR882R3(lUsed)
 EndIf
 
 Return NIL
@@ -186,22 +186,22 @@ If lContinua
 	aPeriodos := R882PER(@nTipo)
 	
 	If nParRel == 1
-		cAliasCZJ := U_MTA712MVW2()
+		cAliasCZJ := U_XMTA712MVW2()
 	Else
 		cAliasCZJ := MATA712MVW()
 	EndIf
 	
 	If lQuebraPer
 		aPerOri    := aClone(aPeriodos)
-		aPerQuebra := U_R882DivPeriodo(aPeriodos,.T.)
-		aPeriodos  := U_R882DivPeriodo(aPeriodos)
+		aPerQuebra := U_XR882DivPeriodo(aPeriodos,.T.)
+		aPeriodos  := U_XR882DivPeriodo(aPeriodos)
 	EndIf
 	
 	dbSelectArea("CZI")
 	Set Filter to &cCondSH5
 Else
 	If nParRel == 1
-		cAliasCZJ := U_MTA712MVW2()
+		cAliasCZJ := U_XMTA712MVW2()
 	Else
 		cAliasCZJ := MATA712MVW()
 	EndIf
@@ -311,7 +311,7 @@ If lContinua
 							If j > Len(aPeriodos)
 								Exit
 							EndIf
-							nQtdPer := U_R882ValField(j,cAliasCZJ)
+							nQtdPer := U_XR882ValField(j,cAliasCZJ)
 							cCampo  := "PER"+StrZero(j,3)
 							oSection2:Cell(cCampo):SetValue( nQtdPer )
 						Next
@@ -334,9 +334,9 @@ If lContinua
 		   	oSection3:Cell('TEXTO'):SetValue("Valor")
 			
 			For i:= 1 To Len(aPeriodos)
-	  			nCusto	:= U_R882Custo((cAliasCZJ)->PRODUTO)
+	  			nCusto	:= U_XR882Custo((cAliasCZJ)->PRODUTO)
 	  			dbSelectArea(cAliasCZJ)
-	  			nQtdPer := U_R882ValField(i,cAliasCZJ)
+	  			nQtdPer := U_XR882ValField(i,cAliasCZJ)
 	  			cCampo  := "PER"+StrZero(i,3)
 				oSection3:Cell(cCampo):SetValue(nQtdPer * nCusto)
 				nTotValor += oSection3:Cell(cCampo):GetValue()
@@ -475,7 +475,7 @@ Return Nil
 //Parametros:  aCampos - Arry de campos (por referência)
 //Uso:         MATR882
 //------------------------------------------------------------------------*/
-User Function MTA712MVW2(lAtualiza)
+User Function XMTA712MVW2(lAtualiza)
 Local cCriaTrab    := ""
 Local cQuery    := ""
 Local cProdAnt    := ""
@@ -689,7 +689,7 @@ Return cAliasTab
 //Descricao:	MRP
 //Uso: 		MATR882
 //------------------------------------------------------------------------*/
-User Function MATR882R3(lUsed)
+User Function XMATR882R3(lUsed)
 Local titulo 		:= STR0001  // "MRP"
 Local wnrel   	:= "MATR882"
 Local tamanho 	:= "M"
@@ -826,15 +826,15 @@ If lContinua
 	
 	aPeriodos := R882PER(@nTipo)
 	If nParRel == 1
-		cAliasCZJ := U_MTA712MVW2()
+		cAliasCZJ := U_XMTA712MVW2()
 	Else
 		cAliasCZJ := MATA712MVW()
 	EndIf
 	
 	If lQuebraPer
 		aPerOri    := aClone(aPeriodos)
-		aPerQuebra := U_R882DivPeriodo(aPeriodos, .T.)
-		aPeriodos  := U_R882DivPeriodo(aPeriodos)
+		aPerQuebra := U_XR882DivPeriodo(aPeriodos, .T.)
+		aPeriodos  := U_XR882DivPeriodo(aPeriodos)
 	EndIf
 	
 	dbSelectArea("CZI")
@@ -871,7 +871,7 @@ If lContinua
 			If lLista
 				nTotProd	:= 0
 				lImprimiu	:= .t.
-				nCusto		:= U_R882Custo(SB1->B1_COD)
+				nCusto		:= U_XR882Custo(SB1->B1_COD)
 				@ li,00 PSay STR0012 +SB1->B1_COD +SPACE(3) + Substr(SB1->B1_DESC,1,30) + SPACE(3) +STR0013;	//"PRODUTO: "###"UM:"
 				+ SB1->B1_UM + SPACE(3)+STR0014 + Str(RetFldProd(SB1->B1_COD,"B1_LE"), Posicione("SX3", 2, "B1_LE", "X3_TAMANHO"), Posicione("SX3", 2, "B1_LE", "X3_DECIMAL")) + SPACE(3) + Upper(AllTrim(RetTitle("B1_ESTSEG"))) + ": " + Str(RetFldProd(SB1->B1_COD,"B1_ESTSEG"), Posicione("SX3", 2, "B1_ESTSEG", "X3_TAMANHO"), Posicione("SX3", 2, "B1_ESTSEG", "X3_DECIMAL")) + SPACE(3) + Upper(AllTrim(RetTitle("B1_EMIN"))) + ": " + Str(RetFldProd(SB1->B1_COD,"B1_EMIN"), Posicione("SX3", 2, "B1_EMIN", "X3_TAMANHO"), Posicione("SX3", 2, "B1_EMIN", "X3_DECIMAL")) + Space(3) + STR0015+ SB1->B1_TIPO	//"LOTE ECON: "### "TIPO: "
 				li++
@@ -920,7 +920,7 @@ If lContinua
 								Exit
 							EndIf
 	
-							@ li,nCol PSay nQtdPer := U_R882ValField(j,cAliasCZJ) Picture "999999999999.99"
+							@ li,nCol PSay nQtdPer := U_XR882ValField(j,cAliasCZJ) Picture "999999999999.99"
 							nCol+=15
 							If i == 6
 								aAdd(aNeces, nQtdPer)
@@ -1231,7 +1231,7 @@ Return (lRet)
 //				Custo Produto: 1-Custo Standard;2-Custo Medio;3-Preco Compra
 //Uso: 		MATR882
 //------------------------------------------------------------------------*/
-User Function R882Custo(cProd)
+User Function XR882Custo(cProd)
 Local nCusto := 0
 
 SB1->(MsSeek(xFilial("SB1") + cProd))
@@ -1255,7 +1255,7 @@ Return(nCusto)
 //Descricao:	Retorna o array de periodos aglutinados conforme parametro
 //Uso: 		MATR882
 //------------------------------------------------------------------------*/
-User Function R882DivPeriodo(aPeriodos, lRetQuebra)
+User Function XR882DivPeriodo(aPeriodos, lRetQuebra)
 Local nLenArr := Len(aPeriodos)
 Local nLoop   := Nil
 Local nAglut  := 1
@@ -1284,7 +1284,7 @@ Return(If(lRetQuebra, aQuebra, aRetPer))
 //Descricao:	Retorna o array de periodos aglutinados conforme parametro
 //Uso: 		MATR882
 //------------------------------------------------------------------------*/
-User Function R882ValField(nPeriodo,cAliasCZJ)
+User Function XR882ValField(nPeriodo,cAliasCZJ)
 Local nRet  := 0
 Local nLoop := 0
 Local aPer  := Nil

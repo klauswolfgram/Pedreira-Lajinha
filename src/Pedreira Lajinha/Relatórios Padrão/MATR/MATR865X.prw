@@ -48,7 +48,7 @@ If TRepInUse()
 		Return Nil
 	EndIf
 Else
-	U_MATR865R3()
+	U_XMATR865R3()
 EndIf
 
 Return NIL
@@ -134,8 +134,8 @@ oSHH:SetHeaderPage()
 
 TRCell():New(oSHH,'HH_OPER'    	,'SHH', STR0017  ,/*Picture*/,TamSX3("HH_CTRAB")[1]+6,/*lPixel*/,/*{|| code-block de impressao }*/,"CENTER")
 TRCell():New(oSHH,'HH_CTRAB' 	,'SHH',/*Titulo*/,/*Picture*/,/*Tamanho*/,/*lPixel*/,/*{|| code-block de impressao }*/)
-TRCell():New(oSHH,'HH_USO'  	,'SHH', STR0018,If(cTipoHora=='C','99,999.99',''),/*Tamanho*/,/*lPixel*/, {|| If(cTipoHora=='C',(cAliasSHH)->HH_USO,U_FloatToHora((cAliasSHH)->HH_USO)) })
-TRCell():New(oSHH,'C2_QUANT' 	,'SC2', STR0019,/*Picture*/,/*Tamanho*/,/*lPixel*/, {|| (cAliasSHH)->C2_QUANT - U_R865SalOper((cAliasSHH)->HH_OP, (cAliasSHH)->C2_PRODUTO, (cAliasSHH)->HH_OPER) })
+TRCell():New(oSHH,'HH_USO'  	,'SHH', STR0018,If(cTipoHora=='C','99,999.99',''),/*Tamanho*/,/*lPixel*/, {|| If(cTipoHora=='C',(cAliasSHH)->HH_USO,U_XFloatToHora((cAliasSHH)->HH_USO)) })
+TRCell():New(oSHH,'C2_QUANT' 	,'SC2', STR0019,/*Picture*/,/*Tamanho*/,/*lPixel*/, {|| (cAliasSHH)->C2_QUANT - U_XR865SalOper((cAliasSHH)->HH_OP, (cAliasSHH)->C2_PRODUTO, (cAliasSHH)->HH_OPER) })
 
 Return(oReport)
 
@@ -291,7 +291,7 @@ Return Nil
 ±±ÀÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 */
-User Function MATR865R3()
+User Function XMATR865R3()
 Local titulo 		:= STR0001	//"Carga Acumulativa - Por Ordem Producao"
 Local cString		:= "SHH"
 Local wnrel			:= "MATR865"
@@ -495,7 +495,7 @@ While SHH->(!Eof())
 	If cTipoHora=="C"
 		@ li,33 PSay nHH_USO Picture PesqPictQT("HH_USO")
 	Else                       
-		@ li,33 PSay U_FloatToHora(nHH_USO)	
+		@ li,33 PSay U_XFloatToHora(nHH_USO)	
 	EndIf
 
 	@ LI,42 PSay nImpQuant     Picture '@E 999,999,999.99'
@@ -542,7 +542,7 @@ Return NIL
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Descri‡„o ³Converte valor numero (ponto flutuante) para hora (string)  ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe   ³ U_FloatToHora(ExpN1)                                         ³±±
+±±³Sintaxe   ³ U_XFloatToHora(ExpN1)                                         ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Parametros³ ExpN1 = Valor numero a ser convertido para hora (string)   ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
@@ -551,7 +551,7 @@ Return NIL
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */              
-User Function FloatToHora(nQtdHora)
+User Function XFloatToHora(nQtdHora)
 Local nHora,nMinuto,cString
 nHora   := Int(nQtdHora)
 nMinuto := (nQtdHora-nHora)*(.6)*100
@@ -566,7 +566,7 @@ Return Transform(cString,'@R 99999:99')
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Descri‡„o ³Retorna a Quantidade Apontada da OP no SH6                  ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe   ³ U_R865SalOper(ExpC1, ExpC2, ExpC3)                           ³±±
+±±³Sintaxe   ³ U_XR865SalOper(ExpC1, ExpC2, ExpC3)                           ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Parametros³ ExpC1 = Codigo da Ordem de Producao             (string)   ³±±
 ±±³          ³ ExpC2 = Codigo do Produto                       (string)   ³±±
@@ -577,7 +577,7 @@ Return Transform(cString,'@R 99999:99')
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function R865SalOper(cOP, cProduto, cOperacao)
+User Function XR865SalOper(cOP, cProduto, cOperacao)
 Local aArea     := GetArea()
 Local nRet      := 0
 Local cQuery

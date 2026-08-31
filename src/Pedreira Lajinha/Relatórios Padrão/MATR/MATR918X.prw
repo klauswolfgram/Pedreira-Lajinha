@@ -327,8 +327,8 @@ Static Function ImpDnf ()
 		FmtLin (aTipo3, aLayMatr[35], cPict,, @nLin)
 		FmtLin ({}, aLayMatr[37], cPict,, @nLin)      
 		
-		U_ApagTempor("R00")
-		U_ApagTempor("R01")
+		U_XApagTempor("R00")
+		U_XApagTempor("R01")
 	Else  
 	
 		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
@@ -633,7 +633,7 @@ Return (cDec)
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */         
 
-User Function ApagTempor(cAls)
+User Function XApagTempor(cAls)
 
 If cAls=="R00"
 	dbSelectArea("R00")

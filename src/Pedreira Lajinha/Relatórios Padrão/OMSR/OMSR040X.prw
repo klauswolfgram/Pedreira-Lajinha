@@ -36,7 +36,7 @@ Private nTotDif := 0
 		oReport := ReportDef()
 		oReport:PrintDialog()
 	Else
-		U_OMSR040R3()
+		U_XOMSR040R3()
 	EndIf
 
 Return
@@ -376,7 +376,7 @@ dbSetOrder(2)			// Filial,Data,Hora,Codigo da Carga.Sequencia da Carga
 //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
 If oReport:Section(1):GetOrder() == 2	.Or. oReport:Section(1):GetOrder() == 3
 	nOrdem := oReport:Section(1):GetOrder()
-	U_Oms040Trb(nOrdem,@cAliasTRB,@oTempTable,cAliasDAK,cAliasDAP,@aTotMot,@aVlrDev,lQuery)
+	U_XOms040Trb(nOrdem,@cAliasTRB,@oTempTable,cAliasDAK,cAliasDAP,@aTotMot,@aVlrDev,lQuery)
 EndIf
 
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
@@ -682,7 +682,7 @@ Return(nRet)
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
 
-User Function OMSR040R3()
+User Function XOMSR040R3()
 
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 //³Define Variaveis                                                        ³
@@ -909,10 +909,10 @@ Do Case
 	Case nOrdem == 1
 		Oms040Det1(cAliasDAK,cAliasDAP,Titulo,NomeProg,lQuery)
 	Case nOrdem == 2
-		U_Oms040Trb(nOrdem,@cAliasTRB,@cArqTRB,cAliasDAK,cAliasDAP,@aTotMot,@aVlrDev,lQuery)
+		U_XOms040Trb(nOrdem,@cAliasTRB,@cArqTRB,cAliasDAK,cAliasDAP,@aTotMot,@aVlrDev,lQuery)
 		Oms040Det2(nOrdem,cAliasDAK,cAliasDAP,cAliasTRB,cArqTRB,aTotMot,aVlrDev,Titulo,NomeProg,lQuery)
 	Case nOrdem == 3
-		U_Oms040Trb(nOrdem,@cAliasTRB,@cArqTRB,cAliasDAK,cAliasDAP,@aTotMot,@aVlrDev,lQuery)
+		U_XOms040Trb(nOrdem,@cAliasTRB,@cArqTRB,cAliasDAK,cAliasDAP,@aTotMot,@aVlrDev,lQuery)
 		Oms040Det2(nOrdem,cAliasDAK,cAliasDAP,cAliasTRB,cArqTRB,aTotMot,aVlrDev,Titulo,NomeProg,lQuery)
 EndCase
 
@@ -1507,7 +1507,7 @@ Return
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
 
-User Function Oms040Trb(nOrdem,cAliasTRB,oTempTable,cAliasDAK,cAliasDAP,aTotMot,aVlrDev,lQuery)
+User Function XOms040Trb(nOrdem,cAliasTRB,oTempTable,cAliasDAK,cAliasDAP,aTotMot,aVlrDev,lQuery)
 Local aFormas   := {}
 Local aCampos   := {}
 

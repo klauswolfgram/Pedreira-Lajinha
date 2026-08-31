@@ -189,21 +189,21 @@ Static Function PrintReport(oReport, cPerg, cAlias,cAliasADY,cAliasADZ,oCell,;
 	
 	If (MV_PAR06 == 1) //Cliente
 		If !Empty(MV_PAR05) .AND. (mv_par09<>4)
-		   U_MontQuery(@cSQL,MV_PAR05,MV_PAR06)
+		   U_XMontQuery(@cSQL,MV_PAR05,MV_PAR06)
 		EndIF
 		If !Empty(MV_PAR07) //Cliente
 	 		cSQL += "AND " + MV_PAR07 + " "
 		EndIf
 	ElseIf (MV_PAR06 == 2) //Prospect 
 		If !Empty(MV_PAR05) .AND. (mv_par09<>4)
-			U_MontQuery(@cSQL,MV_PAR05,MV_PAR06)
+			U_XMontQuery(@cSQL,MV_PAR05,MV_PAR06)
 		EndIf
 		If !Empty(MV_PAR08) //PROSPECT
 	   		cSQL += "AND " + MV_PAR08 + " "
 		EndIf
 	Else
 		If !Empty(MV_PAR05) .AND. (mv_par09<>4)
-			U_MontQuery(@cSQL,MV_PAR05,MV_PAR06)
+			U_XMontQuery(@cSQL,MV_PAR05,MV_PAR06)
 		EndIf
 		If(MV_PAR09<>1) //Não adicionar no where quando a quebra for entidade.
 			If (!Empty(MV_PAR07) .AND. !Empty(MV_PAR08))
@@ -543,7 +543,7 @@ Return Nil
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
 
-User Function MontQuery(cSQL,MV_PAR05,MV_PAR06)
+User Function XMontQuery(cSQL,MV_PAR05,MV_PAR06)
 	Local cCliSeg1
 	Local cCliSeg2
 	Local cCliSeg3

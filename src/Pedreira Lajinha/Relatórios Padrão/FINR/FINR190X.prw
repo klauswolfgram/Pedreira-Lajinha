@@ -60,7 +60,7 @@ Relação de Baixas.
 @since      02/09/2006
 @return     Nil
 /*/
-User Function FinR190()
+User Function FinR190X()
 
     Local oReport           As Object
 
@@ -560,7 +560,7 @@ Static Function PrintTot(aTotais As Array, oReport As Object, lFil As Logical, n
 
 Return Nil
 
-/*/{Protheus.doc} Fr190TstCond
+/*/{Protheus.doc} Fx190TstCond
 Testa as condicoes do registro do SE5 para permitir a impressão.
 
 @type       function
@@ -569,7 +569,7 @@ Testa as condicoes do registro do SE5 para permitir a impressão.
 @param      cFilSE5, character, Filtro em CodBase
 @return     logical, .T. se permite imprimir linha .F. caso não
 /*/
-User Function Fr190TstCond(cFilSE5 As Character) As Logical
+User Function Fx190TstCond(cFilSE5 As Character) As Logical
 
     Local lManual   As Logical
     Local lRet      As Logical
@@ -585,7 +585,7 @@ User Function Fr190TstCond(cFilSE5 As Character) As Logical
     EndIf
 
     //Se escolhido o parâmetro "baixas normais", apenas imprime as baixas que gerarem movimentação bancária e as movimentações financeiras manuais, se consideradas.
-    If lRet .And. MV_PAR14 == 1 .And. !U_F190MovBco(NEWSE5->E5_MOTBX) .And. !lManual
+    If lRet .And. MV_PAR14 == 1 .And. !U_xF190MovBco(NEWSE5->E5_MOTBX) .And. !lManual
         lRet := .F.
     EndIf
 
@@ -612,7 +612,7 @@ User Function Fr190TstCond(cFilSE5 As Character) As Logical
 
     // Testar se considerar mov bancario e se o cancelamento da baixa tiver sido realizado, não imprimir o mov.
     If lRet .And. MV_PAR16 == 1
-        If U_Fr190MovCan(17, "NEWSE5")
+        If U_Fr19xMovCan(17, "NEWSE5")
             lRet := .F.
         EndIf
     EndIf
@@ -1054,7 +1054,7 @@ Static Function FA190ImpR4(aRet As Array, nOrdem As Numeric, aTotais As Array, o
     cInsert += " E5_DATA    BETWEEN '" + DToS(MV_PAR01) + "' AND '" + DToS(MV_PAR02) + "' AND "
     cInsert += " E5_DATA    <= '" + DToS(dDataBase) + "' AND "
 
-    cInsert += " E5_MOTBX <> 'DSD' AND " //Retirado da função FR190TstCond
+    cInsert += " E5_MOTBX <> 'DSD' AND " //Retirado da função Fx190TstCond
 
     If cPaisLoc == "ARG" .And. MV_PAR03 == MV_PAR04
         cInsert += " (E5_BANCO = '" + MV_PAR03 + "' OR E5_BANCO = '" + Space(TamSX3("A6_COD")[1]) + "') AND "
@@ -1065,7 +1065,7 @@ Static Function FA190ImpR4(aRet As Array, nOrdem As Numeric, aTotais As Array, o
         cInsert += " (E5_DOCUMEN <> ' ' AND E5_TIPO <> 'CH') AND "
     EndIf
     
-    If MV_PAR35 == 2 //Retirado da função FR190TstCond
+    If MV_PAR35 == 2 //Retirado da função Fx190TstCond
         cInsert += "E5_TIPODOC NOT IN ('RA','PA') AND "
     EndIf
     
@@ -1558,7 +1558,7 @@ Static Function FA190ImpR4(aRet As Array, nOrdem As Numeric, aTotais As Array, o
                 DbSelectArea("NEWSE5")
                 
                 //Testa condicoes de filtro
-                If (nRecChkd <> NEWSE5->SE5RECNO) .And. !U_Fr190TstCond()
+                If (nRecChkd <> NEWSE5->SE5RECNO) .And. !U_Fx190TstCond()
                     NEWSE5->(DbSkip()) // filtro de registros desnecessarios
                     Loop
                 EndIf
@@ -1591,7 +1591,7 @@ Static Function FA190ImpR4(aRet As Array, nOrdem As Numeric, aTotais As Array, o
                     EndIf
 
                     // Testa condicoes de filtro
-                    If (nRecChkd <> NEWSE5->SE5RECNO) .And. !U_Fr190TstCond()
+                    If (nRecChkd <> NEWSE5->SE5RECNO) .And. !U_Fx190TstCond()
                         NEWSE5->(DbSkip()) // filtro de registros desnecessarios
                         Loop
                     EndIf
@@ -1688,7 +1688,7 @@ Static Function FA190ImpR4(aRet As Array, nOrdem As Numeric, aTotais As Array, o
                         lAchouEst   := .F.
 
                         // Testa condicoes de filtro
-                        If (nRecChkd <> NEWSE5->SE5RECNO) .And. !U_Fr190TstCond()
+                        If (nRecChkd <> NEWSE5->SE5RECNO) .And. !U_Fx190TstCond()
                             NEWSE5->(DbSkip()) // filtro de registros desnecessarios
                             lSkpNewSe5 := .T.
                             Loop
@@ -2188,7 +2188,7 @@ Static Function FA190ImpR4(aRet As Array, nOrdem As Numeric, aTotais As Array, o
                         aRet[nTamRet][ID_FILORIG] := cFilorig
 
                         aRet[nTamRet][ID_LORIGINAL] := lOriginal
-                        aRet[nTamRet][ID_VALORPG]   := If(nVlMovFin <> 0, nVlMovFin, If(U_F190MovBco(cMotBaixa), nValor, 0))
+                        aRet[nTamRet][ID_VALORPG]   := If(nVlMovFin <> 0, nVlMovFin, If(U_xF190MovBco(cMotBaixa), nValor, 0))
                         aRet[nTamRet][ID_TEMVALOR]  := aRet[nTamRet][ID_VALORPG] == 0 .Or. NEWSE5->SE5VA != 0
                         nTotOrig    += If(lOriginal, nVlr, 0)
                         nTotBaixado += If(cTipoDoc $ "CP/BA" .And. cMotBaixa $ "CMP/FAT", 0, nValor) //não soma, pois já somou no principal
@@ -2378,7 +2378,7 @@ Static Function FA190ImpR4(aRet As Array, nOrdem As Numeric, aTotais As Array, o
     SE5->(DbSetOrder(1))
 Return NIl
 
-/*/{Protheus.doc} FR190MovCan
+/*/{Protheus.doc} FR19xMovCan
 Verifica se o registro selecionado pertente a um titulo cuja baixa foi cancelada, mas que gerou mov bancario.
 
 @type       function
@@ -2388,7 +2388,7 @@ Verifica se o registro selecionado pertente a um titulo cuja baixa foi cancelada
 @param      _SE5, character, alias a ser utilizado na verificação
 @return     logical, .T. caso tenha gerado
 /*/
-User Function FR190MovCan(nIndexSE5 As Numeric, _SE5 As Character) As Logical
+User Function FR19xMovCan(nIndexSE5 As Numeric, _SE5 As Character) As Logical
 
     Local aAreaSE5  As Array
     Local lRet      As Logical
@@ -2408,7 +2408,7 @@ User Function FR190MovCan(nIndexSE5 As Numeric, _SE5 As Character) As Logical
 
 Return lRet
 
-/*/{Protheus.doc} F190MovBco
+/*/{Protheus.doc} xF190MovBco
 Efetua busca do motivo de baixa para verificar se o mesmo movimenta banco. Utiliza o array _aMotBaixa (variável static).
 
 @type       function
@@ -2417,7 +2417,7 @@ Efetua busca do motivo de baixa para verificar se o mesmo movimenta banco. Utili
 @param      cMotBx, character, motivo de baixa a ser buscado
 @return     logical, .T. caso tenha encontrado e movimente banco, .F. caso não encontre ou caso não movimente banco
 /*/
-User Function F190MovBco(cMotBx As Character) As Logical
+User Function xF190MovBco(cMotBx As Character) As Logical
 
     Local lRet  As Logical
 

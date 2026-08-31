@@ -141,7 +141,7 @@ lT := iif(aReturn[8] == 5, .T., .F.)
 titulo	:= ALLTRIM(titulo) + ' - ' + alltrim(aOrd[aReturn[8]])
 
 If aReturn[8] == 5
-	RptStatus({|lEnd| U_A270ImpEnd(aOrd,@lEnd,wnrel,cString,titulo)},titulo)
+	RptStatus({|lEnd| U_A27xImpEnd(aOrd,@lEnd,wnrel,cString,titulo)},titulo)
 Else
 	RptStatus({|lEnd| C270Imp(aOrd,@lEnd,wnrel,cString,titulo)},titulo)
 Endif
@@ -514,7 +514,7 @@ Return .T.
 ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
-±±³Fun‡…o    ³A270ImpEnd³ Autor ³ Marcos Daniel         ³ Data ³ 09/12/03 ³±±
+±±³Fun‡…o    ³A27xImpEnd³ Autor ³ Marcos Daniel         ³ Data ³ 09/12/03 ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Descri‡…o ³ Imprime as etiquetas por endereco                          ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
@@ -524,7 +524,7 @@ Return .T.
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
 
-User Function A270ImpEnd(aOrd,lEnd,wnRel,cString,Titulo)
+User Function A27xImpEnd(aOrd,lEnd,wnRel,cString,Titulo)
 
 LOCAL cLinha	:= "|"+Replicate("-",128)+"|"
 LOCAL cLinha1	:= Replicate("=",130)

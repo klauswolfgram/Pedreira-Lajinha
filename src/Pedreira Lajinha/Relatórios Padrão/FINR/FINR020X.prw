@@ -117,9 +117,9 @@ Static Function ReportPrint(oReport, cAliasQry1)
 	//Cria arquivo temporario
 	aArea := GetArea()
 	If MV_PAR06 == 1 .Or. MV_PAR06 == 2 //imprime livro
-		MsgRun(STR0030, "", {|| aSelFil := U_F020GerTrb(@cAliasQry1)})
+		MsgRun(STR0030, "", {|| aSelFil := U_XF020GerTrb(@cAliasQry1)})
 	Else
-		U_F020AgrFil(@aSelFil)
+		U_XF020AgrFil(@aSelFil)
 	EndIf
 	//GESTAO - fim
 
@@ -323,7 +323,7 @@ Gera a tabela temporária para impressão do relatório
 @since 27/08/2013
 @version 12.1.17
 /*/
-User Function F020GerTrb(cAliasQry1)
+User Function XF020GerTrb(cAliasQry1)
 
 	Local cQuery	:= ""
 	Local nPosFil	:= 0
@@ -338,7 +338,7 @@ User Function F020GerTrb(cAliasQry1)
 
 	aArea := GetArea()
 	nRegSM0 := SM0->(Recno())
-	U_F020AgrFil(, @aSelFil)
+	U_XF020AgrFil(, @aSelFil)
 
 	aCampos := {}
 	AAdd(aCampos, {"M0_CGC"		, "C", TamSX3("A1_CGC")[1]		,	0							})
@@ -484,7 +484,7 @@ Prepara as filiais selecionadas para uso na query
 @since 27/08/2013
 @version 12.1.17
 /*/
-User Function F020AgrFil(aCNPJ, aFil)
+User Function XF020AgrFil(aCNPJ, aFil)
 
 	Local nPosFil	:= 0
 	Local nX		:= 0

@@ -338,7 +338,7 @@ __oFinr132:AddIndex("1",{"CODIGO","LOJA","CLIENTE","EMISSAO"})
 //Criando a Tabela Temporaria
 __oFinr132:Create()
 
-Processa({|lEnd| U_GeraTra()},,OemToAnsi(STR0042)) // "Preparando Transit¢rio..."
+Processa({|lEnd| U_XGeraTra()},,OemToAnsi(STR0042)) // "Preparando Transit¢rio..."
 
 R132Fechas()
 
@@ -893,7 +893,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function GeraTra()
+User Function XGeraTra()
 Local nDebito := 0.00
 Local nCredito := 0.00
 Local nSigno

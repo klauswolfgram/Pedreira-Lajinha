@@ -1244,7 +1244,7 @@ Static Function ReportPrint(oReport)
 					EndIf
 
 					If nTit5 > 0 .And. nOrdem != 1
-						U_SubT150R(nTit0, nTit1, nTit2, nTit3, nTit4, nOrdem, cCarAnt, nTotJur, oReport, oSection1, nRecSE2Tmp)
+						U_XSubT150R(nTit0, nTit1, nTit2, nTit3, nTit4, nOrdem, cCarAnt, nTotJur, oReport, oSection1, nRecSE2Tmp)
 					EndIf
 
 					If lReposic
@@ -1450,7 +1450,7 @@ IMPRIMIR SUBTOTAL DO RELATORIO
 @author Daniel Tadashi Batori
 @since 01/06/92
 /*/
-User Function SubT150R(nTit0, nTit1, nTit2, nTit3, nTit4, nOrdem, cCarAnt, nTotJur, oReport, oSection1, nRegSE2)
+User Function XSubT150R(nTit0, nTit1, nTit2, nTit3, nTit4, nOrdem, cCarAnt, nTotJur, oReport, oSection1, nRegSE2)
 	Local cQuebra := ""
 	Local aAreaSE2:= {}
 

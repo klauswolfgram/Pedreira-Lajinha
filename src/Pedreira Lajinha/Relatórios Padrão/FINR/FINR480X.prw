@@ -254,7 +254,7 @@ IF !SA6->(dbSeek(xFilial("SA6")+mv_par01+mv_par02+mv_par03))
 	Return
 Endif
 
-If cPaisLoc == "BRA" .and. !U_FR480CC(3)
+If cPaisLoc == "BRA" .and. !U_XFR480CC(3)
 	Help(" ",1,"BCODESTINO",,STR0026,1,1) //"Dados da Conta Corrente Destino do cheque CPMF são inválidos"
 	Return
 Endif
@@ -329,7 +329,7 @@ Endif
 
 If FUNNAME() == "FINA095" 
 	If lNoAlOrd
-		aCheques := U_FaVerEndos()
+		aCheques := U_XFaVerEndos()
 	Else 
 		aCheques := {}		
 	EndIf
@@ -460,12 +460,12 @@ While !SEF->(Eof()) .and. SEF->EF_FILIAL == xFilial("SEF") .and. &cCond1
 	Endif
 
 	If cPaisLoc ==	"BRA"
-		If !U_ImpCheq(mv_par01,mv_par02,mv_par03,.F.,xFilial("SE5"),mv_par11,cMunic,aDriver)
+		If !U_XImpCheq(mv_par01,mv_par02,mv_par03,.F.,xFilial("SE5"),mv_par11,cMunic,aDriver)
 			lMostraMsg 	:= .F.
 			Exit
 		Endif
 	Else
-		If !U_ImpCheqLoc(mv_par01,mv_par02,mv_par03,.F.,xFilial("SE5"),IIf(cPaisLoc == "ARG",aCheques,Nil),lChInm)
+		If !U_XImpCheqLoc(mv_par01,mv_par02,mv_par03,.F.,xFilial("SE5"),IIf(cPaisLoc == "ARG",aCheques,Nil),lChInm)
 			lMostraMsg := .F.
 			Exit
 		Endif
@@ -494,7 +494,7 @@ Imprime um determinado cheque
 @since     09/07/1992
 //------------------------------------------------------------------------------------------
 /*/
-User Function ImpCheq(cBanco,cAgencia,cConta,lMovBco,cFilAtual,nLayOut,cMunic,aDriver)
+User Function XImpCheq(cBanco,cAgencia,cConta,lMovBco,cFilAtual,nLayOut,cMunic,aDriver)
 Local lRet		:=	.F.
 Local nLinLoc
 Local nColLoc
@@ -564,7 +564,7 @@ If ! lLayout
 		lMesNum :=(SubStr(SA6->A6_LAYIPMF,29, 1)=="S" .and. SubStr(SA6->A6_LAYIPMF,29, 1)<>" ")
 	Endif
 	lLayOut := .T.
-	nLinVlr :=U_FA480Test(nColVlr,aDriver)
+	nLinVlr :=U_XFA480Test(nColVlr,aDriver)
 
 	If  nLinVlr == 99
 		 Return .f.
@@ -601,7 +601,7 @@ Local lSpbInUse  := SpbInUse()
 Local aAreaSEF   := {}
 Local nProcesso  := ""   
 Local nCheque    := ""     
-Local nOrdPTrans := U_OrdProcTransf()
+Local nOrdPTrans := U_XOrdProcTransf()
 Local lTransf    := .F.
 Local lLibCheq   := GetMv("MV_LIBCHEQ") == "S" 
 Local lAtuSalBco := .F.
@@ -1552,7 +1552,7 @@ Teste da emissao do cheque
 @since     14/02/1992
 //------------------------------------------------------------------------------------------
 /*/
-User Function FA480TEST(nColVlr,aDriver)
+User Function XFA480TEST(nColVlr,aDriver)
 
 Local oDlg
 Local oFont
@@ -1658,7 +1658,7 @@ Imprime um determinado cheque (Localizacoes)
 @since     15/06/2000
 //------------------------------------------------------------------------------------------
 /*/
-User Function ImpCheqLoc(cBanco,cAgencia,cConta,lMovBco,cFilAtual,aCheques,lChInm)
+User Function XImpCheqLoc(cBanco,cAgencia,cConta,lMovBco,cFilAtual,aCheques,lChInm)
 Local cSeqFRF
 Local lRet			:=	.F.
 LOCAL cValor
@@ -1772,7 +1772,7 @@ If ! lLayout
 	nLinVlr  :=	aLayOut[1][1]
 	nPrimCol	:=	aLayOut[1][2]
 	
-	aLayOut[1][1]	:=	U_FA480Test(nPrimCol)
+	aLayOut[1][1]	:=	U_XFA480Test(nPrimCol)
 	
 	lLayOut := .T.
 	
@@ -1988,7 +1988,7 @@ no SX1
 @since     24/06/2004
 //------------------------------------------------------------------------------------------
 /*/
-User Function Fr480CC(nOpcao)
+User Function XFr480CC(nOpcao)
 
 Local lRet := .T.
 Local aArea := GetArea()
@@ -2013,7 +2013,7 @@ Retorna qual o indice ref ao e5_proctra
 @since     08/09/2008
 //------------------------------------------------------------------------------------------
 /*/
-User Function OrdProcTransf()
+User Function XOrdProcTransf()
 	Local nOrdPTransf := 1
 	Local aArea := GetArea()
 	dbSelectarea("SE5")
@@ -2045,7 +2045,7 @@ Verifica quais cheques devem ser endossados
 @since     26/12/2011
 //------------------------------------------------------------------------------------------
 /*/
-User Function FaVerEndos()  
+User Function XFaVerEndos()  
 
 Local aArea 	:= GetArea()
 Local aAreaSEF 	:= {}

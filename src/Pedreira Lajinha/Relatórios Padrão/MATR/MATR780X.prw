@@ -344,7 +344,7 @@ ORDER BY SD1.D1_FILIAL,SD1.D1_FORNECE,SD1.D1_LOJA,SD1.D1_COD
 EndSql
 oReport:Section(2):EndQuery(/*Array com os parametros do tipo Range*/)
 
-U_A780CriaTmp({"D1_FILIAL","D1_FORNECE","D1_LOJA","D1_COD"}, aStru, cSD1, cALiasSD1 )
+U_XA780CriaTmp({"D1_FILIAL","D1_FORNECE","D1_LOJA","D1_COD"}, aStru, cSD1, cALiasSD1 )
     
 
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
@@ -383,7 +383,7 @@ DbSelectArea("SD2")
     EndSql
     oReport:Section(3):EndQuery()
 
-    U_A780CriaTmp({"D2_FILIAL","D2_CLIENTE","D2_LOJA","D2_COD","D2_SERIE","D2_DOC","D2_ITEM"}, aStru, cSD2, cAliasSD2)
+    U_XA780CriaTmp({"D2_FILIAL","D2_CLIENTE","D2_LOJA","D2_COD","D2_SERIE","D2_DOC","D2_ITEM"}, aStru, cSD2, cAliasSD2)
   
 
 dbSelectArea("SA1")
@@ -445,7 +445,7 @@ While !oReport:Cancel() .And. (cAliasSA1)->( ! EOF() .AND. A1_COD <= MV_PAR02 ) 
 			//³ Valida o produto conforme a mascara                      ³
 			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
 			lRet:=ValidMasc((cSD2)->D2_COD,MV_PAR11)
-			If	! Eval(bFiltro) .Or. !U_A780Vend(@cVends,nVend,cFilSF2) .Or. !lRet //.or. SD2->D2_TIPO$"BD" ja esta no filtro
+			If	! Eval(bFiltro) .Or. !U_XA780Vend(@cVends,nVend,cFilSF2) .Or. !lRet //.or. SD2->D2_TIPO$"BD" ja esta no filtro
 				dbSkip()
 				Loop
 			EndIf
@@ -476,7 +476,7 @@ While !oReport:Cancel() .And. (cAliasSA1)->( ! EOF() .AND. A1_COD <= MV_PAR02 ) 
 					Loop
 				Endif
 				
-				If !U_A780Vend(@cVends,nVend,cFilSF2)
+				If !U_XA780Vend(@cVends,nVend,cFilSF2)
 					dbskip()
 					Loop
 				Endif
@@ -617,7 +617,7 @@ While !oReport:Cancel() .And. (cAliasSA1)->( ! EOF() .AND. A1_COD <= MV_PAR02 ) 
 					bGrade := { || (cSD2)->D2_COD }
 				Endif				
 				cCodProd 	:= Eval(bGrade)
-				U_A780Vend(@cVends,nVend,cFilSF2)  
+				U_XA780Vend(@cVends,nVend,cFilSF2)  
 				cVendedores := cVends
 				cVends 		:= Subs(cVendedores,1,7)
 				oReport:Section(1):Section(1):PrintLine()
@@ -749,7 +749,7 @@ While !oReport:Cancel() .And. (cAliasSA1)->( ! EOF() .AND. A1_COD <= MV_PAR02 ) 
 							dbSkip()
 							Loop
 						Else
-							CtrlVndDev := U_A780Vend(@cVends,nVend,cFilSF2)
+							CtrlVndDev := U_XA780Vend(@cVends,nVend,cFilSF2)
 							If Ascan(aDev,D2_CLIENTE + D2_LOJA + D2_COD + D2_DOC + D2_SERIE + D2_ITEM) > 0
 								lNfD2Ori := .T.
 							EndIf
@@ -846,7 +846,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function A780Vend(cVends,nVend, cFilSF2)
+User Function XA780Vend(cVends,nVend, cFilSF2)
 Local cAlias:=Alias(),sVend,sCampo
 Local lVend, cVend, cBusca
 Local nx
@@ -952,7 +952,7 @@ Return .t.
 ±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß*/
-User Function A780CriaTmp(aIndice, aStruTmp, cAliasTmp, cAlias)
+User Function XA780CriaTmp(aIndice, aStruTmp, cAliasTmp, cAlias)
 	
 	Local nI, nF, nPos
 	Local cFieldName := ""

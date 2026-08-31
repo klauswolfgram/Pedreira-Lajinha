@@ -492,7 +492,7 @@ Return (cTp$cTipos)
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Descri‡„o ³ Retorna o saldo do item do pedido                          ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe e ³ U_Fa320Saldo()                                               ³±±
+±±³Sintaxe e ³ U_XFa320Saldo()                                               ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Parametros³                                                            ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
@@ -501,7 +501,7 @@ Return (cTp$cTipos)
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function Fa320Saldo()
+User Function XFa320Saldo()
 LOCAL nRetSaldo := 0
 
 If (C6_QTDVEN-C6_QTDENT) > 0 .And. C6_BLQ != "R"
@@ -1230,9 +1230,9 @@ While !Eof()
 		 	// Calcula se moeda for igual a escolhida ou for para converter
 		 	If (cAliasSC6)->MOEDA == mv_par09 .OR. mv_par10 == 1 
 				If (cAliasSC6)->MOEDA != mv_par09		 		            
-            		nSaldo := xMoeda(U_fa320Saldo(),(cAliasSC6)->MOEDA, mv_par09,SC5->C5_EMISSAO,nDecs+1)
+            		nSaldo := xMoeda(U_Xfa320Saldo(),(cAliasSC6)->MOEDA, mv_par09,SC5->C5_EMISSAO,nDecs+1)
             	Else
-            		nSaldo := U_fa320Saldo()
+            		nSaldo := U_Xfa320Saldo()
             	EndIf
             	If nSaldo > 0
 					If dDatabase < C6_ENTREG // itens a vencer					 
@@ -1439,7 +1439,7 @@ If !lTemCli
     cQuery += "  WHERE SE1.E1_FILIAL = '"+FwxFilial("SE1")+"'"
     cQuery += "    AND SE1.E1_CLIENTE = '"+SE1->E1_CLIENTE+"'"
     cQuery += "    AND SE1.E1_LOJA = '"+SE1->E1_LOJA+"'"
-    cQuery += "    AND SE1.E1_TIPO IN "  + U_FR320TpIn(@cTipoIn)
+    cQuery += "    AND SE1.E1_TIPO IN "  + U_XFR320TpIn(@cTipoIn)
     cQuery += "    AND SE1.D_E_L_E_T_ = ' ' "
 
     dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQuery),"HashNatur",.T.,.T.)
@@ -1465,7 +1465,7 @@ Formata a expressa para IN ou NOT IN
 @version 12.1.27
 /*/
 //-------------------------------------------------------------------
-User Function FR320TpIn(cTipoIn)
+User Function XFR320TpIn(cTipoIn)
 Local cTiposAbt	:= MVABATIM +"|"+MVFUABT
 Default cTipoIn   := ""
 

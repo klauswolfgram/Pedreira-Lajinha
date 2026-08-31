@@ -105,7 +105,7 @@ nMoeda	:= mv_par04
 cTexto	:= " - " + GetMv("MV_MOEDA"+Str(nMoeda,1))
 Titulo	+= cTexto
 
-RptStatus({|lEnd| U_Fa200Imp(@lEnd,wnRel,cString)},Titulo)
+RptStatus({|lEnd| U_XFa200Imp(@lEnd,wnRel,cString)},Titulo)
 
 Return
 
@@ -120,7 +120,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function FA200Imp(lEnd,wnRel,cString)
+User Function XFA200Imp(lEnd,wnRel,cString)
 LOCAL cbCont:=0,CbTxt:=Space(10)
 LOCAL aNiveis  := {}
 LOCAL aQuebras := {}
@@ -548,7 +548,7 @@ For nBlocos := 1 to mv_par03 Step 8
 	If nBlocos > 1
 		++li
 	Endif
-	U_Fin200Cabec(nBlocos,nHeader,aSemana,@aDtCabec,@nBlocOld,@dDataCabec)
+	U_XFin200Cabec(nBlocos,nHeader,aSemana,@aDtCabec,@nBlocOld,@dDataCabec)
 
 	aTotDia := { 0,0,0,0,0,0,0,0 }
 	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
@@ -582,7 +582,7 @@ For nBlocos := 1 to mv_par03 Step 8
 				@++li,00 PSAY cLinha
 			Endif
 			Cabec(Titulo,cabec1,cabec2,nomeprog,tamanho,IIF(aReturn[4]==1,GetMv("MV_COMP"),GetMv("MV_NORM")) )
-			U_Fin200Cabec(nBlocos,nHeader,aSemana,@aDtCabec,@nBlocOld,@dDataCabec)
+			U_XFin200Cabec(nBlocos,nHeader,aSemana,@aDtCabec,@nBlocOld,@dDataCabec)
 		Endif
 		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 		//³ Verifica se houve movimenta‡Æo d'aquela natureza para imprimir ou   ³
@@ -626,7 +626,7 @@ For nBlocos := 1 to mv_par03 Step 8
 			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 			//³  Verifica se houve quebra em algum n¡vel ³
 			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
-			U_f200totnat(nLimBreak,aQuebras,aNiveis,@lMovNat,nBlocos)
+			U_Xf200totnat(nLimBreak,aQuebras,aNiveis,@lMovNat,nBlocos)
 			Loop
 		Endif
 
@@ -704,7 +704,7 @@ For nBlocos := 1 to mv_par03 Step 8
 		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 		//³  Verifica se houve quebra em algum n¡vel ³
 		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
-		U_f200totnat(nLimBreak,aQuebras,aNiveis,@lMovNat,nBlocos)
+		U_Xf200totnat(nLimBreak,aQuebras,aNiveis,@lMovNat,nBlocos)
 	enddo	
 	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 	//³  ImpressÆo dos TOTAIS quando houver quebras por dia ³
@@ -784,7 +784,7 @@ Return Nil
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄ´±±
 ±±³Descri‡…o ³ Printa o cabe‡alho dos dias da semana                       ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe   ³ U_Fin200Cabec(nBlocos,nHeader,aSemana,aDtCabec,nBlocOld,		³±±
+±±³Sintaxe   ³ U_XFin200Cabec(nBlocos,nHeader,aSemana,aDtCabec,nBlocOld,		³±±
 ±±³          ³             dDataCabec)												   ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Parametros³ nBlocos  - N£mero de dias em m£ltiplos de 8 (uma semana).   ³±±
@@ -799,7 +799,7 @@ Return Nil
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function Fin200Cabec(nBlocos,nHeader,aSemana,aDtCabec,nBlocOld,dDataCabec)
+User Function XFin200Cabec(nBlocos,nHeader,aSemana,aDtCabec,nBlocOld,dDataCabec)
 
 LOCAL aMeses := { OemToAnsi(STR0023),OemToAnsi(STR0024),OemToAnsi(STR0025),;   //"Janeiro"###"Fevereiro"###"Marco"
 	OemToAnsi(STR0026),OemToAnsi(STR0027),OemToAnsi(STR0028),;   //"Abril"###"Maio"###"Junho"
@@ -899,14 +899,14 @@ Return
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄ´±±
 ±±³Descri‡…o ³ Imprime total da natureza, na quebra de natureza	         ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe   ³ U_f200totnat(nLimBreak,aQuebras,aNiveis,lMovNat)  	         ³±±
+±±³Sintaxe   ³ U_Xf200totnat(nLimBreak,aQuebras,aNiveis,lMovNat)  	         ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³ Uso      ³ Financeiro - FINR200.PRX                                    ³±±
 ±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function f200totnat(nLimBreak,aQuebras,aNiveis,lMovNat,nBlocos)
+User Function Xf200totnat(nLimBreak,aQuebras,aNiveis,lMovNat,nBlocos)
 Local nSavRec
 Local nSavRec2
 Local cSeekSED
@@ -1062,7 +1062,7 @@ LOCAL cAliasTmp ,;
 	dbSetOrder(nOrdem)
 	cIndTmp := CriaTrab(,.F.)
 	
-	IndRegua(cAlias,cIndTmp,IndexKey(),,U_Fr200Fil(cCampo,cFilDe,cFilAte,dUltData))
+	IndRegua(cAlias,cIndTmp,IndexKey(),,U_XFr200Fil(cCampo,cFilDe,cFilAte,dUltData))
 	nIndex := RetIndex(cAlias)
 	dbSetIndex(cIndTmp+OrdBagExt())
 	dbSetOrder(nIndex+1)
@@ -1076,7 +1076,7 @@ While ( !Eof() ) //IndRegua
 	// Se estiver utilizando multiplas naturezas, verifica o arquivo de multiplas
    // naturezas (SEV)
    If lMvMultnat .And. (cAliasTmp)->&(cCampo+"_MULTNAT") == "1"
-	   If !U_PesqNatSev(cAliasTmp,cCampo, mv_par01, mv_par02)
+	   If !U_XPesqNatSev(cAliasTmp,cCampo, mv_par01, mv_par02)
 			DbSkip()
 			Loop
 		Endif	
@@ -1162,7 +1162,7 @@ RETURN NIL
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄ´±±
 ±±³Descri‡…o ³Expressao de filtro para base CDX, tratando mult.Naturezas   ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe   ³ U_Fr200Fil(cCampo, cFilDe,cFilAte,dUltData)                   ³±±
+±±³Sintaxe   ³ U_XFr200Fil(cCampo, cFilDe,cFilAte,dUltData)                   ³±±
 ±±³          ³ cCampo     - Campo do arquivo de titulo "E1" ou "E2"        ³±±
 ±±³          ³ cFilDe     - Filial inicial                                 ³±±
 ±±³          ³ cFilAte    - Filial final                                   ³±±
@@ -1174,7 +1174,7 @@ RETURN NIL
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function Fr200Fil( cCampo, cFilDe, cFilAte, dUltData)
+User Function XFr200Fil( cCampo, cFilDe, cFilAte, dUltData)
 Local cFiltro             ,;
 		cAlias  := Alias()  
 Local	cArq		:= "S"+cCampo		
@@ -1215,7 +1215,7 @@ Return cFiltro
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄ´±±
 ±±³Descri‡…o ³Pesquisa a natureza no SEV, de acordo com o titulo           ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe   ³ U_PesqNatSev(cAlias,cCampo,cNatIni,cNatFim)                   ³±±
+±±³Sintaxe   ³ U_XPesqNatSev(cAlias,cCampo,cNatIni,cNatFim)                   ³±±
 ±±³          ³ cAlias     - Alias do arquivo de titulos                    ³±±
 ±±³          ³ cCampo     - Campo do arquivo de titulo "E1" ou "E2"        ³±±
 ±±³          ³ cNatIni    - Natureza Inicial        					   ³±±
@@ -1226,7 +1226,7 @@ Return cFiltro
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function PesqNatSev( cAlias, cCampo, cNatIni, cNatFim )
+User Function XPesqNatSev( cAlias, cCampo, cNatIni, cNatFim )
 LOCAL aArea := GetArea(),;
 		cChaveSev		   ,;
 		aAreaSev := SEV->(GetArea()),;

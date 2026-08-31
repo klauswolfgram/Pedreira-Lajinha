@@ -77,7 +77,7 @@ If !IsLockSH8()
 			Return Nil
 		EndIf
 	Else
-		U_MATR815R3()
+		U_XMATR815R3()
 	EndIf
      
 EndIf	
@@ -406,7 +406,7 @@ Return NIL
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function MATR815R3()
+User Function XMATR815R3()
 Local titulo 	 := STR0001	//"Relacao da Carga Maquina "
 Local cString	 :="SH8"
 Local wnrel		 :="MATR815"

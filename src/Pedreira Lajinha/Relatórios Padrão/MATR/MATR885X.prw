@@ -32,7 +32,7 @@ If TRepInUse()
 	oReport:= ReportDef()
 	oReport:PrintDialog()
 Else
-	U_MATR885R3()
+	U_XMATR885R3()
 EndIf
 
 Return NIL
@@ -272,7 +272,7 @@ While !oReport:Cancel() .And. !(cAliasSH6)->(Eof())
 	oSection2:Cell('H6_OPERADO'):Hide()
 
 	cTotProd := StrTran(StrZero(nTotHr,6,2),".",":")
-	U_R885Perc() // Calcula o Percetual de eficiencia
+	U_XR885Perc() // Calcula o Percetual de eficiencia
 	oSection2:Cell('txtHora'):SetValue(STR0012)
     oSection2:Cell('TEMPOREAL'):SetValue(cTotProd)
     oSection2:Cell('Produtivi'):SetValue(STR0013+cPerc)  //"Produtividade "
@@ -303,7 +303,7 @@ Return NIL
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function MATR885R3()
+User Function XMATR885R3()
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 //³ Variaveis obrigatorias dos programas de relatorio            ³
 //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
@@ -352,7 +352,7 @@ If nLastKey == 27
   	Return
 Endif
 
-RptStatus({|lEnd| U_C885Imp(@lEnd,wnrel,tamanho,titulo)},titulo)
+RptStatus({|lEnd| U_XC885Imp(@lEnd,wnrel,tamanho,titulo)},titulo)
 
 /*
 ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
@@ -367,7 +367,7 @@ RptStatus({|lEnd| U_C885Imp(@lEnd,wnrel,tamanho,titulo)},titulo)
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function C885Imp(lEnd,wnrel,tamanho,titulo)
+User Function XC885Imp(lEnd,wnrel,tamanho,titulo)
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 //³ Variaveis locais exclusivas deste programa                   ³
 //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
@@ -469,14 +469,14 @@ Do While !Eof()
 		@ li,065 PSay SC2->C2_QUANT				Picture PesqPictQt("C2_QUANT",16)
 		@ li,083 PSay H6_QTDPROD+H6_QTDPERD		Picture PesqPictQt("H6_QTDPROD",16)
 		@ li,103 PSay StrZero(((H6_QTDPROD+H6_QTDPERD)/SC2->C2_QUANT)*100,6,2)
-		U_R885Calc()
+		U_XR885Calc()
 		li:=li+1
 		dbSkip()
 	EndDo
 	If li > 58
 		cabec(titulo,cabec1,cabec2,wnrel,Tamanho,nTipo)
 	EndIf
-	U_R885Perc()
+	U_XR885Perc()
 	@ li,000 PSay STR0012 //"Horas:"
 	@ li,009 PSay cHorasDia
 	@ li,017 PSay A680ConvHora(cTotProd, "C", GetMv("MV_TPHR"))
@@ -521,7 +521,7 @@ MS_FLUSH()
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function R885Calc()
+User Function XR885Calc()
 Local nHORAFIN	:=0
 Local nHORAINI	:=0
 Local nMinutos	:=0
@@ -553,7 +553,7 @@ cTotProd:=cTime
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function R885Perc()
+User Function XR885Perc()
 Local nHoraProd	    :=0
 Local nHoraTot	    :=0
 

@@ -105,7 +105,7 @@ Static Function PrintReport(oReport)
 			oReport:SkipLine(2)
 			While (cAliasSCP)->CP_SOLICIT == cSolic .And. !(cAliasSCP)->(EOF())
 				SCP->(dbgoto((cAliasSCP)->RECNOSCP))      //posiciona para caso personalize campos no relatorio
-				aStatus:= U_ScPStatus(cAliasSCP)
+				aStatus:= U_SXPStatus(cAliasSCP)
 				If Len(aStatus)> 0
 					IF MV_PAR05 == aStatus[1][2] .Or. MV_PAR05 == 1
 						oSection1:Cell("Status SA"):SetBlock({|| aStatus[1][1]	})
@@ -142,7 +142,7 @@ Static Function PrintReport(oReport)
 
 Return
 
-/*/{Protheus.doc} ScPStatus
+/*/{Protheus.doc} SXPStatus
 Retorna o Status da SA
 @author Andre.Maximo
 @since 27/04/2016
@@ -150,7 +150,7 @@ Retorna o Status da SA
 @param aLiasSCP - Query SCP
 /*/
 
-User Function ScPStatus(aLiasSCP)
+User Function SXPStatus(aLiasSCP)
 
 Local cRetorno := ""
 Local aRetCod  := {}

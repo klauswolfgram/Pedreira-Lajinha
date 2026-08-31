@@ -42,7 +42,7 @@ If lRetMsg
 		oReport:= ReportDef()
 		oReport:PrintDialog()
 	Else
-		U_MATR235R3()
+		U_MATx235R3()
 	EndIf
 EndIf
 
@@ -138,7 +138,7 @@ TRCell():New(oSection,'BC_QUANT'  	,'SBC',/*Titulo*/,/*Picture*/,/*Tamanho*/,/*l
 TRCell():New(oSection,'BC_LOCORIG' 	,'SBC',/*Titulo*/,/*Picture*/,/*Tamanho*/,/*lPixel*/,/*{|| code-block de impressao }*/)
 TRCell():New(oSection,'BC_MOTIVO'  	,'SBC',/*Titulo*/,/*Picture*/,/*Tamanho*/,/*lPixel*/,/*{|| code-block de impressao }*/)
 
-TRCell():New(oSection,'Motivo'	    ,'SBC',STR0025,/*Picture*/, 25        ,/*lPixel*/,{|| U_a235refugo((cAliasSBC)->BC_MOTIVO) })
+TRCell():New(oSection,'Motivo'	    ,'SBC',STR0025,/*Picture*/, 25        ,/*lPixel*/,{|| U_x235refugo((cAliasSBC)->BC_MOTIVO) })
 
 TRCell():New(oSection,'BC_CODDEST'	,'SBC',/*Titulo*/,/*Picture*/,/*Tamanho*/,/*lPixel*/,/*{|| code-block de impressao }*/)
 TRCell():New(oSection,'BC_QTDDEST'	,'SBC',/*Titulo*/,/*Picture*/,/*Tamanho*/,/*lPixel*/,/*{|| code-block de impressao }*/)
@@ -325,7 +325,7 @@ Return NIL
 ±±ÀÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 */
-User Function MATR235R3()
+User Function MATx235R3()
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 //³ Variaveis obrigatorias dos programas de relatorio            ³
 //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
@@ -579,7 +579,7 @@ Do While !Eof() .And. BC_FILIAL == xFilial()
 		@ li,031 PSay BC_QUANT			Picture PesqPictQt("BC_QUANT",15)
 		@ li,048 PSay BC_MOTIVO			Picture PesqPict("SBC","BC_MOTIVO",2)
 		@ li,051 pSay '-'
-		cMotivo:= U_a235refugo(BC_MOTIVO)
+		cMotivo:= U_x235refugo(BC_MOTIVO)
 		@ li,053 PSay Substr(cMotivo,1,16)
 		dbSelectArea("SBC")		
 		@ li,070 PSay BC_CODDEST		Picture PesqPict("SBC","BC_CODDEST",15)
@@ -631,7 +631,7 @@ MS_FLUSH()
 //Se o cliente tem os campos novos da CYO, então ele tem a melhoria em que foi retirada
 //o cadastro de refugo da SX5 e transferido para o SFCA003
 
-User Function a235refugo(codMotivo)
+User Function x235refugo(codMotivo)
 Local aTabGen := {}
 Local nI      := 0
 Local nTamNum	:= TamSX3("X5_CHAVE")[1]

@@ -363,7 +363,7 @@ oReport:SetMeter(SE1->(Reccount()))
 If MV_PAR14 == 1
 	U_Fr61xProcP(@oReport, ,aSelFil)
 Else
-	U_Fr610ProcF(@oReport, ,aSelFil)
+	U_XFr610ProcF(@oReport, ,aSelFil)
 Endif
 
 dbSelectarea("TRB")
@@ -592,7 +592,7 @@ While TRB->(!Eof())
 										cTipo 	  := SE1->E1_TIPO
 										cParcela  := SE1->E1_PARCELA
 										cChvSE3I2 := aBases[nBases,1] + SE1->(E1_PREFIXO + E1_NUM )
-										U_FA610ComPg(@aBases,cChaveSE3,nBases,cTipo,cParcela,nValorFat,nBaseCom,nComissao, cChvSE3I2, SE1->E1_TIPOLIQ)
+										U_XFA610ComPg(@aBases,cChaveSE3,nBases,cTipo,cParcela,nValorFat,nBaseCom,nComissao, cChvSE3I2, SE1->E1_TIPOLIQ)
 									Endif
 									SE1->(DbSkip())
 								End
@@ -605,7 +605,7 @@ While TRB->(!Eof())
 								cTipo		:= SE1->E1_TIPO
 								cParcela	:= SE1->E1_PARCELA
 								nValorFat 	:= SE1->E1_VLCRUZ
-								U_FA610ComPg(@aBases,cChaveSE3,nBases,cTipo,cParcela,nValorFat,nBaseCom,nComissao, cChvSE3I2, SE1->E1_TIPOLIQ)
+								U_XFA610ComPg(@aBases,cChaveSE3,nBases,cTipo,cParcela,nValorFat,nBaseCom,nComissao, cChvSE3I2, SE1->E1_TIPOLIQ)
 							Endif
 				
 							//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
@@ -1211,7 +1211,7 @@ Return .T.
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Descri‡„o ³ Verifica comissoes j  pagas							      ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe   ³ U_FA610COMPG(aBases,cChaveSE3)                               ³±±
+±±³Sintaxe   ³ U_XFA610COMPG(aBases,cChaveSE3)                               ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Parametros³                                         	  	              ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
@@ -1220,7 +1220,7 @@ Return .T.
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function FA610ComPg(aBases,cChaveSE3,nBases,cTipo,cParcela,nValorFat,nBaseCom,nComissao, cChvSE3I2, cLiqSE1)
+User Function XFA610ComPg(aBases,cChaveSE3,nBases,cTipo,cParcela,nValorFat,nBaseCom,nComissao, cChvSE3I2, cLiqSE1)
 
 Local aAreaSE1	:= SE1->(GetArea())
 Local nPercBase := 0
@@ -1429,7 +1429,7 @@ Return aVend610
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function Fr610ProcF(oReport As Object,lEnd As Logical, aSelFil As Array)
+User Function XFr610ProcF(oReport As Object,lEnd As Logical, aSelFil As Array)
 
 	Local nJX			As Numeric
 	Local nVendTit 		As Numeric
@@ -1707,7 +1707,7 @@ cTblSE1		:= ""
 __oQrySE1	:= Nil
 nTotVend	:= fa440CntVen()
 
-U_GeraTRBE1(lComiLiq)
+U_XGeraTRBE1(lComiLiq)
 __oQrySE1 := FWPreparedStatement():New(cQueryE1)
 
 For nFilial := 1 to Len(aSelFil)
@@ -1961,7 +1961,7 @@ Função para geração da TRB e query para a geração dos registros da função Fr61xP
 /*/
 //-----------------------------------------------------------------------------------------------------
 
-User Function GeraTRBE1(lComiLiq as logical)
+User Function XGeraTRBE1(lComiLiq as logical)
 
 Local cAliasQry1 	as character
 Local nBigInt 		as numeric

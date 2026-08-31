@@ -46,7 +46,7 @@ User Function MATR056()
 	//ณ mv_par02	// Numero Ate              ณ
 	//ภฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤู
 	If Pergunte(cPerg,.T.)
-		MsgRun(STR0001,"",{|| CursorWait(), U_Mtr056Cfg(cTitulo, .F.), CursorArrow()}) //"Generando informe, espere..."
+		MsgRun(STR0001,"",{|| CursorWait(), U_XMtr056Cfg(cTitulo, .F.), CursorArrow()}) //"Generando informe, espere..."
 	Else
 		lRet := .F.
 	Endif
@@ -64,7 +64,7 @@ Return lRet
 ฑฑศออออออออออฯออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออผฑฑ
 ฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑ
 ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ*/
-User Function Mtr056Cfg(cTitulo)
+User Function XMtr056Cfg(cTitulo)
 
 	Private oArial10	:= TFont():New("Arial", 10, 10, , .F., , , , .T., .F.)
 	Private oArial12N	:= TFont():New("Arial", 12, 12, , .T., , , , .T., .F.)
@@ -75,7 +75,7 @@ User Function Mtr056Cfg(cTitulo)
 
 	oPrint:SetPortrait()
 
-	U_Mtr056Det(cTitulo)
+	U_XMtr056Det(cTitulo)
 
 	oPrint:Preview() // Visualiza antes de imprimir
 
@@ -92,7 +92,7 @@ Return
 ฑฑศออออออออออฯออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออผฑฑ
 ฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑ
 ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ*/
-User Function Mtr056Det(cTitulo)
+User Function XMtr056Det(cTitulo)
 
 	Local cValPict		:= PesqPict("SCU", "CU_VALMIN", 20)
 	Local cSimb			:= GETMV("MV_SIMB1")

@@ -249,7 +249,7 @@ For nLaco := 1 to len( cMascNat )
 Next
 nLimite := IIf(Len(aNiveis) > 1, Len(aNiveis)-1, 1)
 
-Processa( { || U_Fin721Cria(@cArqTmp,,,,,,, .T.) }, STR0033 ) // "Criando arquivo temporário de trabalho"
+Processa( { || U_XFin721Cria(@cArqTmp,,,,,,, .T.) }, STR0033 ) // "Criando arquivo temporário de trabalho"
 
 oSection11:Cell( "ED_CODIGO" ):SetBlock( { || Mascnat(cArqTmp->Natur) } )
 oSection11:Cell( "ED_DESCRIC"):SetBlock( { || cArqTmp->DESCR } )
@@ -327,7 +327,7 @@ While !cArqTmp->( Eof() ) .And. !oReport:Cancel()
 			Endif
 		Next
 		
-		nOrcado:=U_GetOrcadoCC(Year(mv_par08),Month(mv_par08),MV_PAR06,cArqTmp->NATUR,cArqTmp->CCUSTO)
+		nOrcado:=U_XGetOrcadoCC(Year(mv_par08),Month(mv_par08),MV_PAR06,cArqTmp->NATUR,cArqTmp->CCUSTO)
 		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 		//³  Acumula or‡ados no Mes                         ³
 		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
@@ -341,7 +341,7 @@ While !cArqTmp->( Eof() ) .And. !oReport:Cancel()
 		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
 		If mv_par07 == 1
 			For nLaco2:=1 to month(mv_par08)
-				nOrcAcm += U_GetOrcadoCC(Year(mv_par08),nLaco2,MV_PAR06,cArqTmp->NATUR,cArqTmp->CCUSTO)
+				nOrcAcm += U_XGetOrcadoCC(Year(mv_par08),nLaco2,MV_PAR06,cArqTmp->NATUR,cArqTmp->CCUSTO)
 			Next
 			If ( cArqTmp-> Tipo == "R")
 				aTotais[11] += nOrcAcm	// Acumula or‡ado no Ano (Receber)
@@ -500,7 +500,7 @@ Return Nil
 ±±³Descri‡„o ³ Filtra o arquivo de Movimenta‡„o Banc ria para analisar o  ³±±
 ±±³          ³ Realizado.                                                 ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe   ³ U_Fr721Se5()                                                 ³±±
+±±³Sintaxe   ³ U_XFr721Se5()                                                 ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Parametros³                                                            ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
@@ -509,7 +509,7 @@ Return Nil
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function FR721Se5()
+User Function XFR721Se5()
 
 Local cFiltro := ""
 
@@ -588,7 +588,7 @@ Return( aRet )
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function GetOrcadoCC(nAno,nMes,nMoeda,cNatur,cCcusto,dDtRef)	
+User Function XGetOrcadoCC(nAno,nMes,nMoeda,cNatur,cCcusto,dDtRef)	
 Local nValOrcado := 0
 Local aArea	:= GetArea()
 Local aAreaSEW := SEW->(GetArea())
@@ -620,7 +620,7 @@ Return nValOrcado
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Descri‡„o ³ Monta arquivo temporario para apresentacao orcado x real CC³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe   ³ U_Fin721Cria(cArqTmp,cIndex1,cIndex2,cIndex3,lRelato)        ³±±
+±±³Sintaxe   ³ U_XFin721Cria(cArqTmp,cIndex1,cIndex2,cIndex3,lRelato)        ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Parametros³ cArqTmp - Nome do Arquivo temporario a ser criado          ³±±
 ±±³          ³ cIndex1 - Nome do indice temporario  Contas a Receber      ³±±
@@ -635,7 +635,7 @@ Return nValOrcado
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function Fin721Cria(cArqTmp, cIndex1, cIndex2, cIndex3, lRelato, aNiveis, aQuebras, lR4)
+User Function XFin721Cria(cArqTmp, cIndex1, cIndex2, cIndex3, lRelato, aNiveis, aQuebras, lR4)
 
 Local aTotais		:= {0,0,0,0,0,0,0,0,0,0,0,0}	// Vetor com 12 Totalizadores
 Local nMoedaBco	:= 1, aArrayQ := {}
@@ -922,7 +922,7 @@ __oFinr721:Create()
 //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
 dbSelectArea("SE5")
 dbSetOrder(4) // Ordem por natureza
-cFiltro	:= U_FR721Se5()
+cFiltro	:= U_XFR721Se5()
 dbSelectArea("SE5")
 If TcSrvType() != "AS/400"
 	nTregs:= SE5->(Reccount())
@@ -1103,7 +1103,7 @@ While ! lRelato .And. !cArqTmp->( Eof() )
 	nOrcado := 0
 	nOrcAcm := 0
 	
-	nOrcado:=U_GetOrcadoCC(Year(mv_par08),Month(mv_par08),MV_PAR06,cArqTmp->NATUR,cArqTmp->CCUSTO)
+	nOrcado:=U_XGetOrcadoCC(Year(mv_par08),Month(mv_par08),MV_PAR06,cArqTmp->NATUR,cArqTmp->CCUSTO)
 	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 	//³  Acumula or‡ados no Mes                         ³
 	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
@@ -1117,7 +1117,7 @@ While ! lRelato .And. !cArqTmp->( Eof() )
 	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
 	If mv_par07 == 1
 		For nLaco2:=1 to month(mv_par08)
-			nOrcAcm += U_GetOrcadoCC(Year(mv_par08),nLaco2,MV_PAR06,cArqTmp->NATUR,cArqTmp->CCUSTO)
+			nOrcAcm += U_XGetOrcadoCC(Year(mv_par08),nLaco2,MV_PAR06,cArqTmp->NATUR,cArqTmp->CCUSTO)
 		Next
 		If ( cArqTmp-> Tipo == "R")
 			aTotais[11] += nOrcAcm	// Acumula or‡ado no Ano (Receber)

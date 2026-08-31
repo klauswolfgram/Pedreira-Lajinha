@@ -1434,7 +1434,7 @@ IF lResST
 		ImpSt (@nNivel, aResEntr, aResSaid, @lAbortPrint, cMv_UfSt, @nLin, lImpCrdSt, @aTOTAL, aL, @nEntUFST, cEstado)
 	Else
 		ImpSt (@nNivel, aResEntr, aResSaid, @lAbortPrint, cMv_UfSt, @nLin, lImpCrdSt, @aTOTAL, aL, @nEntUFST,)
-		U_R941LeST()
+		U_XR941LeST()
 	EndIf
 EndIf
 
@@ -1495,7 +1495,7 @@ RETURN aFilsSelec
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function R941LeST()
+User Function XR941LeST()
 
 Local i,j
 Local 	aCampos
@@ -2203,7 +2203,7 @@ Static Function ImpSt (nNivel, aResEntr, aResSaid, lAbortPrint, cMv_UfSt, nLin, 
 			cProcSomEst	:=	Iif (nEstSai<>0, cProcEstAux, "")
 		EndIf
 		If Empty (cProcSomEst)
-			U_R941LeST()
+			U_XR941LeST()
 		EndIf
 	EndIf
 	//
@@ -2212,7 +2212,7 @@ Static Function ImpSt (nNivel, aResEntr, aResSaid, lAbortPrint, cMv_UfSt, nLin, 
 	//³Verifica as informacoes do ICMS ST na apuracao. Se nao existir, ira gerar o resumo zerado.³
 	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
 	If nNivel ==1
-		U_R941LeST()
+		U_XR941LeST()
 	EndIf
 	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 	//³Esta variavel nNivel controla a recursividade.³

@@ -32,7 +32,7 @@ If TRepInUse()
 	oReport := ReportDef( cPerg )
 	oReport:PrintDialog()
 Else
-	Return U_FINR321R3( ) // Executa versão anterior do fonte
+	Return U_XFINR321R3( ) // Executa versão anterior do fonte
 Endif
 
 RestArea( aArea )  
@@ -79,7 +79,7 @@ Pergunte( cPerg, .F. )
 //³                                                                        ³
 //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
 //"Este relatorio irá apresentar a posiçäo geral da cobrança no mês referente a data base do sistema."
-oReport  := TReport():New( cReport , cTitulo, cPerg, { |oReport| U_FINR321Imp( oReport ) }, cDescri ) 
+oReport  := TReport():New( cReport , cTitulo, cPerg, { |oReport| U_XFINR321Imp( oReport ) }, cDescri ) 
 
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 //³ Define a 1a. secao do relatorio                      ³
@@ -160,7 +160,7 @@ Return oReport
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function FINR321Imp( oReport )
+User Function XFINR321Imp( oReport )
 Local oCliente  := oReport:Section(1)
 Local oSection1 := oReport:Section(1):Section(1) 
 Local oSection2 := oReport:Section(1):Section(1)
@@ -411,7 +411,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function FINR321R3()
+User Function XFINR321R3()
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 //³ Define Variaveis                                             ³
 //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
@@ -820,7 +820,7 @@ Return (cTp$cTipos)
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Descri‡„o ³ Retorna o saldo do item do pedido                          ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe e ³ U_Fa321SALDO()                                               ³±±
+±±³Sintaxe e ³ U_XFa321SALDO()                                               ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Parametros³                                                            ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
@@ -829,7 +829,7 @@ Return (cTp$cTipos)
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function Fa321SALDO()
+User Function XFa321SALDO()
 Local nRetSaldo := 0
 
 
@@ -1452,7 +1452,7 @@ While !Eof()
 
 		 	// Calcula se moeda for igual a escolhida ou for para converter
 		 	If SC5->C5_MOEDA == mv_par09 .OR. mv_par10 == 1             
-            nSaldo := xMoeda(U_fa321SALDO(),SC5->C5_MOEDA, mv_par09,SC5->C5_EMISSAO,nDecs+1)
+            nSaldo := xMoeda(U_Xfa321SALDO(),SC5->C5_MOEDA, mv_par09,SC5->C5_EMISSAO,nDecs+1)
             If nSaldo > 0
 					If dDatabase < C6_ENTREG // itens a vencer					 
 						nDias := (C6_ENTREG - dDatabase)

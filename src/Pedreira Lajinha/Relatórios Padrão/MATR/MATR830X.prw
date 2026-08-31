@@ -27,7 +27,7 @@ If  TRepInUse()
 	oReport:= ReportDef()
 	oReport:PrintDialog()
 Else
-	U_MATR830R3()
+	U_XMATR830R3()
 EndIf
 
 Return NIL
@@ -312,7 +312,7 @@ Return Nil
 ±±ÀÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 */
-User Function MATR830R3()
+User Function XMATR830R3()
 Local titulo := STR0001	//"Relacao do Cadastro de Recursos"
 Local cString:="SH1"
 Local wnrel:="MATR830"
@@ -531,7 +531,7 @@ While !Eof() .and. H1_FILIAL+H1_CODIGO <= cFilial+mv_par02
 				cCalend := cNewAloc
 			Endif		
 		
-			aAloc := U_A830Divide(cCalend, Len(aEscala[1, 1]) - 2)
+			aAloc := U_XA830Divide(cCalend, Len(aEscala[1, 1]) - 2)
 			For x := 1 to Len(aEscala)
 
 				If li > 58
@@ -820,7 +820,7 @@ Return(aEscala)
 ±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 */
-User Function A830Divide(cAloc, nTamanho)
+User Function XA830Divide(cAloc, nTamanho)
 Local aRet := {}
 While Len(cAloc) > 0
 	Aadd(aRet, SubStr(cAloc, 1, nTamanho))

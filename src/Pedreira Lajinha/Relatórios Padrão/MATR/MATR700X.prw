@@ -31,7 +31,7 @@ If FindFunction("TRepInUse") .AND. TRepInUse()
 	FATPDUnload()
 	ASize(aFieldsPD, 0)
 Else
-	U_Matr700R3()
+	U_XMatr700R3()
 EndIf
 
 Return
@@ -896,7 +896,7 @@ Return(.T.)
 北北北北北北北北北北北北北北北北北北北北北北北北北北北北北北北北北北北北北北北
 哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌哌
 /*/
-User Function Matr700R3()
+User Function XMatr700R3()
 
 LOCAL titulo 	  := OemToAnsi(STR0001)	//"Relacao de Pedidos de Vendas"
 LOCAL cDesc1 	  := OemToAnsi(STR0002)	//"Este programa ira emitir a relacao  dos Pedidos de Vendas"

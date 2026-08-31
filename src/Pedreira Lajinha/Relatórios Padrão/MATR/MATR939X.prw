@@ -989,7 +989,7 @@ Static Function ImpRel(lEnd,wnRel,cString,Tamanho,nPagina)
 		If AllTrim((cAliasSF3)->F3_CFO) $ aWizard[10][10]
 			//aIniFre[1] = UF
 			//aIniFre[2] = Minicipio
-			aIniFre := U_IniFrete(cAliasSF3)
+			aIniFre := U_XIniFrete(cAliasSF3)
 			If aIniFre[1] <> cMVESTADO //Interestadual  		
 				aExclu[06][03] += (cAliasSF3)->F3_VALCONT
 			ElseIf aIniFre[2] <> cMunSM0 //Intermunicipal
@@ -2735,7 +2735,7 @@ Retorna a origem do frete
 @version 1.0
 /*/
 //-------------------------------------------------------------------
-User Function IniFrete(cAliasSF3)
+User Function XIniFrete(cAliasSF3)
 
 Local cUF		:= ''
 Local cMunic	:= ''

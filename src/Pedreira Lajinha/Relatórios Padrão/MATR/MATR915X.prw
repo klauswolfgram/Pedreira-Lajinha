@@ -119,7 +119,7 @@ Static Function ImpDet(lEnd,wnrel,cAlias,nomeprog,Titulo)
 	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 	//³ Execucao do relatorio                                        ³
 	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
-	RptStatus({|lEnd| U_R915Imp(@lEnd,wnRel,cAlias,Tamanho)},titulo)
+	RptStatus({|lEnd| U_XR915Imp(@lEnd,wnRel,cAlias,Tamanho)},titulo)
 	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 	//³ Restaura Ambiente                                            ³
 	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
@@ -143,7 +143,7 @@ Return(.T.)
 ±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß*/
-User Function R915Imp(lEnd,WnRel,cAlias,Tamanho)
+User Function XR915Imp(lEnd,WnRel,cAlias,Tamanho)
 	Local	nLinPag	:=	55
 	Private nTotReg := 2    //Contador de Registros, inicializado c/2 pelo fato de nao considerar Reg Tipo 0000
 	Private nSomaVal:= 0    //Somatoria de todos os Valores Mencionados
@@ -262,14 +262,14 @@ Static Function Reg0110(nLinPag)
 	Local 	cInd_Mtribut:= IIF(mv_par20==1,"S","N")
 	Local 	cInd_MICMS  := IIF(mv_par21==1,"S","N")
 	Local 	cInd_MALCZFM:= IIF(mv_par22==1,"S","N")
-	Local	aL 			:= U_R915LayOut()
+	Local	aL 			:= U_XR915LayOut()
 	//	  
 	cTipo:= "0110"  
 	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 	//³ Rotina de Impressao do Registro 0110                         ³
 	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
 	If nLin == 0
-		U_R915Cabec(aL,@nLin,@nPagina,cTipo)
+		U_XR915Cabec(aL,@nLin,@nPagina,cTipo)
 	Endif                  
 	// 			 
 	FmtLin ({Transform(cInsc_Estad,"@R 999.999.999.999")},al[07],,,@nLin)
@@ -327,7 +327,7 @@ Static Function Reg0120(nLinPag)
 	Local	nTotVlrImp	:=	0
 	Local	nTotVlrIsen	:=	0
 	Local	nTotVlrOut	:=	0
-	Local	aL 			:= U_R915LayOut()
+	Local	aL 			:= U_XR915LayOut()
 	Local	lTotaliza	:=	.F.
 	//
 	cTipo := ""
@@ -360,7 +360,7 @@ Static Function Reg0120(nLinPag)
 					FmtLin({},al[39],,,@nLin)
 					nLin := 2
 				EndIf
-				U_R915Cabec(aL,@nLin,@nPagina,cTipo)
+				U_XR915Cabec(aL,@nLin,@nPagina,cTipo)
 			Endif                  
 			//
 			FmtLin({cCod_FisOp,nVal_ctabil,nVal_BasCalc,nVal_Imposto,nVal_OpIsent,nVal_OutraOP},al[38],,,@nLin) 
@@ -414,7 +414,7 @@ Static Function Reg0130(nLinPag)
 	Local	nTotVlrOut	:=	0 
 	Local 	nTotVlrCST	:= 	0
 	Local	nTotVlrRet	:=	0
-	Local	aL := U_R915LayOut()
+	Local	aL := U_XR915LayOut()
 	Local	lTotaliza	:=	.F.
 	//
 	cTipo := ""
@@ -450,7 +450,7 @@ Static Function Reg0130(nLinPag)
 					FmtLin({},al[49],,,@nLin)
 					nLin := 2
 				EndIf
-				U_R915Cabec(aL,@nLin,@nPagina,cTipo)
+				U_XR915Cabec(aL,@nLin,@nPagina,cTipo)
 			Endif                  
 			//
 
@@ -501,7 +501,7 @@ Static Function RegApur(nLinPag)
 	Local nVal_Deducao:= 0
 	Local cDesc_Compl := ""
 	Local lImprime    := .F.
-	Local	aL := U_R915LayOut()
+	Local	aL := U_XR915LayOut()
 	Local	nTotVlr	:=	0
 	Local	lCabec	:=	.T.
 	// 
@@ -523,7 +523,7 @@ Static Function RegApur(nLinPag)
 			cDesc_Compl := PUR->DESCR
 			//
 			If (lCabec)
-				U_R915Cabec(aL,@nLin,@nPagina,cTipo)
+				U_XR915Cabec(aL,@nLin,@nPagina,cTipo)
 				lCabec	:=	.F.
 			EndIf
 			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
@@ -536,7 +536,7 @@ Static Function RegApur(nLinPag)
 					FmtLin({},al[59],,,@nLin)	
 					nLin := 2
 		   		EndIf
-				U_R915Cabec(aL,@nLin,@nPagina,cTipo)
+				U_XR915Cabec(aL,@nLin,@nPagina,cTipo)
 			Endif                  
 			//			
 			FmtLin({cSeq_Ocorr,nVal_OutDeb,cDesc_Compl},al[58],,,@nLin)
@@ -858,7 +858,7 @@ Static Function Reg0190(nLinPag)
 					FmtLin({},al[109],,,@nLin)	
 					nLin := 2
 		   		EndIf
-				U_R915Cabec(aL,@nLin,@nPagina,cTipo)
+				U_XR915Cabec(aL,@nLin,@nPagina,cTipo)
 			Endif                  
 			//
 			FmtLin({cSeq_Ocorr,nVal_PrzEsp,cDesc_Compl},al[108],,,@nLin) 
@@ -893,7 +893,7 @@ Static Function Reg0200(nLinPag)
 	Local nVal_Lanc   := 0
 	Local cDesc_Compl := ""	
 	Local lImprime    := .F.
-	Local	aL := U_R915LayOut()
+	Local	aL := U_XR915LayOut()
 	Local	nTotVlr	:=	0
 	//
 	cTipo := ""
@@ -925,7 +925,7 @@ Static Function Reg0200(nLinPag)
 					FmtLin({},al[119],,,@nLin)	
 					nLin := 2
 		   		EndIf
-				U_R915Cabec(aL,@nLin,@nPagina,cTipo)
+				U_XR915Cabec(aL,@nLin,@nPagina,cTipo)
 			Endif                  
 			//
 			FmtLin({cSeq_Ocorr,nVal_Lanc,cDesc_Compl},al[118],,,@nLin) 
@@ -962,7 +962,7 @@ Static Function Reg0210(nLinPag)
 	Local nVal_OutraOP:= 0
 	Local nVal_OutProd:= 0
 	Local lImprime    := .F.
-	Local	aL := U_R915LayOut()
+	Local	aL := U_XR915LayOut()
 	Local	nTotCont	:=	0
 	Local	nTotBC		:=	0
 	Local	nTotOut		:=	0
@@ -1029,7 +1029,7 @@ Static Function Reg0210(nLinPag)
 					FmtLin({},al[129],,,@nLin)	
 					nLin := 2
 	   			EndIf
-				U_R915Cabec(aL,@nLin,@nPagina,cTipo)
+				U_XR915Cabec(aL,@nLin,@nPagina,cTipo)
 			Endif                  
 		//
 		FmtLin(adados[nI],al[128],,,@nLin)
@@ -1064,7 +1064,7 @@ Static Function Reg0220(nLinPag)
 	Local 	nVal_ImpST   := 0 
 	Local 	_aTotal      := {}
 	Local 	lImprime     := .F.
-	Local	aL := U_R915LayOut()
+	Local	aL := U_XR915LayOut()
 	Local	nTotCtaN	:=	0
 	Local	nTotCta		:=	0
 	Local	nTotBNC		:=	0
@@ -1153,7 +1153,7 @@ Static Function Reg0220(nLinPag)
 						FmtLin({},al[139],,,@nLin)	
 						nLin := 2
 			   		EndIf
-					U_R915Cabec(aL,@nLin,@nPagina,cTipo)
+					U_XR915Cabec(aL,@nLin,@nPagina,cTipo)
 			   	Endif                  
 				nDados	:= ascan(aDados,{|x| x[1]=cCod_UF})
 				If nDados == 0
@@ -1181,7 +1181,7 @@ Static Function Reg0220(nLinPag)
 				FmtLin({},al[139],,,@nLin)	
 				nLin := 2
 	   		EndIf
-				U_R915Cabec(aL,@nLin,@nPagina,cTipo)
+				U_XR915Cabec(aL,@nLin,@nPagina,cTipo)
 	   	Endif  
 		//
 	  	FmtLin(aDados[nI],al[138],,,@nLin)
@@ -1220,7 +1220,7 @@ Static Function Reg0230(nLinPag)
 	Local cInsc_SUFRAM:= ""
 	Local _aTotal     := {}
 	Local lImprime    := .F.
-	Local	aL := U_R915LayOut()
+	Local	aL := U_XR915LayOut()
 	Local	nTotValCont	:=	0
 	Local	nTotIsenta	:=	0
 	//
@@ -1278,7 +1278,7 @@ Static Function Reg0230(nLinPag)
 						FmtLin({},al[149],,,@nLin)	
 						nLin := 2
 			   		EndIf
-				   U_R915Cabec(aL,@nLin,@nPagina,cTipo)
+				   U_XR915Cabec(aL,@nLin,@nPagina,cTipo)
 			   	Endif                  
 				//
 			   	FmtLin({cCod_Local,cNum_SerNF,cNum_SubNF,cNum_NF,cDt_Emiss,nVal_NF,nVal_Isenta,cInsc_SUFRAM,cCNPJ},al[148],,,@nLin) 
@@ -1321,7 +1321,7 @@ Static Function Reg0240(nLinPag)
 	Local cNum_NF     := ""
 	Local nVal_Compen := 0
 	Local lImprime    := .F.
-	Local	aL := U_R915LayOut()
+	Local	aL := U_XR915LayOut()
 	Local	nTotValCont	:=	0
 	//		
 	cTipo := ""
@@ -1355,7 +1355,7 @@ Static Function Reg0240(nLinPag)
 					FmtLin({},al[159],,,@nLin)	
 					nLin := 2
 		   		EndIf
-				U_R915Cabec(aL,@nLin,@nPagina,cTipo)
+				U_XR915Cabec(aL,@nLin,@nPagina,cTipo)
 			Endif                  
 			//
 			FmtLin({cSeq_Ocorr,cObs_SCE,cNum_Inscr,cNum_SerNF,cNum_SubNF,cNum_NF,nVal_Compen},al[158],,,@nLin) 
@@ -1389,7 +1389,7 @@ Static Function Reg0250(nLinPag)
 	Local cObs        := ""
 	Local nVal_Compen := 0
 	Local lImprime    := .F.
-	Local	aL := U_R915LayOut()
+	Local	aL := U_XR915LayOut()
 	Local	nTotValCont	:=	0
 	//
 	cTipo := ""
@@ -1418,7 +1418,7 @@ Static Function Reg0250(nLinPag)
 					FmtLin({},al[169],,,@nLin)	
 					nLin := 2
 		   		EndIf
-				U_R915Cabec(aL,@nLin,@nPagina,cTipo)
+				U_XR915Cabec(aL,@nLin,@nPagina,cTipo)
 			Endif                  
 			//
 			FmtLin({cSeq_Ocorr,cObs,nVal_Compen},al[168],,,@nLin) 
@@ -1459,7 +1459,7 @@ Static Function Reg0260(nLinPag)
 	Local nAno_Proc   := 0
 	Local nVal_SaldRec:= 0 
 	Local lImprime    := .F.
-	Local 	aL := U_R915LayOut()
+	Local 	aL := U_XR915LayOut()
 	Local	nTotValCont	:=	0
 	//
 	cTipo := ""
@@ -1496,7 +1496,7 @@ Static Function Reg0260(nLinPag)
 					FmtLin({},al[179],,,@nLin)	
 					nLin := 2
 		   		EndIf
-				U_R915Cabec(aL,@nLin,@nPagina,cTipo)
+				U_XR915Cabec(aL,@nLin,@nPagina,cTipo)
 			Endif                  
 			//
 			FmtLin({cSeq_Ocorr,cObs,nNum_Inscr,cNum_SerNF,cNum_SubNF,cNum_NF,cPref_Proc,nNum_Proc,nAno_Proc,nVal_SaldRec},al[178],,,@nLin) 
@@ -1537,7 +1537,7 @@ Static Function Reg0270(nLinPag)
 	Local nAno_Proc   := 0
 	Local nVal_Transf := 0
 	Local lImprime    := .F.
-	Local	aL := U_R915LayOut()
+	Local	aL := U_XR915LayOut()
 	Local	nTotValCont	:=	0
 	//
 	cTipo := ""
@@ -1574,7 +1574,7 @@ Static Function Reg0270(nLinPag)
 					FmtLin({},al[189],,,@nLin)	
 					nLin := 2
 		   		EndIf
-				U_R915Cabec(aL,@nLin,@nPagina,cTipo)
+				U_XR915Cabec(aL,@nLin,@nPagina,cTipo)
 			Endif                  
 			//
 			FmtLin({cSeq_Ocorr,cSeq_OcorDes,cObs,cNum_SerNF,cNum_SubNF,cNum_NF,cPref_Proc,nNum_Proc,nAno_Proc,nVal_Transf},al[188],,,@nLin) 
@@ -1602,7 +1602,7 @@ Return
 ±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß*/
-User Function R915LayOut()
+User Function XR915LayOut()
 	Local	aL	:=	Array (198)
 						//           1         2         3         4         5         6         7         8         9        10        11        12        13        14        15        16        17        18        19        20        21        22
 						// 01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890
@@ -1817,7 +1817,7 @@ Return (aL)
 ±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß*/
-User Function R915Cabec(aL,nLin,nPagina,cTipo)
+User Function XR915Cabec(aL,nLin,nPagina,cTipo)
 
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 //³ Imprime caracter de controle de largura de impressao         ³

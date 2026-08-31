@@ -59,7 +59,7 @@ PRIVATE cNomFil := ""
 
 
 
-oReport := TReport():New("FINR010",STR0014,,{|oReport| U_ReportPrint(oReport)},STR0001+STR0002) //"RELACAO DAS NATUREZAS"
+oReport := TReport():New("FINR010",STR0014,,{|oReport| U_XReportPrint(oReport)},STR0001+STR0002) //"RELACAO DAS NATUREZAS"
 
 nTamCod := 0
 
@@ -108,7 +108,7 @@ Return oReport
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function ReportPrint(oReport)
+User Function XReportPrint(oReport)
 Local oSection := oReport:Section(1)
 Local aCampos := {}
 Local aTam1

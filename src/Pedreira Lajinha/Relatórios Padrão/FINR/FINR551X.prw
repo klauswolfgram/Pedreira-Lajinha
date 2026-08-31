@@ -40,7 +40,7 @@ User Function Finr551()        // incluido pelo assistente de conversao do AP5 I
 		oReport	:= ReportDef()
 		oReport:PrintDialog()
 	Else
-		U_FINR551R3()
+		U_XFINR551R3()
 	EndIf
 
 	If Select("TRB") > 0
@@ -1704,7 +1704,7 @@ Return()
 
 /*----------------------------------------------------------------------------R3------------------------------------------------*/
 
-User Function Finr551R3()      
+User Function XFinr551R3()      
 	//旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴커
 	//� Define Variaveis                                             �
 	//읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴켸

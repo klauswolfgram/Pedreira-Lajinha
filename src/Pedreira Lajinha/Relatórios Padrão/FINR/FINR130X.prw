@@ -1621,7 +1621,7 @@ Static Function ReportPrint(oReport)
 
                             // Verifica se trata-se de abatimento ou somente titulos até a data base.
                             If (SE1->E1_TIPO $ MVABATIM	+"/"+MVFUABT .And. mv_par33 != 1) .Or. (SE1->E1_EMISSAO > mv_par36 .and. MV_PAR38 == 2)
-                                cMTitPai := Iif(!Empty(SE1->E1_TITPAI), SE1->E1_TITPAI, U_FTITPAI())
+                                cMTitPai := Iif(!Empty(SE1->E1_TITPAI), SE1->E1_TITPAI, U_XFTITPAI())
                                 aAdd(aAbatBaixa, {SE1->(E1_FILIAL+E1_PREFIXO+E1_NUM+E1_PARCELA+E1_TIPO+E1_CLIENTE+E1_LOJA), cMTitPai})
                                 SE1->(dbSkip())
                                 Loop
@@ -1745,7 +1745,7 @@ Static Function ReportPrint(oReport)
                                 //Se abatimento verifico a data da baixa.
                                 //Por nao possuirem movimento de baixa no SE5, a saldotit retorna sempre saldo em aberto quando mv_par33 = 1 (Abatimentos = Lista)
                                 If SE1->E1_TIPO $ MVABATIM +"/"+MVFUABT .And. ((SE1->E1_BAIXA <= dDataBase .And. !Empty(SE1->E1_BAIXA)) .Or. (SE1->E1_MOVIMEN <= dDataBase .And. !Empty(SE1->E1_MOVIMEN))) .And. SE1->E1_SALDO == 0
-                                    cMTitPai := Iif(!Empty(SE1->E1_TITPAI), SE1->E1_TITPAI, U_FTITPAI())
+                                    cMTitPai := Iif(!Empty(SE1->E1_TITPAI), SE1->E1_TITPAI, U_XFTITPAI())
                                     
                                     If mv_par33 == 1 .And. MV_PAR37 > 1 .And. !Empty(cMTitPai)
                                         cChaveJson := AllTrim(SE1->E1_FILIAL+cMTitPai)
@@ -1867,7 +1867,7 @@ Static Function ReportPrint(oReport)
                                             __aTtImp := {}
                                         EndIf
                                         If ( nPos := (aScan(__aTtImp, {|x| x[1] == cFilNat}))) == 0
-                                            aTitImp		:= U_F130RETIMP(cFilNat)
+                                            aTitImp		:= U_XF130RETIMP(cFilNat)
                                             aAdd(__aTtImp, {cFilNat, aTitImp} )
                                         Else
                                             aTitImp := aClone(__aTtImp[nPos,2])
@@ -1938,7 +1938,7 @@ Static Function ReportPrint(oReport)
                                 aDados[VENCTO] 	:= SE1->E1_VENCTO
                                 aDados[VENCREA] := SE1->E1_VENCREA
                             Else
-                                aDtTit := U_F130Dtano2()
+                                aDtTit := U_XF130Dtano2()
                                 aDados[EMISSAO] := aDtTit[1]
                                 aDados[VENCTO] 	:= aDtTit[2]
                                 aDados[VENCREA] := aDtTit[3]
@@ -2239,12 +2239,12 @@ Static Function ReportPrint(oReport)
                     EndIf
 
                     IF nTit5 > 0 .And. nOrdem != 2 .And. nOrdem != 10 .And. mv_par19 == 2 //1 = Analitico - 2 = Sintetico
-                        U_SubTot130R(nTit0,nTit1,nTit2,nTit3,nTit4,nOrdem,cCarAnt,nTotJur,nDecs,oReport,,oSection2)
+                        U_XSubTot130R(nTit0,nTit1,nTit2,nTit3,nTit4,nOrdem,cCarAnt,nTotJur,nDecs,oReport,,oSection2)
                         nTotReg++
                     ElseIf lImpSintTbl
                         oReport:SkipLine()
                         oReport:ThinLine()
-                        U_SubTot130R(nTit0,nTit1,nTit2,nTit3,nTit4,nOrdem,cCarAnt,nTotJur,nDecs,oReport,,oSection2)
+                        U_XSubTot130R(nTit0,nTit1,nTit2,nTit3,nTit4,nOrdem,cCarAnt,nTotJur,nDecs,oReport,,oSection2)
                     Endif
 
                     nTotTitMes	:= nMesTTit
@@ -2463,7 +2463,7 @@ Return
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄ-ÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Descri‡„o ³Imprimir SubTotal do Relatorio										  ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe e ³ U_SubTot130R()															  ³±±
+±±³Sintaxe e ³ U_XSubTot130R()															  ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Parametros³																				  ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
@@ -2472,7 +2472,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function SubTot130R(nTit0,nTit1,nTit2,nTit3,nTit4,nOrdem,cCarAnt,nTotJur,nDecs,oReport,aDados,oSection)
+User Function XSubTot130R(nTit0,nTit1,nTit2,nTit3,nTit4,nOrdem,cCarAnt,nTotJur,nDecs,oReport,aDados,oSection)
 
 Local cQuebra       := ""
 Local cCarteira     := ""
@@ -2865,7 +2865,7 @@ Return .T.
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function F130RETIMP(cFiltro)
+User Function XF130RETIMP(cFiltro)
     Local aTitulos := {}
     Local aAreaSE1	:= SE1->(GetArea())
 
@@ -2926,7 +2926,7 @@ Return aTitulos
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
 
-User Function FTITPAI()
+User Function XFTITPAI()
 Local cAlias := Alias()
 Local cTitP
 Local cQuery
@@ -2939,7 +2939,7 @@ cQuery += " AND E1_LOJA     = '"+SE1->E1_LOJA+"'"
 cQuery += " AND E1_PREFIXO  = '"+SE1->E1_PREFIXO+"'"
 cQuery += " AND E1_NUM      = '"+SE1->E1_NUM+"'"
 cQuery += " AND E1_PARCELA  = '"+SE1->E1_PARCELA+"'"
-cQuery += " AND E1_TIPO NOT IN " + U_F130MontaIn()
+cQuery += " AND E1_TIPO NOT IN " + U_XF130MontaIn()
 cQuery += " AND D_E_L_E_T_  = ' ' "
 cQuery += " ORDER BY "+SqlOrder(__SE1->(IndexKey(2)))
 
@@ -3212,7 +3212,7 @@ If !lTemCli
         cQuery += "  WHERE SE1.E1_FILIAL = ?"
         cQuery += "    AND SE1.E1_CLIENTE = ?"
         cQuery += "    AND SE1.E1_LOJA = ?"
-        cQuery += "    AND SE1.E1_TIPO IN "  + U_F130MontaIn(@cTipoIn)
+        cQuery += "    AND SE1.E1_TIPO IN "  + U_XF130MontaIn(@cTipoIn)
         cQuery += "    AND SE1.D_E_L_E_T_ = ' ' "
 
         cQuery := ChangeQuery(cQuery)
@@ -3248,7 +3248,7 @@ Formata a expressão para IN ou NOT IN
 @version 12.1.7
 /*/
 //-------------------------------------------------------------------
-User Function F130MontaIn(cTipoIn)
+User Function XF130MontaIn(cTipoIn)
 Local cTiposAbt	:= MVABATIM +"|"+MVFUABT
 Default cTipoIn   := ""
 
@@ -3275,7 +3275,7 @@ Função para transformar o ano em 2 caracteres.
     aDtsTit	:= {E1_EMISSAO, E1_VENCTO, E1_VENCREA}
 /*/
 //-------------------------------------------------------------------
-User Function F130Dtano2(cAliasSE1 As Character) As Array
+User Function XF130Dtano2(cAliasSE1 As Character) As Array
 
     Local cData1  As Character
     Local nI      As Numeric

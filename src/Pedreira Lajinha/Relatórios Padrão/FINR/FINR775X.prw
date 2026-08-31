@@ -78,7 +78,7 @@ TRCell():New( oSection	,"FWA_LOJA"		,"FWA"	,		,			,		,		,		,		,	    	,				,			,	
 TRCell():New( oSection	,"FWB_DTOCOR"	,"FWB"	,		,			,		,		,		,		,	    	,				,			, 			,	.T.	,			,			,		) //DATA
 TRCell():New( oSection	,"FWB_VALOR"	,"FWB"	,		,			,		,		,		,		,	    	,				,			,			,	.T.	,			,			,		) //VALOR
 TRCell():New( oSection	,"FWB_OCORR"	,"FWB"	,		,			,		,		,		,		,	    	,				,			,			,	.T.	,			,			,		) //OCORRENCIA
-TRCell():New( oSection	,"ERROR"		,		,STR0006,			,62		,		,	{|| U_F775GetDes(ERROR)}	,		,	    	,				,			,			,	.T.	,			,			,		) //ERRO
+TRCell():New( oSection	,"ERROR"		,		,STR0006,			,62		,		,	{|| U_XF775GetDes(ERROR)}	,		,	    	,				,			,			,	.T.	,			,			,		) //ERRO
 
 
 Return oReport
@@ -160,7 +160,7 @@ Recupera o texto do SX5 do erro de retorno do SERASA
 @version 12.1.6
 /*/
 //-------------------------------------------------------------------
-User Function F775GetDes(cErro)
+User Function XF775GetDes(cErro)
 
 Local cDesc := ""
 

@@ -26,7 +26,7 @@ If FindFunction("TRepInUse") .And. TRepInUse()
 	oReport := ReportDef()
 	oReport:PrintDialog()
 Else
-	U_MATR795R3()
+	U_XMATR795R3()
 EndIf
 
 Return
@@ -451,7 +451,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function Matr795R3()
+User Function XMatr795R3()
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 //³ Define Variaveis                                             ³
 //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
@@ -579,15 +579,15 @@ While !Eof() .And. B4_FILIAL+B4_COD <= xFilial()+mv_par12 .And. lContinua
 	nTotCar  := 0
 	
 	If mv_par09 == 1
-		U_AcumDet(@lEnd)
+		U_XAcumDet(@lEnd)
 	ElseIf mv_par09 == 2
-		U_AcumAnal(@lEnd)
+		U_XAcumAnal(@lEnd)
 	ElseIf mv_par09 == 3
-		U_AcumSint(@lEnd)
+		U_XAcumSint(@lEnd)
 	ElseIf mv_par09 == 4
-		U_AcumRes(@lEnd)
+		U_XAcumRes(@lEnd)
 	Endif
-	U_ImpTot()
+	U_XImpTot()
 	dbSelectArea("SB4")
 	dbSkip()
 	lFirst:=.T.
@@ -626,7 +626,7 @@ MS_FLUSH()
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
 
-User Function AcumDet(lEnd)
+User Function XAcumDet(lEnd)
 
 dbSelectArea("SBV")
 dbSetOrder(1)
@@ -692,14 +692,14 @@ While !Eof() .And. (SBV->BV_TABELA == SB4->B4_LINHA)
 			Imprime()
 			SC6->(dbSkip())
 		End
-		U_ImpSub2()
+		U_XImpSub2()
 		nFatur :=0
 		nCart  :=0
 		dbSelectArea("SBV")
 		dbSkip()
 	End
 	lLinhaAux:=.F.
-	U_ImpSub()
+	U_XImpSub()
 	dbSelectArea("SBV")
 	dbGoto(nRegLin)
 	dbSkip()
@@ -719,7 +719,7 @@ End
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
 
-User Function AcumAnal(lEnd)
+User Function XAcumAnal(lEnd)
 
 dbSelectArea("SBV")
 dbSetOrder(1)
@@ -790,7 +790,7 @@ While !Eof() .And. (SBV->BV_TABELA == SB4->B4_LINHA)
 		dbSkip()
 	End
 	lLinhaAux:=.F.
-	U_ImpSub()
+	U_XImpSub()
 	dbSelectArea("SBV")
 	dbGoto(nRegLin)
 	dbSkip()
@@ -812,7 +812,7 @@ Return
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
 
-User Function AcumSint(lEnd)
+User Function XAcumSint(lEnd)
 
 dbSelectArea("SBV")
 dbSetOrder(1)
@@ -878,7 +878,7 @@ While !Eof() .And. (SBV->BV_tabela == SB4->B4_LINHA)
 		dbSelectArea("SBV")
 		dbSkip()
 	End
-	U_ImpSub()
+	U_XImpSub()
 	nSubFat :=0
 	nSubCar  :=0
 	dbSelectArea("SBV")
@@ -902,7 +902,7 @@ Return
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
 
-User Function AcumRes(lEnd)
+User Function XAcumRes(lEnd)
 
 dbSelectArea("SC6")
 dbSetOrder(2)
@@ -1035,7 +1035,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function ImpSub()
+User Function XImpSub()
 
 If nSubFat > 0 .Or. nSubCar > 0 .Or. nSubFat1 > 0 .Or. nSubCar1 > 0
 	
@@ -1094,7 +1094,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function ImpSub2()
+User Function XImpSub2()
 
 If nSubFat > 0 .Or. nSubCar > 0
 	
@@ -1127,7 +1127,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function ImpTot()
+User Function XImpTot()
 
 If nTotFat > 0 .Or. nTotCar > 0
 	If li > 55

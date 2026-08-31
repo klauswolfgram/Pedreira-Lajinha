@@ -318,7 +318,7 @@ nValCsl 	:= 0
 lPrtFil := .T.
 
 //Monta os arquivos de trabalho
-U_Fa855TRB(@cIndexSe2,@cChaveSe2,@cArqTrab1,@cArqTrab2,.T.,oReport)
+U_XFa855TRB(@cIndexSe2,@cChaveSe2,@cArqTrab1,@cArqTrab2,.T.,oReport)
 
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 //³Emprego da classe TRPosition para posicionar a tabela SE2   ³
@@ -698,7 +698,7 @@ Local nValCof 	:= 0
 Local nValCsl 	:= 0
 
 //Monta os arquivos de trabalho
-U_Fa855TRB(@cIndexSe2,@cChaveSe2,@cArqTrab1,@cArqTrab2,.F.)
+U_XFa855TRB(@cIndexSe2,@cChaveSe2,@cArqTrab1,@cArqTrab2,.F.)
 
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 //³ SETREGUA -> Indica quantos registros serao processados para a regua ³
@@ -926,7 +926,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function Fa855TRB(cIndexSe2,cChaveSe2,cArqTrab1,cArqTrab2,lIsR4,oReport,cAlias)
+User Function XFa855TRB(cIndexSe2,cChaveSe2,cArqTrab1,cArqTrab2,lIsR4,oReport,cAlias)
 Local nX			:= 0   
 Local nValImp	  	:= 0
 Local nOrdem 		:= 1   

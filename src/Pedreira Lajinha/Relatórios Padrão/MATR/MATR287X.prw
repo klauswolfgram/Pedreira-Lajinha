@@ -324,7 +324,7 @@ Do While !(cAliasSB7)->(Eof())
         If lFirstLoop
             lFirstLoop := .F.
         Else
-            U_r287Print(cFieldProd, aReg, oSection1, oReport)
+            U_x287Print(cFieldProd, aReg, oSection1, oReport)
             aReg := {}
         EndIf
 
@@ -353,13 +353,13 @@ Do While !(cAliasSB7)->(Eof())
 
 EndDo
 
-U_r287Print(cFieldProd, aReg, oSection1, oReport)
+U_x287Print(cFieldProd, aReg, oSection1, oReport)
 
 oSection1:Finish()
 
 Return
 
-User Function r287Print(cFieldProd, aSec, oSection1, oReport)
+User Function x287Print(cFieldProd, aSec, oSection1, oReport)
 
     Local lContDiv := .F.
     Local nY := 0

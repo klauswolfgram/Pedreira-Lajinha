@@ -82,7 +82,7 @@ If nLastKey == 27
 	Return( .F. )
 Endif
 
-RptStatus({|lEnd| U_Fa810Imp(@lEnd,wnRel,cString)},Titulo)
+RptStatus({|lEnd| U_XFa810Imp(@lEnd,wnRel,cString)},Titulo)
 dbSelectArea("SA6")
 dbSetOrder(1)
 Return( .T. )
@@ -95,7 +95,7 @@ Return( .T. )
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Descri‡„o ³ Impressao relatorio mov. historica do caixa. (J. Santos)   ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe e ³ U_FA810Imp(lEnd,wnRel,cString)										  ³±±
+±±³Sintaxe e ³ U_XFA810Imp(lEnd,wnRel,cString)										  ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Parametros³ Parametro 1 - lEnd	 - A‡Æo do CodeBlock 					  ³±±
 ±±³			 ³ Parametro 2 - wnRel	 - T¡tulo do relat¢rio					  ³±±
@@ -106,7 +106,7 @@ Return( .T. )
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function FA810Imp(lEnd,wnRel,cString)
+User Function XFA810Imp(lEnd,wnRel,cString)
 
 LOCAL nMovCx	:= 0		// No. do Relatorio
 LOCAL nTotPgE	:= 0		// Total da Pagina	 - Entrada

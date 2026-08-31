@@ -219,7 +219,7 @@ Static Function ReportPrint(oReport As Object)
 	cMvPar07:= MV_PAR07
 	cMvPar08:= MV_PAR08
 
-	aStatus	:= StrTokArr( U_FR811Descr(), ";" )
+	aStatus	:= StrTokArr( U_XFR811Descr(), ";" )
 
 
 	DbSelectArea("SA1")
@@ -428,7 +428,7 @@ FINR811.CH. Havendo a inclusão de mais status de envio, esses novos status devem
 @since 02/08/2016
 /*/
 /*--------------------------------------------------------------------------------------------------------------------*/
-User Function FR811Descr() As Character
+User Function XFR811Descr() As Character
 
 	Local cRet As Character
 

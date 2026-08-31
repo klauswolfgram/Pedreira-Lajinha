@@ -147,7 +147,7 @@ TRCell():New(oSessao6,"FLF_TDESP3" 	,"FLF",			,			,		,		,		,		,.T.			,				,			,	
 TRCell():New(oSessao6,"FLF_TVLRE1" 	,"FLF",			,			,		,		,		,		,.T.			,				,			,			,.T.			,			,			,		) 
 TRCell():New(oSessao6,"FLF_TVLRE2" 	,"FLF",			,			,		,		,		,		,.T.			,				,			,			,.T.			,			,			,		) 
 TRCell():New(oSessao6,"FLF_TVLRE3" 	,"FLF",			,			,		,		,		,		,.T.			,				,			,			,.T.			,			,			,		)
-TRCell():New(oSessao6,"FLF_STATUS" 	,"FLF",			,	    	,		,		, {|| U_FINR665STA(FLF_STATUS)}		,		,.T.			,				,			,			,.T.			,			,			,		)  
+TRCell():New(oSessao6,"FLF_STATUS" 	,"FLF",			,	    	,		,		, {|| U_XFINR665STA(FLF_STATUS)}		,		,.T.			,				,			,			,.T.			,			,			,		)  
   													
  										///"Conferência de Serviços"
 oSessao7 := TRSection():New( oReport	,STR0009	,'FLQ'	,		,			,			,			,.F.			,				,				,			,			,				,			,			,			,				,				,		,			,			,			) //Conferência de Serviços
@@ -619,7 +619,7 @@ Função para identificar a descrição do status da prestação de contas
 
 @return Nil
 /*/
-User Function FINR665STA(cStatus)
+User Function XFINR665STA(cStatus)
 
 	Local cDescStat := ""
 

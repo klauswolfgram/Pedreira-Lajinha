@@ -126,7 +126,7 @@ If nLastKey = 27
 	Return
 Endif
 
-RptStatus({|lEnd| U_Fa160Imp(@lEnd,wnRel,cString)},titulo)
+RptStatus({|lEnd| U_XFa160Imp(@lEnd,wnRel,cString)},titulo)
 Return
 
 /*
@@ -138,7 +138,7 @@ Return
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Descri‡…o ³ Impressao de Orcamento Orcado X Reais                      ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe e ³ U_Fa160Imp ( lArg1,xArg1,cArg1 )                             ³±±
+±±³Sintaxe e ³ U_XFa160Imp ( lArg1,xArg1,cArg1 )                             ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Parametros³                                                            ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
@@ -148,7 +148,7 @@ Return
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
 
-User Function Fa160Imp( lArg1, cArg1, cArg2 )
+User Function XFa160Imp( lArg1, cArg1, cArg2 )
 
 Local Kx, cMascNivel, cCtlQueb, nMaxCtl, cDataIni, cDataFim, cFilSE5, i,;
       nC

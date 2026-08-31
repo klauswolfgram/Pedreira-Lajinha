@@ -120,7 +120,7 @@ IF !lAutoMacao
 			oPrinter:SetViewPDF(.T.)
 		Endif
 		
-		RptStatus({|lEnd| U_Mtr797Proc(@lEnd,nOrdem, @oPrinter)},"Imprimindo Relatorio...")
+		RptStatus({|lEnd| U_XMtr797Proc(@lEnd,nOrdem, @oPrinter)},"Imprimindo Relatorio...")
 	Else 
 		MsgInfo(STR0005)//"Relatório cancelado pelo usuário." 
 		oPrinter:Cancel()
@@ -145,7 +145,7 @@ Return Nil
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function Mtr797Proc(lEnd, nOrdem, oPrinter)
+User Function XMtr797Proc(lEnd, nOrdem, oPrinter)
             
 Local i 	:= 0
 Local nBegin:= 0

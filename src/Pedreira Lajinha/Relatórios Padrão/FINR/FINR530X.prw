@@ -322,7 +322,7 @@ Static Function ReportPrint(oReport As Object)
 		EndIf
 		
 		cIndex  := CriaTrab(nil,.f.)
-		IndRegua("SE5", cIndex, cChave, Nil, U_fr530Check(), STR0008) //"Selecionando Registros..."
+		IndRegua("SE5", cIndex, cChave, Nil, U_Xfr530Check(), STR0008) //"Selecionando Registros..."
 		nIndex   := RetIndex("SE5")
 		dbSelectArea("SE5")
 
@@ -580,7 +580,7 @@ Função para adicionar filtro com a data de disponibilidade
 @since 21/12/2016
 @return character, returna filtro com a data de disponibilidade
 /*/
-User Function fr530Check() As Character
+User Function Xfr530Check() As Character
 	Local cFiltro As Character
 
 	cFiltro := 'DTOS(E5_DTDISPO) == "'+DTOS(mv_par01)+'"'

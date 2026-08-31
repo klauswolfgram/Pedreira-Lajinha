@@ -79,7 +79,7 @@ TRCell():New( oSection	,"RD0_NOME"		,"RD0"	,		,			,		,		,		,		,.T.		,				,			,		
 oSection1 := TRSection():New( oSection	,STR0006	,"FLF"	,		,			,			,			,.F.			,				,				,			,			,				,			,			,			,				,				,		,			,			,			)	//Prestacao de Contas
 
 			//oParent	,cName			,cAlias	,cTitle	,cPicture	,nSize	,lPixel	,bBlock										,cAlign	,lLineBreak	,cHeaderAlign	,lCellBreak	,nColSpace	,lAutoSize	,nClrBack	,nClrFore	,lBold
-TRCell():New( oSection1	,"FLF_STATUS"	,"FLF"	,		,			,20		,		,{|| U_FINR678STA((cAliasFLF)->FLF_STATUS)}	,		,			,				,			,			,			,			,			,		) //Status da prestacao
+TRCell():New( oSection1	,"FLF_STATUS"	,"FLF"	,		,			,20		,		,{|| U_XFINR678STA((cAliasFLF)->FLF_STATUS)}	,		,			,				,			,			,			,			,			,		) //Status da prestacao
 TRCell():New( oSection1	,"FLF_PRESTA"	,"FLF"	,		,			,		,		,											,		,			,				,			,			,			,			,			,		) //Cod. Prestacao de Contas
 TRCell():New( oSection1	,"FLF_EMISSA"	,"FLF"	,		,			,		,		,											,		,			,				,			,			,			,			,			,		) //Data de Emissao
 TRCell():New( oSection1	,"FLF_DTINI"	,"FLF"	,		,			,		,		,											,		,			,				,			,			,			,			,			,		) //Data de Saida
@@ -190,7 +190,7 @@ Função para identificar a descrição do status da prestação de contas
 
 @return caratere, Descrição do status da prestação de contas
 /*/
-User Function FINR678STA(cStatus)
+User Function XFINR678STA(cStatus)
 Local cDescStat := ""
 
 Default cStatus := ""

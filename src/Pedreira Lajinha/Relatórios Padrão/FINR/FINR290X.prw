@@ -238,7 +238,7 @@ Static Function ReportPrint(oReport As Object, cAliasQry1 As Character)
 			dBaixa := dDataBase // data p/calculo de juros não pagos (fa070juros)
 		EndIf
 
-		aJuroCalc	:= U_FR290Juros(MV_PAR09, lBaixados, (cAliasQry1)->E1_VENCTO, cAliasQry1)     // moeda selecionada
+		aJuroCalc	:= U_XFR290Juros(MV_PAR09, lBaixados, (cAliasQry1)->E1_VENCTO, cAliasQry1)     // moeda selecionada
 		nJDevido	:= aJuroCalc[1]
 		nJPago		:= aJuroCalc[2]
 
@@ -272,7 +272,7 @@ Calcula o valor dos juros de acordo com o numero de dias em atraso passando por 
 @param		cAlias, character, alias da query
 @return		array, array de duas posições, sendo {1=Juros Devido;2=Juros Pago}
 /*/
-User Function FR290Juros(nMoeda As Numeric, lBaixados As Logical, dUltBaixa As Date,cAlias As Character) As Array
+User Function XFR290Juros(nMoeda As Numeric, lBaixados As Logical, dUltBaixa As Date,cAlias As Character) As Array
 
 	Local cAliasOld		:= Alias()
 	Local aJurCalc		:= {0, 0} 	//total de juros devido do titulo e total de juros pago do titulo

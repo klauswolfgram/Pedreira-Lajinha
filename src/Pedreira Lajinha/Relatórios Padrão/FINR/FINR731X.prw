@@ -414,7 +414,7 @@ For nC := 1 To Len(aSelFil) Step 1
 		cSituaca := FN022LstCb(0)	//Lista com todas as situacoes de cobranca	
 	EndIf
 	
-	Processa( { || U_Fin731Cria(@cArqTmp,,,,,,,,,.T.) }, STR0036 ) //CriAndo arquivo temporário de trabalho
+	Processa( { || U_XFin731Cria(@cArqTmp,,,,,,,,,.T.) }, STR0036 ) //CriAndo arquivo temporário de trabalho
 	/*
 	Defini‡„o das linhas da matriz aTotais. As colunas se referem aos	
 	Meses do Ano.														
@@ -808,7 +808,7 @@ RestArea(aArea)
 Return
 
 //--------------------------------------------
-/*/{Protheus.doc} U_FR731SE5()
+/*/{Protheus.doc} U_XFR731SE5()
 Cria tabela temporária com os movimentos que 
 foram rateados no momento da baixa para gerar
 o realizado
@@ -820,7 +820,7 @@ o realizado
 @since 04/09/94
 /*/
 //--------------------------------------------
-User Function FR731SE5(nRecCount As Char, cFilialSE5 As Char) As Char
+User Function XFR731SE5(nRecCount As Char, cFilialSE5 As Char) As Char
 	Local cTmpSE5 As Char
 	Local cQuery  As Char
 	
@@ -1024,7 +1024,7 @@ Return Nil
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Descri‡„o ³ Monta arquivo temporario para apresentacao orcado x real   ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe   ³ U_Fin731Cria(cArqTmp,cIndex1,cIndex2,cIndex3,lRelato)        ³±±
+±±³Sintaxe   ³ U_XFin731Cria(cArqTmp,cIndex1,cIndex2,cIndex3,lRelato)        ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Parametros³ cArqTmp - Nome do Arquivo temporario a ser criado          ³±±
 ±±³          ³ cIndex1 - Nome do indice temporario  Contas a Receber      ³±±
@@ -1040,7 +1040,7 @@ Return Nil
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function Fin731Cria(cArqTmp, cIndex1, cIndex2, cIndex3, lRelato, aNiveis, aQuebR,aQuebO, aQuebA, lR4)
+User Function XFin731Cria(cArqTmp, cIndex1, cIndex2, cIndex3, lRelato, aNiveis, aQuebR,aQuebO, aQuebA, lR4)
 	Local nMoedaBco	:= 1
 	Local nSaldoTit := 0
 	Local aOrcado	:= {}
@@ -1339,7 +1339,7 @@ User Function Fin731Cria(cArqTmp, cIndex1, cIndex2, cIndex3, lRelato, aNiveis, a
 	cFilialSE5 := xFilial("SE5")
 	cFilialSEF := xFilial("SEF")	
 	cFilialCTT := xFilial("CTT")
-	cTmpSE5 := U_FR731Se5(@nContador, cFilialSE5)
+	cTmpSE5 := U_XFR731Se5(@nContador, cFilialSE5)
 	ProcRegua(nContador)
 	
 	While (cTmpSE5)->(!Eof())

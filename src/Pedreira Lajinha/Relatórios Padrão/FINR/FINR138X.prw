@@ -198,10 +198,10 @@ Endif
 
 
 //Alimenta o arquivo temporário
-U_F138GerTrb()
+U_XF138GerTrb()
 
 //Totaliza por natureza
-U_F138TotNat()
+U_XF138TotNat()
 
 
 oSecTit:Cell("CLIENTE"):SetBlock({|| SE1138->E1_CLIENTE })
@@ -332,7 +332,7 @@ Gera o arquivo temporário
 
 /*/
 //------------------------------------------------------------------------------------------
-User Function F138GerTrb()
+User Function XF138GerTrb()
 
 Local aStruct		As Array
 Local aSaldo		As Array
@@ -752,7 +752,7 @@ Totaliza as naturezas analíticas nas sintéticas
 
 /*/
 //------------------------------------------------------------------------------------------
-User Function F138TotNat()
+User Function XF138TotNat()
 
 Local aStruct		:= {}
 Local cNatureza		:= ""

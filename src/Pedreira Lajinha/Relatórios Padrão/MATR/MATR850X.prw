@@ -37,7 +37,7 @@ If lRetMsg
 		oReport:= ReportDef()
 		oReport:PrintDialog()
 	Else
-		U_MATR850R3()
+		U_XMATR850R3()
 	EndIf
 EndIf
 
@@ -344,7 +344,7 @@ Return Nil
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function MATR850R3()
+User Function XMATR850R3()
 Local titulo 	:= STR0001 								//"Relacao Das Ordens de Producao"
 Local cString	:= "SC2"
 Local wnrel		:= "MATR850"

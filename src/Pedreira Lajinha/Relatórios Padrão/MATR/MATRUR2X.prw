@@ -53,7 +53,7 @@ If FindFunction("TRepInUse") .And. TRepInUse()
 	oReport:=ReportDef()
 	oReport:PrintDialog()
 Else
-	U_MatrUr2R3()
+	U_XMatrUr2R3()
 EndIf
 
 Return
@@ -498,7 +498,7 @@ Return
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
 
-User Function MatrUR2R3()
+User Function XMatrUR2R3()
 
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 //³ Declaracao de Variaveis                                             ³

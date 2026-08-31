@@ -46,7 +46,7 @@ If lRetMsg
 				Return Nil
 			EndIf
 		Else
-			U_MATR820R3()
+			U_XMATR820R3()
 		EndIf
 	EndIf
 EndIf
@@ -902,7 +902,7 @@ Return Nil
 ±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 */
-User Function MATR820R3()
+User Function XMATR820R3()
 Local titulo  := STR0039 //"Ordens de Producao"
 Local cString := "SC2"
 Local wnrel   := "MATR820"

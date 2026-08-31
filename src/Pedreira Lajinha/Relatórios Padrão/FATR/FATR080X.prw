@@ -317,7 +317,7 @@ Static Function PrintReport( oReport, cTemp, oTempTable, oTempPlan )
 					//-------------------------------------------------------------------
 					// Obtém os dados para o relatório. 
 					//------------------------------------------------------------------- 
-					cResultSet := U_FATR080QRY(MV_PAR01, MV_PAR02, MV_PAR03, MV_PAR04, MV_PAR05, MV_PAR06, MV_PAR07, MV_PAR08)
+					cResultSet := U_XFATR080QRY(MV_PAR01, MV_PAR02, MV_PAR03, MV_PAR04, MV_PAR05, MV_PAR06, MV_PAR07, MV_PAR08)
 		
 					//-------------------------------------------------------------------
 					// Monta a tabela temporária com os valores formatados do resultset.  
@@ -773,7 +773,7 @@ Definição da regra de negócio do relatório.
 @since   09/04/2015
 /*/
 //-------------------------------------------------------------------
-User Function FATR080QRY(cNFSDe, cNFSAte, dNFSDe, dNFSAte, cNFEDe, cNFEAte, dNFEDe, dNFEAte)
+User Function XFATR080QRY(cNFSDe, cNFSAte, dNFSDe, dNFSAte, cNFEDe, cNFEAte, dNFEDe, dNFEAte)
 	Local cResultSet 	:= GetNextAlias()
 	Local cSeries 	 	:= SuperGetMv( "MV_FATSCAN" , .F. , "" )
 	Local cSerieFilter	:= ""

@@ -64,7 +64,7 @@ aAdd(aRegs,{cPerg,'04','Data Final?','Data Final?','Data Final?','mv_ch4','D' ,0
 ValidPerg(aRegs,cPerg,.F.)
 
 If Pergunte(cPerg,.T.)
-	U_FINRL641(MV_PAR01,MV_PAR02,MV_PAR03,MV_PAR04)
+	U_XFINRL641(MV_PAR01,MV_PAR02,MV_PAR03,MV_PAR04)
 EndIf
 
 Return
@@ -83,7 +83,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß/*/
 
-User Function FINRL641(cPar1,cPar2,dPar3,dPar4,cTabela)
+User Function XFINRL641(cPar1,cPar2,dPar3,dPar4,cTabela)
 
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 //³ Declaracao de Variaveis                                             ³
@@ -103,7 +103,7 @@ Local cQuery		:= ""
         
 If AllTrim(cPar1) $ "SC1/SC7/SF1"     
 
-	U_FINRZ641(cPar1,cPar2)
+	U_XFINRZ641(cPar1,cPar2)
 	Return
 ElseIF "SE1" $ AllTrim(cPar2)
 	cPar2 		:= cPar1
@@ -630,7 +630,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß/*/
 
-User Function FINRZ641(cPar1,cPar2)
+User Function XFINRZ641(cPar1,cPar2)
 
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 //³ Declaracao de Variaveis                                             ³

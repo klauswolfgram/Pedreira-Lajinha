@@ -34,11 +34,11 @@ Private lconc2 := ldecide2
 
 pergunte("AFI470",.F.)
 
-	U_FINR471R4()
+	U_XFINR471R4()
 	
 Return
 
-User Function FINR471R4()                           
+User Function XFINR471R4()                           
 
 Local aTRB := {}
 Local oReport  

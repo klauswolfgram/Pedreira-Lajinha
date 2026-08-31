@@ -31,7 +31,7 @@ If TRepInUse()
 	oReport:= ReportDef()
 	oReport:PrintDialog()
 Else
-	U_MATR905R3()
+	U_XMATR905R3()
 EndIf
 
 Return NIL
@@ -257,7 +257,7 @@ Return Nil
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function MATR905R3()
+User Function XMATR905R3()
 
 LOCAL titulo  := STR0001 //"Relacao de Ferramentas"
 LOCAL cString := "SH4"

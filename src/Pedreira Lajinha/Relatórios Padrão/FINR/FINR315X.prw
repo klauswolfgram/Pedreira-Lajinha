@@ -35,7 +35,7 @@ User Function FIR315A( )
 // na qual gerencia o relatorio
 // Parametro passado como .T.
 // indica que ROTA sera usada
-U_FINR315( .T. )
+U_XFINR315( .T. )
 
 RETURN 
 
@@ -64,7 +64,7 @@ User Function FIR315B( )
 // na qual gerencia o relatorio
 // Parametro passado como .F.
 // indica que SAR sera usada
-U_FINR315( .F. )
+U_XFINR315( .F. )
 
 RETURN       
 
@@ -81,7 +81,7 @@ MENU
 Rota de Cobranca ÄÄÄÄÄÄÄÄÄÄÄ¿						   ÚÄÄÄ> lRota := .T.
 (FIR315A,.T.)               ³						   ³	 X1_GRUPO = "FI315A"
                             ³						   ³
-                            ÃÄÄÄ> U_FINR315( lRota ) ÄÄÄÄ´
+                            ÃÄÄÄ> U_XFINR315( lRota ) ÄÄÄÄ´
                             ³						   ³
                             ³						   ³
 Lista de CobrancaÄÄÄÄÄÄÄÄÄÄÄÙ						   ÀÄÄÄ> lRota := .F.	
@@ -98,7 +98,7 @@ Lista de CobrancaÄÄÄÄÄÄÄÄÄÄÄÙ						   ÀÄÄÄ> lRota := .F.
 ±±³Descricao ³ Relatorio de cobrancas por cobrador utilizando as rotas    ³±±
 ±±³          ³ de OMS, ou entao a relacao de clientes de SAR              ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe   ³ U_FINR315( lRota )                                           ³±±
+±±³Sintaxe   ³ U_XFINR315( lRota )                                           ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³ Uso      ³ SIGAFIN                                                    ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
@@ -111,7 +111,7 @@ Lista de CobrancaÄÄÄÄÄÄÄÄÄÄÄÙ						   ÀÄÄÄ> lRota := .F.
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function FINR315( lRot )
+User Function XFINR315( lRot )
 
 /*/
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±

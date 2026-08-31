@@ -61,7 +61,7 @@ User Function FINR15A()
 		oReport		:= ReportDef()
 		oReport:PrintDialog()
 	Else
-		U_FINR15AR3()
+		U_XFINR15AR3()
 	EndIf
 
 Return
@@ -480,7 +480,7 @@ Static Function PrtVlCQ(cE2Num, cE2Pref, cE2Cod, cE2Loja, cTipo, nValor)
 Return (nReto)
 
 
-User Function Finr15aR3()	// incluido por el asistente de conversión del AP5 IDE en 01/06/00
+User Function XFinr15aR3()	// incluido por el asistente de conversión del AP5 IDE en 01/06/00
 
 	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 	//³ Declaración de variables utilizadas en el programa a través de la función    ³

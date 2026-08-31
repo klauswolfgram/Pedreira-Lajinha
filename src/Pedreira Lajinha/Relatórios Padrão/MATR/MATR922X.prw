@@ -1692,8 +1692,8 @@ Static Function EditRel (aArqCfp, nCompLinha)
 		//³Definicao do aHeader utilizado no GETDADOS.³
 		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
 		aAdd (aHeaderX[nX], {STR0110,	"cLinha",	"@!",			003,	0,	".T.",			"û",	"C",	" ",	" "}) //"Linha"
-		aAdd (aHeaderX[nX], {STR0111,	"cCodigo",	"@!",			006,	0,	"U_VldCod()",		"û",	"C",	" ",	" "}) //"Codigo"
-		aAdd (aHeaderX[nX], {STR0112,	"cCodProd",	"@!",			015,	0,	"U_VldCodPr()",	"û",	"C",	" ",	" "}) //"Cod. Produto"
+		aAdd (aHeaderX[nX], {STR0111,	"cCodigo",	"@!",			006,	0,	"U_XVldCod()",		"û",	"C",	" ",	" "}) //"Codigo"
+		aAdd (aHeaderX[nX], {STR0112,	"cCodProd",	"@!",			015,	0,	"U_XVldCodPr()",	"û",	"C",	" ",	" "}) //"Cod. Produto"
 		aAdd (aHeaderX[nX], {STR0113,	"cDescPrd",	"@!",			100,	0,	".T.",			"û" ,	"C",	" ",	" "}) //"Descricao Produto"
 		aAdd (aHeaderX[nX], {STR0120,	"cFator",	"999,999.99",	010,	2,	".T.",			"û" ,	"N",	" ",	" "}) //"Fator Conversao"
  	Next (nX) 	
@@ -1956,7 +1956,7 @@ Return (lRet)
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function VldCod ()
+User Function XVldCod ()
 	Local	lRet	:=	.T.
 	Local	nX		:=	0
 	//
@@ -1996,7 +1996,7 @@ Return (lRet)
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function VldCodPr ()
+User Function XVldCodPr ()
 	Local	lRet	:=	.T.
 	//
 	SB1->(DbSetOrder (1))

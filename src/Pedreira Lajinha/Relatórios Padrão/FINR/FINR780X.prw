@@ -75,7 +75,7 @@ If nLastKey == 27
 	Return( .F. )
 Endif
 
-RptStatus({|lEnd| U_Fa780Imp(@lEnd,wnRel,cString)},cTitulo)
+RptStatus({|lEnd| U_XFa780Imp(@lEnd,wnRel,cString)},cTitulo)
 dbSelectArea("SA6")
 dbSetOrder(1)
 Return( .T. )
@@ -88,7 +88,7 @@ Return( .T. )
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Descri‡„o ³ Impressao relatorio mov. historica do caixa. (J. Santos)   ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe e ³ U_FA780Imp(lEnd,wnRel,cString)										  ³±±
+±±³Sintaxe e ³ U_XFA780Imp(lEnd,wnRel,cString)										  ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Parametros³ Parametro 1 - lEnd	 - A‡Æo do CodeBlock 					  ³±±
 ±±³			 ³ Parametro 2 - wnRel	 - T¡tulo do relat¢rio					  ³±±
@@ -99,7 +99,7 @@ Return( .T. )
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function FA780Imp(lEnd,wnRel,cString)
+User Function XFA780Imp(lEnd,wnRel,cString)
 
 							//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 LOCAL nSldAnt	:= 0	//³ Valor do Saldo anterior									³

@@ -33,7 +33,7 @@ If TRepInUse()
 	oReport:= ReportDef(lUsed)
 	oReport:PrintDialog()
 Else
-	U_MATR880R3(lUsed)
+	U_XMATR880R3(lUsed)
 EndIf
 
 Return NIL
@@ -215,8 +215,8 @@ If lContinua
 	
 	If lQuebraPer
 		aPerOri    := aClone(aPeriodos)
-		aPerQuebra := U_R880DivPeriodo(aPeriodos, .T.)
-		aPeriodos  := U_R880DivPeriodo(aPeriodos)
+		aPerQuebra := U_XR880DivPeriodo(aPeriodos, .T.)
+		aPeriodos  := U_XR880DivPeriodo(aPeriodos)
 	EndIf
 	
 	dbSelectArea("SH5")
@@ -345,7 +345,7 @@ IF !lAutoMacao
 								If j > Len(aPeriodos)
 									Exit
 								EndIf
-								nQtdPer := U_R880ValField(j)
+								nQtdPer := U_XR880ValField(j)
 								cCampo  := "HA_PER"+StrZero(j,3)
 								oSection2:Cell(cCampo):SetValue( nQtdPer )
 							Next
@@ -369,9 +369,9 @@ IF !lAutoMacao
 				SHA->(DbGoto(nRec))
 				oSection3:Cell('HA_TEXTO'):SetValue("Valor")
 				For i:= 1 To Len(aPeriodos)
-					nCusto	:= U_R880Custo(SHA->HA_PRODUTO)
+					nCusto	:= U_XR880Custo(SHA->HA_PRODUTO)
 					dbSelectArea("SHA")
-					nQtdPer := U_R880ValField(i)
+					nQtdPer := U_XR880ValField(i)
 					cCampo  := "HA_PER"+StrZero(i,3)
 					oSection3:Cell(cCampo):SetValue( nQtdPer * nCusto )
 					nTotValor += oSection3:Cell(cCampo):GetValue()
@@ -517,7 +517,7 @@ Return Nil
 ±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 */
-User Function MATR880R3(lUsed)
+User Function XMATR880R3(lUsed)
 Local titulo   := STR0001  // "MRP"
 LOCAL cString  := "SB1"
 Local wnrel    := "MATR880"
@@ -668,8 +668,8 @@ If lContinua
 	
 	If lQuebraPer
 		aPerOri    := aClone(aPeriodos)
-		aPerQuebra := U_R880DivPeriodo(aPeriodos, .T.)
-		aPeriodos  := U_R880DivPeriodo(aPeriodos)
+		aPerQuebra := U_XR880DivPeriodo(aPeriodos, .T.)
+		aPeriodos  := U_XR880DivPeriodo(aPeriodos)
 	EndIf
 	
 	dbSelectArea("SH5")
@@ -703,7 +703,7 @@ If lContinua
 			If lLista
 				nTotProd	:= 0
 				lImprimiu	:= .t.
-				nCusto		:= U_R880Custo(SB1->B1_COD)
+				nCusto		:= U_XR880Custo(SB1->B1_COD)
 				@ li,00 PSay STR0012 +SB1->B1_COD +SPACE(3) + Substr(SB1->B1_DESC,1,30) + SPACE(3) +STR0013;	//"PRODUTO: "###"UM:"
 				+ SB1->B1_UM + SPACE(3)+STR0014 + Str(RetFldProd(SB1->B1_COD,"B1_LE"), Posicione("SX3", 2, "B1_LE", "X3_TAMANHO"), Posicione("SX3", 2, "B1_LE", "X3_DECIMAL")) + SPACE(3) + Upper(AllTrim(RetTitle("B1_ESTSEG"))) + ": " + Str(RetFldProd(SB1->B1_COD,"B1_ESTSEG"), Posicione("SX3", 2, "B1_ESTSEG", "X3_TAMANHO"), Posicione("SX3", 2, "B1_ESTSEG", "X3_DECIMAL")) + SPACE(3) + Upper(AllTrim(RetTitle("B1_EMIN"))) + ": " + Str(RetFldProd(SB1->B1_COD,"B1_EMIN"), Posicione("SX3", 2, "B1_EMIN", "X3_TAMANHO"), Posicione("SX3", 2, "B1_EMIN", "X3_DECIMAL")) + Space(3) + STR0015+ SB1->B1_TIPO	//"LOTE ECON: "### "TIPO: "
 				li++
@@ -752,7 +752,7 @@ If lContinua
 								Exit
 							EndIf
 	
-							@ li,nCol PSay nQtdPer := U_R880ValField(j) Picture "999999999999.99"
+							@ li,nCol PSay nQtdPer := U_XR880ValField(j) Picture "999999999999.99"
 							nCol+=15
 							If i == 6
 								aAdd(aNeces, nQtdPer)
@@ -1064,7 +1064,7 @@ Return (lRet)
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function R880Custo(cProd)
+User Function XR880Custo(cProd)
 Local nCusto := 0
 
 SB1->(MsSeek(xFilial("SB1") + cProd))
@@ -1096,7 +1096,7 @@ Return(nCusto)
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function R880DivPeriodo(aPeriodos, lRetQuebra)
+User Function XR880DivPeriodo(aPeriodos, lRetQuebra)
 Local nLenArr := Len(aPeriodos)
 Local nLoop   := Nil
 Local nAglut  := 1
@@ -1132,7 +1132,7 @@ Return(If(lRetQuebra, aQuebra, aRetPer))
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function R880ValField(nPeriodo)
+User Function XR880ValField(nPeriodo)
 Local nRet  := 0
 Local nLoop := 0
 Local aPer  := Nil

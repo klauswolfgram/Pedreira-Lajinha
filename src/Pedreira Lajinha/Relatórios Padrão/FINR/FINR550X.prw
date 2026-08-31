@@ -1878,7 +1878,7 @@ Static Function ReportPrint(oReport As Object)
 									cConta := SA1->A1_CONTA
 									If mv_par21 ==1 .And. Empty(aSdoContabil) .And. !Empty(SA1->A1_CONTA)
 										// Obtem o saldo da conta do fornecedor
-										aSdoContabil := U_SdoContabil(SA1->A1_CONTA,MV_PAR02,"01","1")
+										aSdoContabil := U_XSdoContabil(SA1->A1_CONTA,MV_PAR02,"01","1")
 									Endif	
 								Else
 								
@@ -1903,7 +1903,7 @@ Static Function ReportPrint(oReport As Object)
 									cConta := SA2->A2_CONTA
 									If mv_par21 == 1 .And. Empty(aSdoContabil) .And. !Empty(SA2->A2_CONTA)
 										// Obtem o saldo da conta do fornecedor
-										aSdoContabil := U_SdoContabil(SA2->A2_CONTA,MV_PAR02,"01","1")	
+										aSdoContabil := U_XSdoContabil(SA2->A2_CONTA,MV_PAR02,"01","1")	
 									Endif	
 								EndIf
 								
@@ -2011,7 +2011,7 @@ Static Function ReportPrint(oReport As Object)
 							cConta := SA1->A1_CONTA
 							If mv_par21 == 1 .And. Empty(aSdoContabil) .And. !Empty(SA1->A1_CONTA)
 								// Obtem o saldo da conta do fornecedor
-								aSdoContabil := U_SdoContabil(SA1->A1_CONTA,MV_PAR02,"01","1",aSelFil)	
+								aSdoContabil := U_XSdoContabil(SA1->A1_CONTA,MV_PAR02,"01","1",aSelFil)	
 							EndIf	
 						Else
 							If nTamFilSA2 > 0
@@ -2034,7 +2034,7 @@ Static Function ReportPrint(oReport As Object)
 							cConta := SA2->A2_CONTA		
 							If mv_par21 == 1 .And. Empty(aSdoContabil) .And. !Empty(SA2->A2_CONTA)
 								// Obtem o saldo da conta do fornecedor
-								aSdoContabil := U_SdoContabil(SA2->A2_CONTA,MV_PAR02,"01","1",aSelFil)	
+								aSdoContabil := U_XSdoContabil(SA2->A2_CONTA,MV_PAR02,"01","1",aSelFil)	
 							EndIf	
 						EndIf
 						
@@ -3024,14 +3024,14 @@ Return Nil
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Descri‡…o ³ Calcular o saldo contabil CTB ou SIGACON              	  ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe e ³ U_SdoContabil(cConta,dData,cMoeda,cTpSald) 					     ³±±
+±±³Sintaxe e ³ U_XSdoContabil(cConta,dData,cMoeda,cTpSald) 					     ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³ Uso		 ³ Generico 																  ³±±
 ±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function SdoContabil(cConta,dData,cMoeda,cTpSald,aSelFil)
+User Function XSdoContabil(cConta,dData,cMoeda,cTpSald,aSelFil)
 Local aRet := {0,0,0,0,0,0,0,0}
 Local aSavArea := GetArea()
 
@@ -3387,7 +3387,7 @@ If mv_par03 == 1
 	cConta := (cAliasTmp)->A1_CONTA
 	If mv_par21 == 1 .And. Empty(aSdoContabil) .And. !Empty(cCtContAnt)
 		// Obtem o saldo da conta do fornecedor
-		aSdoContabil := U_SdoContabil(cCtContAnt,MV_PAR02,"01","1",aSelFil)	
+		aSdoContabil := U_XSdoContabil(cCtContAnt,MV_PAR02,"01","1",aSelFil)	
 	EndIf
 	(cAliasTmp)->( DbCloseArea() )	
 Else
@@ -3497,7 +3497,7 @@ Else
 	
 	If mv_par21 == 1 .And. Empty(aSdoContabil) .And. !Empty(cCtContAnt)
 		// Obtem o saldo da conta do fornecedor
-		aSdoContabil := U_SdoContabil(cCtContAnt,MV_PAR02,"01","1",aSelFil)	
+		aSdoContabil := U_XSdoContabil(cCtContAnt,MV_PAR02,"01","1",aSelFil)	
 	EndIf
 	
 	(cAliasTmp)->( DbCloseArea() )	

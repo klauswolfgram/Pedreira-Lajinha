@@ -33,7 +33,7 @@ Local oReport := Nil
 		oReport := ReportDef()
 		oReport:PrintDialog()
 	Else
-		U_OMSR050R3()
+		U_XOMSR050R3()
 	EndIf
 
 Return
@@ -676,7 +676,7 @@ Return
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
 
-User Function OMSR050R3()
+User Function XOMSR050R3()
 
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 //³Define Variaveis                                                        ³

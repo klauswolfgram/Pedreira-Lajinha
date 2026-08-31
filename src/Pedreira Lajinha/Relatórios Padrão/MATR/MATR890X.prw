@@ -45,7 +45,7 @@ If !IsLockSH8()
 			Return Nil
 		EndIf
 	Else
-		U_MATR890R3()
+		U_XMATR890R3()
 	EndIf
 EndIf
 Return NIL
@@ -330,13 +330,13 @@ While !oReport:Cancel() .And. !(cAliasSH8)->(Eof())
 		If lApsInUse
 			oSection:Cell('VarInicio'):SetValue( A680TimeCale(cH6DtIni,cH6HrIni,(cAliasSH8)->H8_DTINI,cH8HrIni,(cAliasSH8)->H8_RECURSO) )
 		Else
-			oSection:Cell('VarInicio'):SetValue( U_R815Dur((cAliasSH8)->H8_RECURSO,(cAliasSH8)->H8_DTINI,cH8HrIni,cH6DtIni,cH6HrIni) )
+			oSection:Cell('VarInicio'):SetValue( U_XR815Dur((cAliasSH8)->H8_RECURSO,(cAliasSH8)->H8_DTINI,cH8HrIni,cH6DtIni,cH6HrIni) )
 		EndIf
 	Else
 		If lApsInUse
 			oSection:Cell('VarInicio'):SetValue( A680TimeCale((cAliasSH8)->H8_DTINI,cH8HrIni,cH6DtIni,cH6HrIni,(cAliasSH8)->H8_RECURSO) )
 		Else
-			oSection:Cell('VarInicio'):SetValue( U_R815Dur((cAliasSH8)->H8_RECURSO,cH6DtIni,cH6HrIni,(cAliasSH8)->H8_DTINI,cH8HrIni) )
+			oSection:Cell('VarInicio'):SetValue( U_XR815Dur((cAliasSH8)->H8_RECURSO,cH6DtIni,cH6HrIni,(cAliasSH8)->H8_DTINI,cH8HrIni) )
 		EndIf
 	EndIf
 	oSection:Cell('H6_DATAFIN'):SetValue(If(lAchouH6, cH6DtFim, ''))
@@ -346,13 +346,13 @@ While !oReport:Cancel() .And. !(cAliasSH8)->(Eof())
 		If lApsInUse
 			oSection:Cell('VarFim'):SetValue( A680TimeCale(cH6DtFim,cH6HrFim,(cAliasSH8)->H8_DTFIM,cH8HrFim,(cAliasSH8)->H8_RECURSO) )
 		Else
-			oSection:Cell('VarFim'):SetValue( U_R815Dur((cAliasSH8)->H8_RECURSO,(cAliasSH8)->H8_DTFIM,cH8HrFim,cH6DtFim,cH6HrFim) )
+			oSection:Cell('VarFim'):SetValue( U_XR815Dur((cAliasSH8)->H8_RECURSO,(cAliasSH8)->H8_DTFIM,cH8HrFim,cH6DtFim,cH6HrFim) )
 		EndIf
 	Else
 		If lApsInUse
 			oSection:Cell('VarFim'):SetValue( A680TimeCale((cAliasSH8)->H8_DTFIM,cH8HrFim,cH6DtFim,cH6HrFim,(cAliasSH8)->H8_RECURSO) )
 		Else
-			oSection:Cell('VarFim'):SetValue( U_R815Dur((cAliasSH8)->H8_RECURSO,cH6DtFim,cH6HrFim,(cAliasSH8)->H8_DTFIM,cH8HrFim) )
+			oSection:Cell('VarFim'):SetValue( U_XR815Dur((cAliasSH8)->H8_RECURSO,cH6DtFim,cH6HrFim,(cAliasSH8)->H8_DTFIM,cH8HrFim) )
 		EndIf
 	EndIf
 
@@ -415,7 +415,7 @@ Return NIL
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function MATR890R3()
+User Function XMATR890R3()
 LOCAL titulo 		:=STR0001	//"Relacao de Acompanhamento das Operacoes "
 LOCAL cString		:="SH8"
 LOCAL wnrel			:="MATR890"
@@ -656,13 +656,13 @@ While !Eof() .AND. H8_FILIAL == cFilial
 			If lApsInUse
 				@ Li,130 PSay A680TimeCale(cH6DtIni,cH6HrIni,SH8->H8_DTINI,SH8->H8_HRINI,SH8->H8_RECURSO) Picture TimePict()
 			Else
-				@ Li,130 PSay U_R815Dur(SH8->H8_RECURSO,SH8->H8_DTINI,SH8->H8_HRINI,cH6DtIni,cH6HrIni) Picture TimePict()
+				@ Li,130 PSay U_XR815Dur(SH8->H8_RECURSO,SH8->H8_DTINI,SH8->H8_HRINI,cH6DtIni,cH6HrIni) Picture TimePict()
 			EndIf
 		Else
 			If lApsInUse
 				@ Li,130 PSay A680TimeCale(SH8->H8_DTINI,SH8->H8_HRINI,cH6DtIni,cH6HrIni,SH8->H8_RECURSO)
 			Else
-				@ Li,130 PSay U_R815Dur(SH8->H8_RECURSO,cH6DtIni,cH6HrIni,SH8->H8_DTINI,SH8->H8_HRINI) Picture TimePict()
+				@ Li,130 PSay U_XR815Dur(SH8->H8_RECURSO,cH6DtIni,cH6HrIni,SH8->H8_DTINI,SH8->H8_HRINI) Picture TimePict()
 			EndIf
 		EndIf
 
@@ -686,13 +686,13 @@ While !Eof() .AND. H8_FILIAL == cFilial
 			If lApsInUse
 				@ Li,180 PSay A680TimeCale(cH6DtFim,cH6HrFim,SH8->H8_DTFIM,SH8->H8_HRFIM,SH8->H8_RECURSO) Picture TimePict()
 			Else
-				@ Li,180 PSay U_R815Dur(SH8->H8_RECURSO,SH8->H8_DTFIM,SH8->H8_HRFIM,cH6DtFim,cH6HrFim) Picture TimePict()
+				@ Li,180 PSay U_XR815Dur(SH8->H8_RECURSO,SH8->H8_DTFIM,SH8->H8_HRFIM,cH6DtFim,cH6HrFim) Picture TimePict()
 			EndIf
 		Else
 			If lApsInUse
 				@ Li,180 PSay A680TimeCale(SH8->H8_DTFIM,SH8->H8_HRFIM,cH6DtFim,cH6HrFim,SH8->H8_RECURSO) Picture TimePict()
 			Else
-				@ Li,180 PSay U_R815Dur(SH8->H8_RECURSO,cH6DtFim,cH6HrFim,SH8->H8_DTFIM,SH8->H8_HRFIM) Picture TimePict()
+				@ Li,180 PSay U_XR815Dur(SH8->H8_RECURSO,cH6DtFim,cH6HrFim,SH8->H8_DTFIM,SH8->H8_HRFIM) Picture TimePict()
 			EndIf
 		EndIf
 
@@ -774,7 +774,7 @@ Return NIL
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function R815Dur(cRecurso,dtFim,HrFim,dtIni,HrIni,cForcaTipo)
+User Function XR815Dur(cRecurso,dtFim,HrFim,dtIni,HrIni,cForcaTipo)
 Local cAlias := Alias(), sCalend, nCount, nIniLoop, nEndLoop
 Local cDur   := ""
 Local cCargaFile, cCalFile, cBuffer, aCarga := Array(8)

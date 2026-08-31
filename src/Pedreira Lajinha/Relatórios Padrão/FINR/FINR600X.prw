@@ -161,7 +161,7 @@ End
 //³ Permite altera‡„o de mensagem.                               ³
 //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
 IF  mv_par07 == 1
-	U_FR600MENS(@cMensagem1,@cMensagem2,@cMensagem3 )
+	U_XFR600MENS(@cMensagem1,@cMensagem2,@cMensagem3 )
 End
 
 SetPrc(000,000)
@@ -169,7 +169,7 @@ SetPrc(000,000)
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 //³ Efetua teste do formul rio.                                  ³
 //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
-U_FA600TEST()
+U_XFA600TEST()
 
 Set Device To Printer
 dbSelectArea( "SE1" )
@@ -236,7 +236,7 @@ While   !Eof( ) .And. lContinua .and. E1_NUMBOR <= mv_par03 .And. ;
 			cEnd2 := A1_MUN+" "+A1_EST+" "+TRANS(A1_CEP,"@R 99999-999")
 			cEst  := A1_EST
 		Else
-			aRet  := U_MontaEnd(A1_ENDCOB)
+			aRet  := U_XMontaEnd(A1_ENDCOB)
 			cEnd1 := aRet[1]
 			cEnd2 := aRet[2]
 			cEst  := ""
@@ -266,7 +266,7 @@ While   !Eof( ) .And. lContinua .and. E1_NUMBOR <= mv_par03 .And. ;
 	EndIf
 
 	If J = nNumVias
-		U_PrintBol(aBol,nNumVias,@li,nNumpas,cBoleto,cMensagem1,cMensagem2,cMensagem3,cSimb,lFirst1,cCarteira,cDataProc)
+		U_XPrintBol(aBol,nNumVias,@li,nNumpas,cBoleto,cMensagem1,cMensagem2,cMensagem3,cSimb,lFirst1,cCarteira,cDataProc)
 		lFirst 	:= .F.
 		lFirst1	:= .F.
 		aBol	 	:= {}
@@ -278,7 +278,7 @@ While   !Eof( ) .And. lContinua .and. E1_NUMBOR <= mv_par03 .And. ;
 End
 
 If	!Empty( aBol )
-	U_PrintBol(aBol,nNumVias,@li,nNumpas,cBoleto,cMensagem1,cMensagem2,cMensagem3,cSimb,lFirst1,cCarteira,cDataProc)
+	U_XPrintBol(aBol,nNumVias,@li,nNumpas,cBoleto,cMensagem1,cMensagem2,cMensagem3,cSimb,lFirst1,cCarteira,cDataProc)
 	lFirst1:= .F.
 	aBol := {}
 End
@@ -305,7 +305,7 @@ MS_FLUSH()
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function PrintBol(aBol,nNumVias,li,nNumpas,cBoleto,cMensagem1,cMensagem2,cMensagem3,cSimb,lFirst1,cCarteira,cDataProc)
+User Function XPrintBol(aBol,nNumVias,li,nNumpas,cBoleto,cMensagem1,cMensagem2,cMensagem3,cSimb,lFirst1,cCarteira,cDataProc)
 
 Local nL1  := Val(IIf(SubStr(cBoleto,01,3) # "   ",SubStr(cBoleto,01,3),"-9"))
 Local nC1  := Val(IIf(SubStr(cBoleto,04,3) # "   ",SubStr(cBoleto,04,3),"-9"))
@@ -353,124 +353,124 @@ End
 
 If	nNumVias = 1				/* Se so 1 Coluna de boleto */
 	If	mv_par04 == 2
-      U_PrintField(li,nL1,nC1,"")
+      U_XPrintField(li,nL1,nC1,"")
 	Else
       If Empty(mv_par05)
-         U_PrintField(li,nL1,nC1,aBol[1,1])  // Local de Pagamento
+         U_XPrintField(li,nL1,nC1,aBol[1,1])  // Local de Pagamento
       Else
-         U_PrintField(li,nL1,nC1,mv_par05)
+         U_XPrintField(li,nL1,nC1,mv_par05)
 		End
 	End
 
-   U_PrintField( li,nL2 , nC2,  aBol[1,2] )      // Data Vencimento
-   U_PrintField( li,nL3 , nC3,  aBol[1,3] )      // Data Emiss„o (Documento)
-   U_PrintField( li,nL4 , nC4,  aBol[1,4] )      // No. do Documento
-   U_PrintField( li,nL5 , nC5,  aBol[1,5] )      // Esp‚cie Documento (Tipo)
-   U_PrintField( li,nL6 , nC6,  aBol[1,6] )      // Aceite
+   U_XPrintField( li,nL2 , nC2,  aBol[1,2] )      // Data Vencimento
+   U_XPrintField( li,nL3 , nC3,  aBol[1,3] )      // Data Emiss„o (Documento)
+   U_XPrintField( li,nL4 , nC4,  aBol[1,4] )      // No. do Documento
+   U_XPrintField( li,nL5 , nC5,  aBol[1,5] )      // Esp‚cie Documento (Tipo)
+   U_XPrintField( li,nL6 , nC6,  aBol[1,6] )      // Aceite
 
 	If	!Empty(cDataProc)
-      U_PrintField( li,nL14, nC14, aBol[1,14] )     // Data Processamento
+      U_XPrintField( li,nL14, nC14, aBol[1,14] )     // Data Processamento
 	EndIf
 
 	If !Empty(cCarteira)
-      U_PrintField( li,nL15, nC15, aBol[1,15] )     // Carteira
+      U_XPrintField( li,nL15, nC15, aBol[1,15] )     // Carteira
 	EndIf	
 
-   U_PrintField( li,nL13, nC13, cSimb )          // Esp‚cie Numer rio
+   U_XPrintField( li,nL13, nC13, cSimb )          // Esp‚cie Numer rio
 
    If  mv_par06 == 1
-      U_PrintField( li,nL7 , nC7, aBol[1,7] , Tm(aBol[1,7],16) ) // Valor Moeda Nacional
+      U_XPrintField( li,nL7 , nC7, aBol[1,7] , Tm(aBol[1,7],16) ) // Valor Moeda Nacional
 	Else
-      U_PrintField( li,nL8 , nC8, aBol[1,7] , Tm(aBol[1,7],16) ) // Valor Outra Moeda
+      U_XPrintField( li,nL8 , nC8, aBol[1,7] , Tm(aBol[1,7],16) ) // Valor Outra Moeda
 	End
 	If	!Empty ( cMensagem1 )
-      U_PrintField( li,nL12 , nC12, subs(aBol[01,11],1,48) )
+      U_XPrintField( li,nL12 , nC12, subs(aBol[01,11],1,48) )
 	End
 
 	If	!Empty ( cMensagem2 )
-      U_PrintField( li,nL12+1, nC12, SubStr(aBol[01,12],1,48) )
+      U_XPrintField( li,nL12+1, nC12, SubStr(aBol[01,12],1,48) )
 	End
 
    If !Empty ( cMensagem3 )
-      U_PrintField( li,nL12+2, nC12, SubStr(aBol[01,13],1,48) )
+      U_XPrintField( li,nL12+2, nC12, SubStr(aBol[01,13],1,48) )
 	End
-   U_PrintField( li,nL9 , nC9,  aBol[1,8] )          // Codigo e Nome do Sacado
-   U_PrintField( li,nL10, nC10, aBol[1,9] )          // Endereco 1a. linha
-   U_PrintField( li,nL11, nC11, lTrim(aBol[1,10]) )  // Endereco 2a. linha
+   U_XPrintField( li,nL9 , nC9,  aBol[1,8] )          // Codigo e Nome do Sacado
+   U_XPrintField( li,nL10, nC10, aBol[1,9] )          // Endereco 1a. linha
+   U_XPrintField( li,nL11, nC11, lTrim(aBol[1,10]) )  // Endereco 2a. linha
 
 	If nL11 > 0 .and. nSal > 0 ;   li+=(nL11+nSal) ; Endif
 
 Else							/* duas colunas de boletos */
 	If	mv_par04 == 2
-      U_PrintField( li,nL1 , nC1 , "" )
-      U_PrintField( li,nL1 + nNumPas, nC1 , "" )
+      U_XPrintField( li,nL1 , nC1 , "" )
+      U_XPrintField( li,nL1 + nNumPas, nC1 , "" )
 	Else
 		If	Empty(mv_par05)
-         U_PrintField( li,nL1 , nC1, aBol[1,1] )
-         U_PrintField( li,nL1 , nC1+nNumpas , aBol[2,1] )
+         U_XPrintField( li,nL1 , nC1, aBol[1,1] )
+         U_XPrintField( li,nL1 , nC1+nNumpas , aBol[2,1] )
 		Else
-         U_PrintField( li,nL1 , nC1, mv_par05 )
-         U_PrintField( li,nL1 , nC1+nNumpas, mv_par05 )
+         U_XPrintField( li,nL1 , nC1, mv_par05 )
+         U_XPrintField( li,nL1 , nC1+nNumpas, mv_par05 )
 		End
    End
-   U_PrintField( li,nL2 , nC2 , aBol[1,2] )
-   U_PrintField( li,nL2 , nC2+nNumpas, aBol[2,2] )
+   U_XPrintField( li,nL2 , nC2 , aBol[1,2] )
+   U_XPrintField( li,nL2 , nC2+nNumpas, aBol[2,2] )
 
-   U_PrintField( li,nL3 , nC3 , aBol[1,3] )
-   U_PrintField( li,nL3 , nC3+nNumpas, aBol[2,3] )
+   U_XPrintField( li,nL3 , nC3 , aBol[1,3] )
+   U_XPrintField( li,nL3 , nC3+nNumpas, aBol[2,3] )
 
-   U_PrintField( li,nL4 , nC4 , aBol[1,4] )
-   U_PrintField( li,nL4 , nC4+nNumpas, aBol[2,4] )
+   U_XPrintField( li,nL4 , nC4 , aBol[1,4] )
+   U_XPrintField( li,nL4 , nC4+nNumpas, aBol[2,4] )
 
-   U_PrintField( li,nL5 , nC5 , aBol[1,5] )
-   U_PrintField( li,nL5 , nC5+nNumpas, aBol[2,5] )
+   U_XPrintField( li,nL5 , nC5 , aBol[1,5] )
+   U_XPrintField( li,nL5 , nC5+nNumpas, aBol[2,5] )
 
-   U_PrintField( li,nL6 , nC6 , aBol[1,6] )
-   U_PrintField( li,nL6 , nC6+nNumpas, aBol[2,6] )
+   U_XPrintField( li,nL6 , nC6 , aBol[1,6] )
+   U_XPrintField( li,nL6 , nC6+nNumpas, aBol[2,6] )
 
    If ! Empty(cDataProc)
-      U_PrintField( li,nL14, nC14, aBol[1,14] )
-      U_PrintField( li,nL14, nC14+nNumpas, aBol[2,14] )
+      U_XPrintField( li,nL14, nC14, aBol[1,14] )
+      U_XPrintField( li,nL14, nC14+nNumpas, aBol[2,14] )
 	EndIf	
 
    If ! Empty(cCarteira)
-      U_PrintField( li,nL15, nC15, aBol[1,15] )
-      U_PrintField( li,nL15, nC15+nNumpas , aBol[2,15] )
+      U_XPrintField( li,nL15, nC15, aBol[1,15] )
+      U_XPrintField( li,nL15, nC15+nNumpas , aBol[2,15] )
 	EndIf
 
-   U_PrintField( li,nL13, nC13, cSimb )
-   U_PrintField( li,nL13, nC13+nNumpas , cSimb )
+   U_XPrintField( li,nL13, nC13, cSimb )
+   U_XPrintField( li,nL13, nC13+nNumpas , cSimb )
 
 	If	mv_par06 == 1
-      U_PrintField( li,nL7 , nC7 , aBol[1,7] , Tm(aBol[1,7],16) )
-      U_PrintField( li,nL7 , nC7+nNumpas , aBol[2,7] , Tm(aBol[2,7],16) )
+      U_XPrintField( li,nL7 , nC7 , aBol[1,7] , Tm(aBol[1,7],16) )
+      U_XPrintField( li,nL7 , nC7+nNumpas , aBol[2,7] , Tm(aBol[2,7],16) )
 	Else
-      U_PrintField( li,nL8 , nC8 , aBol[1,7] , Tm(aBol[1,7],16) )
-      U_PrintField( li+nL8 , nC8+nNumpas , aBol[2,7] , Tm(aBol[2,7],16) )
+      U_XPrintField( li,nL8 , nC8 , aBol[1,7] , Tm(aBol[1,7],16) )
+      U_XPrintField( li+nL8 , nC8+nNumpas , aBol[2,7] , Tm(aBol[2,7],16) )
 	End
 	If ! Empty ( cMensagem1 )
-      U_PrintField( li,nL12 , nC12 , subs(aBol[01,11],1,48) )
-      U_PrintField( li,nL12 , nC12+nNumpas , subs(aBol[02,11],1,48) )
+      U_XPrintField( li,nL12 , nC12 , subs(aBol[01,11],1,48) )
+      U_XPrintField( li,nL12 , nC12+nNumpas , subs(aBol[02,11],1,48) )
 	End
 
    If ! Empty ( cMensagem2 )
-      U_PrintField( li,nL12+1, nC12  , subs(aBol[01,12],1,48) )
-      U_PrintField( li,nL12+1, nC12+nNumpas , subs(aBol[02,12],1,48) )
+      U_XPrintField( li,nL12+1, nC12  , subs(aBol[01,12],1,48) )
+      U_XPrintField( li,nL12+1, nC12+nNumpas , subs(aBol[02,12],1,48) )
 	End
 
    If ! Empty ( cMensagem3 )
-      U_PrintField( li,nL12+2, nC12  , subs(aBol[01,13],1,48) )
-      U_PrintField( li,nL12+2, nC12+nNumpas , subs(aBol[02,13],1,48) )
+      U_XPrintField( li,nL12+2, nC12  , subs(aBol[01,13],1,48) )
+      U_XPrintField( li,nL12+2, nC12+nNumpas , subs(aBol[02,13],1,48) )
 	End
 
-   U_PrintField( li,nL9 , nC9 , aBol[1,8] )
-   U_PrintField( li,nL9 , nC9+nNumpas , aBol[2,8] )
+   U_XPrintField( li,nL9 , nC9 , aBol[1,8] )
+   U_XPrintField( li,nL9 , nC9+nNumpas , aBol[2,8] )
 
-   U_PrintField( li,nL10, nC10 , aBol[1,9] )
-   U_PrintField( li,nL10, nC10+nNumpas , aBol[2,9] )
+   U_XPrintField( li,nL10, nC10 , aBol[1,9] )
+   U_XPrintField( li,nL10, nC10+nNumpas , aBol[2,9] )
 
-   U_PrintField( li,nL11, nC11 , ltrim(aBol[1,10]) )
-   U_PrintField( li,nL11, nC11+nNumpas , ltrim(aBol[2,10]) )
+   U_XPrintField( li,nL11, nC11 , ltrim(aBol[1,10]) )
+   U_XPrintField( li,nL11, nC11+nNumpas , ltrim(aBol[2,10]) )
 
    If nL11 > 0 .and. nSal > 0 ;   li+=(nL11+nSal)   ; Endif
 End
@@ -509,7 +509,7 @@ Return lRet
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function FA600TEST()
+User Function XFA600TEST()
 
 Local nOpca:=0
 Local aSays:={}, aButtons:={},cCadastro := ""
@@ -558,7 +558,7 @@ Return .T.
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function MontaEnd(cCampo)
+User Function XMontaEnd(cCampo)
 LOCAL aRet	:= Array ( 2 )
 LOCAL nPos	:= 0
 nPos 			:= AT("#",cCampo)
@@ -584,7 +584,7 @@ Return aRet
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function FR600Mens(cMensagem1,cMensagem2,cMensagem3)
+User Function XFR600Mens(cMensagem1,cMensagem2,cMensagem3)
 LOCAL nOpca		:=0
 
 LOCAL oDlg
@@ -599,7 +599,7 @@ DEFINE MSDIALOG oDlg FROM 173,9 TO 344,453 TITLE OemToAnsi(STR0018) PIXEL  //"Fa
 @ 045, 040 MSGET cMensagem2 	Valid FR600ERRO() SIZE 120, 11 OF oDlg PIXEL
 @ 060, 040 MSGET cMensagem3 	Valid FR600ERRO() SIZE 120, 11 OF oDlg PIXEL
 
-DEFINE SBUTTON FROM 07, 187 TYPE 1 ACTION (nOpca:=1,IF(U_FA600Ok(),oDlg:End(),nOpca:=0)) ENABLE OF oDlg
+DEFINE SBUTTON FROM 07, 187 TYPE 1 ACTION (nOpca:=1,IF(U_XFA600Ok(),oDlg:End(),nOpca:=0)) ENABLE OF oDlg
 DEFINE SBUTTON FROM 19, 187 TYPE 2 ACTION oDlg:End() ENABLE OF oDlg
 
 ACTIVATE MSDIALOG oDlg
@@ -624,7 +624,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function FA600Ok()
+User Function XFA600Ok()
 Local lRet := .F.
 If SA6->A6_MENSAGE != cMensagem1+cMensagem2+cMensagem3
 	lRet := MsgYesNo(STR0026,STR0025) // "Existem outras mensagens configuradas para o boleto, confirma substituição ?"###"Bordero Gen‚rico ?"
@@ -714,7 +714,7 @@ Return cRetorna
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function PrintField( nLi,nlinha,nColuna,uTexto,cPicture )
+User Function XPrintField( nLi,nlinha,nColuna,uTexto,cPicture )
 
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 //³ Caso a linha ou a coluna n„o tenha sido definido, n„o se imprime   ³

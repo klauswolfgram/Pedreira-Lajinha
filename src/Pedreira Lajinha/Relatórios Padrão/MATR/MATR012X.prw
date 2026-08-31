@@ -30,7 +30,7 @@ If FindFunction("TRepInUse") .And. TRepInUse()
 	oReport := ReportDef()
 	oReport:PrintDialog()
 Else
-	U_MATR012R3()	
+	U_MATRX12R3()	
 EndIf
 
 Return
@@ -332,7 +332,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function MATR012R3()
+User Function MATRX12R3()
 
 LOCAL wnrel		:= "MATR012"
 LOCAL cDesc1	:= STR0002	//"Este relatorio irá imprimir o Relatorio de Correla-"

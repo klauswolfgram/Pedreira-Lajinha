@@ -36,7 +36,7 @@ If FindFunction("TRepInUse") .And. TRepInUse()
 	oReport := ReportDef()
 	oReport:PrintDialog()
 Else*/
-	Return U_FINR139R3() // Executa versão anterior do fonte
+	Return U_XFINR139R3() // Executa versão anterior do fonte
 //Endif
 
 Return
@@ -50,14 +50,14 @@ Return
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Descri‡„o ³ Posi‡„o dos Titulos a Receber - NF-e			 	  		  ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe e ³ U_FINR139R3(void)											  ³±±
+±±³Sintaxe e ³ U_XFINR139R3(void)											  ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³ Uso		 ³ Generico 												  ³±±
 ±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function FINR139R3()
+User Function XFINR139R3()
 Local cDesc1 :=OemToAnsi(STR0001)  //"Imprime os titulos a receber com o número "
 Local cDesc2 :=OemToAnsi(STR0002)  //"da NF-e"
 Local cDesc3 :=""
@@ -279,7 +279,7 @@ While !Eof() .and. M0_CODIGO == cEmpAnt .and. IIf( lFWCodFil, FWGETCODFILIAL, SM
 			cOrder := SqlOrder(cChaveSe1)
 		#ELSE
 			cIndexSe1 := CriaTrab(nil,.f.)
-			IndRegua("SE1",cIndexSe1,cChaveSe1,,U_fr139IndR(),OemToAnsi(STR0022))
+			IndRegua("SE1",cIndexSe1,cChaveSe1,,U_Xfr139IndR(),OemToAnsi(STR0022))
 			nIndexSE1 := RetIndex("SE1")
 			dbSetIndex(cIndexSe1+OrdBagExt())
 			dbSetOrder(nIndexSe1+1)
@@ -390,7 +390,7 @@ While !Eof() .and. M0_CODIGO == cEmpAnt .and. IIf( lFWCodFil, FWGETCODFILIAL, SM
 				SE1->E1_NFELETR  < mv_par07 .OR. SE1->E1_NFELETR	> mv_par08 .OR. ;
 				SE1->E1_VENCREA < mv_par09 .OR. SE1->E1_VENCREA > mv_par10 .OR. ;
 				SE1->E1_EMISSAO < mv_par13 .OR. SE1->E1_EMISSAO > mv_par14 .OR. ;
-				!&(U_fr139IndR())
+				!&(U_Xfr139IndR())
 				dbSkip()
 				Loop
 			Endif
@@ -502,7 +502,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function fr139IndR()
+User Function Xfr139IndR()
 Local cString
 
 cString := 'E1_FILIAL=="'+xFilial("SE1")+'".And.'

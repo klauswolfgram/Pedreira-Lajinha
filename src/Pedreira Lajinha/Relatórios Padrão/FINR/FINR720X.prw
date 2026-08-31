@@ -415,7 +415,7 @@ For nCont := 1 To Len(aSelFil) Step 1
 
 	//Gestão Corporativa - Fim
 
-	Processa( { || U_Fin720Cria(@cArqTmp,,,,,,,.T.,oSection1:GetAdvplExp("SED"))}, "Criando arquivo temporário de trabalho" )
+	Processa( { || U_XFin720Cria(@cArqTmp,,,,,,,.T.,oSection1:GetAdvplExp("SED"))}, "Criando arquivo temporário de trabalho" )
 
 	// Imprime o relat¢rio a partir do arquivo tempor rio
 	dbSelectArea("cArqTmp")
@@ -741,7 +741,7 @@ Return
 /*/{Protheus.doc} FR720ChecF
 Filtra o arquivo A Receber para analisar o "A Realizar"
 
-@sample		cQuery +=   U_FR720ChecF()
+@sample		cQuery +=   U_XFR720ChecF()
 @return		cFiltro, Filtro para ser aplicado na tabela SE1
 @author 	Daniel Batori
 @since		04/09/1994
@@ -749,7 +749,7 @@ Filtra o arquivo A Receber para analisar o "A Realizar"
 /*/
 //-----------------------------------------------------------------------------------------------------
 
-User Function FR720ChecF()
+User Function XFR720ChecF()
 Local cFiltro	:= 'E1_FILIAL="'+xFilial("SE1")+'" .AND. '
 Local cDtAcum	:= dTos( ctod("01/01/" + str( year( MV_PAR08 ), 4 ), "ddmmyy" ) )
 Local cDtRefIni	:= dTos( FirstDay( MV_PAR08 ) )
@@ -799,7 +799,7 @@ Return cFiltro
 /*/{Protheus.doc} FR721ChecF
 Filtra o arquivo A Receber para analisar o "A Realizar"
 
-@sample		cQuery +=   U_FR721ChecF()
+@sample		cQuery +=   U_XFR721ChecF()
 @return		cFiltro, Filtro para ser aplicado na tabela SE2
 @author 	Daniel Batori
 @since		04/09/1994
@@ -807,7 +807,7 @@ Filtra o arquivo A Receber para analisar o "A Realizar"
 /*/
 //-----------------------------------------------------------------------------------------------------
 
-User Function FR721ChecF()
+User Function XFR721ChecF()
 Local cFiltro	:= 'E2_FILIAL="'+xFilial("SE2")+'" .And. '
 Local cDtAcum	:= dTos( ctod( "01/01/" + str( year( mv_par08 ), 4 ), "ddmmyy" ) )
 Local cDtRefIni	:= dTos( FirstDay( mv_par08 ) )
@@ -858,7 +858,7 @@ Return cFiltro
 /*/{Protheus.doc} FR722ChecF
 Filtra o arquivo de Movimenta‡„o Banc ria para analisar o Realizado.
 
-@sample		IndRegua( "SE5", cIndex3, cChave, , U_FR722ChecF(), STR0008 ) 
+@sample		IndRegua( "SE5", cIndex3, cChave, , U_XFR722ChecF(), STR0008 ) 
 @return		cFiltro, Filtro para ser aplicado na tabela SE5
 @author 	Vinicius Barreira
 @since		04/09/1994
@@ -866,7 +866,7 @@ Filtra o arquivo de Movimenta‡„o Banc ria para analisar o Realizado.
 /*/
 //-----------------------------------------------------------------------------------------------------
 
-User Function FR722ChecF()
+User Function XFR722ChecF()
 
 Local cFiltro	:= ""
 
@@ -990,7 +990,7 @@ Return nValOrcado
 /*/{Protheus.doc} Fin720Cria
 Retorna o orcamento registrado para a Natureza no Mes.
 
-@sample		...{ || U_Fin720Cria( @cArqTmp, @cIndex1, @cIndex2, @cIndex3, , , , .T., oSection1:GetAdvplExp("SED") ) }...
+@sample		...{ || U_XFin720Cria( @cArqTmp, @cIndex1, @cIndex2, @cIndex3, , , , .T., oSection1:GetAdvplExp("SED") ) }...
 @param		cArqTmp, Nome do Arquivo temporario a ser criado
 @param		cIndex1, Nome do indice temporario  Contas a Receber
 @param		cIndex2, Nome do indice temporario  Contas a Pagar
@@ -1006,7 +1006,7 @@ Retorna o orcamento registrado para a Natureza no Mes.
 /*/
 //-----------------------------------------------------------------------------------------------------
 
-User Function Fin720Cria(cArqTmp, cIndex1, cIndex2, cIndex3, lRelato, aNiveis, aQuebras, lR4,cFilt,aSelFil)
+User Function XFin720Cria(cArqTmp, cIndex1, cIndex2, cIndex3, lRelato, aNiveis, aQuebras, lR4,cFilt,aSelFil)
 
 Local aTotais	:= {0,0,0,0,0,0,0,0,0,0,0,0}	// Vetor com 12 Totalizadores
 Local nMoedaBco	:= 1, aArrayQ := {}
@@ -1100,7 +1100,7 @@ If cDbMs $ "DB2|MYSQL|POSTGRES|MSSQL|MSSQL7|MSSQL5|INFORMIX|ORACLE"
 Else
 	cQuery += ", "+ RetSqlName("SE1") + " SE1 "
 Endif
-cQuery +=   U_FR720ChecF()
+cQuery +=   U_XFR720ChecF()
 cQuery += " UNION ALL"
 cQuery += " SELECT "
 For ny:= 1 to Len(aStruSED)
@@ -1123,7 +1123,7 @@ If cDbMs $ "DB2|MYSQL|POSTGRES|MSSQL|MSSQL7|MSSQL5|INFORMIX|ORACLE"
 Else
 	cQuery += ", "+ RetSqlName("SE2") + " SE2 "
 Endif
-cQuery +=  U_FR721ChecF()
+cQuery +=  U_XFR721ChecF()
 
 If cDbMs == "INFORMIX" .OR. cDbMs == "ANYWHERE"
 	cQuery += ' ORDER BY 1'
@@ -1302,7 +1302,7 @@ TRB->(dbCloseArea())
 // o realizado.
 dbSelectArea("SE5")
 dbSetOrder(4) // Ordem por natureza
-cFiltro	:= U_FR722ChecF()
+cFiltro	:= U_XFR722ChecF()
 nTregs:= SE5->(Reccount())
 If lRelato .And. !lR4
 	SetRegua(nTregs)

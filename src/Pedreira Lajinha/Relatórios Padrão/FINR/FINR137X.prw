@@ -820,7 +820,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function TitPrinc(FILIAL,PREFIXO,NUMERO,PARCELA,TIPO,AliasSE1,aVendedor,nIndexSE5,cAliasQry)	
+User Function XTitPrinc(FILIAL,PREFIXO,NUMERO,PARCELA,TIPO,AliasSE1,aVendedor,nIndexSE5,cAliasQry)	
 	Local aVends As Array
 	Local aComis As Array
 	Local aBase As Array
@@ -1050,7 +1050,7 @@ Return
 Static Function Vendedor137(cAliasSe1,nIndexSE5,cFilSe1)
 	Local aAreaSe1 := GetArea()
 	Local aVendedor	:= {{},{},{},{}}
-	U_TitPrinc(cFilSe1,(cAliasSe1)->E1_PREFIXO,(cAliasSe1)->E1_NUM,(cAliasSe1)->E1_PARCELA,(cAliasSe1)->E1_TIPO,"__SE1",@aVendedor,nIndexSE5,cAliasSe1)
+	U_XTitPrinc(cFilSe1,(cAliasSe1)->E1_PREFIXO,(cAliasSe1)->E1_NUM,(cAliasSe1)->E1_PARCELA,(cAliasSe1)->E1_TIPO,"__SE1",@aVendedor,nIndexSE5,cAliasSe1)
 	RestArea(aAreaSe1)
 Return aVendedor
 

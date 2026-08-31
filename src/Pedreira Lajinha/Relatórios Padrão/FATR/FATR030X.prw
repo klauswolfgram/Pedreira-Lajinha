@@ -29,7 +29,7 @@ If TRepInUse()
 Else
 	aPDFields := {"A1_NOME"}
 	FATPDLoad(Nil,Nil,aPDFields)	
-	U_FATR030R3()
+	U_XFATR030R3()
 	FATPDUnload() 
 EndIf
 
@@ -543,7 +543,7 @@ Return cTxtStat
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function FATR030R3()
+User Function XFATR030R3()
 
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 //³Define Variaveis                                                        ³

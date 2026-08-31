@@ -39,7 +39,7 @@ If lRetMsg
 		oReport:= ReportDef()
 		oReport:PrintDialog()
 	Else
-		U_MATR840R3()
+		U_XMATR840R3()
 	EndIf
 EndIf
 
@@ -347,7 +347,7 @@ Return NIL
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function MATR840R3()
+User Function XMATR840R3()
 LOCAL titulo := STR0001	//"Relacao das Operacoes por Produto"
 LOCAL cString:="SG2"
 LOCAL wnrel:="MATR840"

@@ -243,7 +243,7 @@ __oFinr131:AddIndex("1",{"CODIGO","LOJA","CLIENTE","EMISSAO"})
 //Criando a Tabela Temporaria
 __oFinr131:Create()
 
-Processa({|lEnd| U_SldClieArg(aReturn[7],.F.,nMoeda,nOutrasMoedas)},,OemToAnsi("Preparando Transit¢rio..."))
+Processa({|lEnd| U_XSldClieArg(aReturn[7],.F.,nMoeda,nOutrasMoedas)},,OemToAnsi("Preparando Transit¢rio..."))
 
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 //³ Inicia rotina de impressao                                   ³
@@ -480,7 +480,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function SldClieArg(cFilterUser,lRecibo)
+User Function XSldClieArg(cFilterUser,lRecibo)
 LOCAL nDebito := 0.00
 LOCAL nCredito := 0.00
 

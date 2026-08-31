@@ -48,7 +48,7 @@ Private xUsrName := Nil
 Private	oHash 	 := Nil 
 
 //Carrega os usuários do sistema para ser utilizado posteriormente nas demais funções através do HashMap
-oHash := U_R110Hash()
+oHash := U_R11XHash()
 
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 //³Para versoes localizadas em TReport R4 e usado o MATR110, a chamada e       ³
@@ -69,7 +69,7 @@ If lTRepInUse
 	oReport:= ReportDef(nReg, nOpcx)
 	oReport:PrintDialog()
 Else
-	U_MATR110R3( cAlias, nReg, nOpcx )
+	U_XMATR110R3( cAlias, nReg, nOpcx )
 EndIf
 
 Return
@@ -139,7 +139,7 @@ If Type("cFilSM4") == "U"
 Endif
 
 If Type("oHash") == "U"
-	oHash		:= U_R110Hash()
+	oHash		:= U_R11XHash()
 EndIf 
 
 //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
@@ -413,7 +413,7 @@ If Type("cFilSM4") == "U"
 Endif
 
 If Type("oHash") == "U"
-	oHash		:= U_R110Hash()
+	oHash		:= U_R11XHash()
 EndIf 
 
 dbSelectArea("SAJ")
@@ -920,9 +920,9 @@ While !oReport:Cancel() .And. !SC7->(Eof()) .And. SC7->C7_FILIAL == cFilSC7 .And
 				nQtdLinhas += Ceiling(Len(aAux1[nX]) / 65)
 			Next nX			
 			If nQtdLinhas <= 8
-				U_R110cObs(aAux1, 65)
+				U_XR110cObs(aAux1, 65)
 			Else
-				U_R110cObs(aAux1, 40)
+				U_XR110cObs(aAux1, 40)
 			EndIf			
 		Else
 			cObs01:= Substr(cObs01,1,IIf(Len(cObs01)<65,Len(cObs01),65))
@@ -1324,7 +1324,7 @@ If Type("cFilSM4") == "U"
 Endif
 
 If Type("oHash") == "U"
-	oHash		:= U_R110Hash()
+	oHash		:= U_R11XHash()
 EndIf 
 
 TRPosition():New(oSection1,"SA2",1,{ || cFilSA2 + SC7->C7_FORNECE + SC7->C7_LOJA })
@@ -1471,7 +1471,7 @@ Return
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function MATR110R3(cAlias,nReg,nOpcx)
+User Function XMATR110R3(cAlias,nReg,nOpcx)
 
 LOCAL wnrel		:= "MATR110"
 LOCAL cDesc1	:= STR0001	//"Emissao dos pedidos de compras ou autorizacoes de entrega"
@@ -3433,12 +3433,12 @@ Static Function R110ChkPerg()
 	Local lPcHabPer := SuperGetMv("MV_PCHABPG", .F., .F.)
 	
 	If lPcHabPer
-		mv_par05 := U_ChkPergUs(cUserId,"MTR110","05",mv_par05)
-		mv_par08 := U_ChkPergUs(cUserId,"MTR110","08",mv_par08)
-		mv_par09 := U_ChkPergUs(cUserId,"MTR110","09",mv_par09)
-		mv_par10 := U_ChkPergUs(cUserId,"MTR110","10",mv_par10)
-		mv_par11 := U_ChkPergUs(cUserId,"MTR110","11",mv_par11)
-		mv_par14 := U_ChkPergUs(cUserId,"MTR110","14",mv_par14)
+		mv_par05 := U_XChkPergUs(cUserId,"MTR110","05",mv_par05)
+		mv_par08 := U_XChkPergUs(cUserId,"MTR110","08",mv_par08)
+		mv_par09 := U_XChkPergUs(cUserId,"MTR110","09",mv_par09)
+		mv_par10 := U_XChkPergUs(cUserId,"MTR110","10",mv_par10)
+		mv_par11 := U_XChkPergUs(cUserId,"MTR110","11",mv_par11)
+		mv_par14 := U_XChkPergUs(cUserId,"MTR110","14",mv_par14)
 	Else
 		mv_par05 := 2
 		mv_par08 := SC7->C7_TIPO
@@ -3455,7 +3455,7 @@ Função ChkPergUs
 Autor  Nereu Humberto Junior 
 Data 21/09/07
 Descrição FFuncao para buscar as perguntas que o usuario nao pode alterar para impressao de relatorios direto do browse
-Sintaxe   xVar := U_ChkPergUs(cUserId,cGrupo,cSeq,xDefault)
+Sintaxe   xVar := U_XChkPergUs(cUserId,cGrupo,cSeq,xDefault)
 Parametros cUserId 	: Id do usuario
            cGrupo 	: Grupo de perguntas
            cSeq 	 	: Numero da sequencia da pergunta
@@ -3463,7 +3463,7 @@ Parametros cUserId 	: Id do usuario
  Uso       MatR110
  Versão 2: Vitor Pires	25/10/2019
 /*/
-User Function ChkPergUs(cUserId,cGrupo,cSeq,xDefault)
+User Function XChkPergUs(cUserId,cGrupo,cSeq,xDefault)
 
 Local xRet   := Nil
 Local cParam := "MV_PAR"+cSeq
@@ -3644,7 +3644,7 @@ Return cBitmap
 @since 09/05/2018
 @version 1.0
 /*/
-User Function R110cObs(aAux1, nTamLinha)	
+User Function XR110cObs(aAux1, nTamLinha)	
 	Local cVar
 	Local nObs := 1
 	Local nTam := 0
@@ -3664,7 +3664,7 @@ User Function R110cObs(aAux1, nTamLinha)
 	Next nY	
 Return Nil
 
-/*/{Protheus.doc} R110Hash
+/*/{Protheus.doc} R11XHash
 //Carga de usuários do sistema para objeto HashMap
 @Return oHash Objeto 		
 
@@ -3672,7 +3672,7 @@ Return Nil
 @since 19/10/2022
 @version 1.0
 /*/
-User Function R110Hash()
+User Function R11XHash()
 	Local aAllusers  := FWSFALLUSERS()
 	Local nM 		 := 0 
 	 	

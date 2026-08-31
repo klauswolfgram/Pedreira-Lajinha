@@ -33,7 +33,7 @@ If TRepInUse()
 	oReport:= ReportDef()
 	oReport:PrintDialog()
 Else
-	U_MATR855R3()
+	U_XMATR855R3()
 EndIf
 
 Return NIL
@@ -107,8 +107,8 @@ oSecSHC:SetTotalInLine(.F.)
 TRCell():New(oSecSHC,'HB_CC'    	,'SHB',/*Titulo*/,/*Picture*/,/*Tamanho*/,/*lPixel*/,/*{|| code-block de impressao }*/)
 TRCell():New(oSecSHC,'HB_COD'	  	,'SHB',/*Titulo*/,/*Picture*/,/*Tamanho*/,/*lPixel*/,/*{|| code-block de impressao }*/)
 TRCell():New(oSecSHC,'HB_NOME'  	,'SHB',/*Titulo*/,/*Picture*/, 24        ,/*lPixel*/,/*{|| code-block de impressao }*/)
-TRCell():New(oSecSHC,'HB_USO'   	,'SHB',/*Titulo*/, ''        ,/*Tamanho*/,/*lPixel*/, {|| U_R855Time( (cQrySHB)->HB_USO  , cTipoTemp ) })
-TRCell():New(oSecSHC,'HB_UTEIS'  	,'SHB',/*Titulo*/, ''        ,/*Tamanho*/,/*lPixel*/, {|| U_R855Time( (cQrySHB)->HB_UTEIS, cTipoTemp ) })
+TRCell():New(oSecSHC,'HB_USO'   	,'SHB',/*Titulo*/, ''        ,/*Tamanho*/,/*lPixel*/, {|| U_XR855Time( (cQrySHB)->HB_USO  , cTipoTemp ) })
+TRCell():New(oSecSHC,'HB_UTEIS'  	,'SHB',/*Titulo*/, ''        ,/*Tamanho*/,/*lPixel*/, {|| U_XR855Time( (cQrySHB)->HB_UTEIS, cTipoTemp ) })
 TRCell():New(oSecSHC,'PERCENTUAL'  	,'SHB',STR0011   , ''        ,/*Tamanho*/,/*lPixel*/, {|| Transform((((cQrySHB)->HB_USO/(cQrySHB)->HB_UTEIS)*100),"@E 999.99") })
 
 Return(oReport)
@@ -200,8 +200,8 @@ While !oReport:Cancel() .And. !(cQrySHB)->(Eof())
 		//³Imprime os Totais dos Centros de Custos³
 		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
 		oReport:PrintText(STR0010+"  "+cCCustoAnt)
-		oReport:PrintText(STR0012+"  "+U_R855Time(ntotutiliz,cTipoTemp))
-		oReport:PrintText(STR0013+"  "+U_R855Time(nTotUteis ,cTipoTemp))
+		oReport:PrintText(STR0012+"  "+U_XR855Time(ntotutiliz,cTipoTemp))
+		oReport:PrintText(STR0013+"  "+U_XR855Time(nTotUteis ,cTipoTemp))
 		oReport:PrintText(STR0014+" "+Transform(((nTotUtiliz/nTotUteis)*100),"@E 999.99"))
 	IF !(cQrySHB)->(Eof()) // Nao Imprime linha da quebra se for ultimo registro
 		oReport:SkipLine()
@@ -238,7 +238,7 @@ Return NIL
 ±±ÀÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 */
-User Function MATR855R3()
+User Function XMATR855R3()
 Local titulo 		:= STR0001	//"Carga Acumulativa - Sintetica"
 Local cString		:= "SHB"
 Local wnrel			:="MATR855"
@@ -429,7 +429,7 @@ Return NIL
 ±±ºDescri‡„o ³ Converte o Hora Centesimal para Hora Normal no formato     º±±
 ±±º          ³ '@R 99999:99'                                              º±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe   ³ U_R855Time(ExpN1,ExpN2,ExpC1)                                ³±±
+±±³Sintaxe   ³ U_XR855Time(ExpN1,ExpN2,ExpC1)                                ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Parametros³ ExpN1 = Tempo no formato centesimal                        ³±±
 ±±³          ³ ExpC1 = Tipo de hora utilizada (MV_TPHR)que devera retorna ³±±
@@ -439,7 +439,7 @@ Return NIL
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function R855Time(nTime,cTipo)
+User Function XR855Time(nTime,cTipo)
 Local nHora,nMinuto,cString, cRet
 If cTipo=="C"
 	cRet := StrZero(nTime,8,2)

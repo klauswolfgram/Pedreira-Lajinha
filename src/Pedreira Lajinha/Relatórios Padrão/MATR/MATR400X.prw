@@ -324,7 +324,7 @@ While Eval(bWhile1)
 			Exit
 		EndIf
 		
-		If (mv_par05 == 1) .And. !U_MR400REV((cAliasSG1)->G1_COD,(cAliasSG1)->G1_REVINI,(cAliasSG1)->G1_REVFIM)
+		If (mv_par05 == 1) .And. !U_MR4X0REV((cAliasSG1)->G1_COD,(cAliasSG1)->G1_REVINI,(cAliasSG1)->G1_REVFIM)
 			(cAliasSG1)->( dbSkip() )
 			Loop
 		EndIf
@@ -404,7 +404,7 @@ dbSeek(xFilial("SG1")+cProduto)
 While !Eof() .And. G1_FILIAL+G1_COMP == xFilial("SG1")+cProduto
 	nReg := Recno()
 	
-	If (mv_par05 == 2) .Or. U_MR400REV(SG1->G1_COD,SG1->G1_REVINI,SG1->G1_REVFIM) 
+	If (mv_par05 == 2) .Or. U_MR4X0REV(SG1->G1_COD,SG1->G1_REVINI,SG1->G1_REVFIM) 
 		If mv_par03 == 1 .Or. (dDataBase >= G1_INI .And. dDataBase <= G1_FIM)
 	       
 			dbSelectArea("SB1")
@@ -613,7 +613,7 @@ While !EOF() .And. B1_FILIAL+B1_COD <= xFilial("SB1")+mv_par02
 
 		SB1->(dbSeek(xFilial("SB1")+SG1->G1_COD))
 
-		If ((dDataBase >= SG1->G1_INI .And. dDataBase <= SG1->G1_FIM) .Or. mv_par03 == 1) .And. (mv_par05==2 .Or. U_MR400REV(SG1->G1_COD,SG1->G1_REVINI,SG1->G1_REVFIM) )
+		If ((dDataBase >= SG1->G1_INI .And. dDataBase <= SG1->G1_FIM) .Or. mv_par03 == 1) .And. (mv_par05==2 .Or. U_MR4X0REV(SG1->G1_COD,SG1->G1_REVINI,SG1->G1_REVFIM) )
 
 			If lImprime
 				@ li,000 PSay cCodComp+"    "+cDescComp+" "+cTipoComp+"  "+cGrupoComp+" "+cUMComp
@@ -699,7 +699,7 @@ dbSeek(xFilial("SG1")+cProduto)
 While !Eof() .And. G1_FILIAL+G1_COMP == xFilial("SG1")+cProduto
 	nReg := Recno()
  
- 	If (mv_par05 == 2) .Or. U_MR400REV(SG1->G1_COD,SG1->G1_REVINI,SG1->G1_REVFIM)
+ 	If (mv_par05 == 2) .Or. U_MR4X0REV(SG1->G1_COD,SG1->G1_REVINI,SG1->G1_REVFIM)
 		If (dDataBase >= G1_INI .And. dDataBase <= G1_FIM) .Or. mv_par03 == 1
 	       
 	        dbSelectArea("SB1")
@@ -742,7 +742,7 @@ Return IIF(nOpc==2,cProd,Nil)
 ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
-±±ºPrograma  ³MR400REV  ºAutor  ³Marcos V. Ferreira  º Data ³  21/10/04   º±±
+±±ºPrograma  ³MR4X0REV  ºAutor  ³Marcos V. Ferreira  º Data ³  21/10/04   º±±
 ±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
 ±±ºDesc.     ³Valida a Revisao Atual do Produto                           º±±
 ±±º          ³                                                            º±±
@@ -752,7 +752,7 @@ Return IIF(nOpc==2,cProd,Nil)
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */               
-User Function MR400REV(cCod,cRevIni,cRevFim)
+User Function MR4X0REV(cCod,cRevIni,cRevFim)
 Local lRet     := .T.
 Local cAlias   := Alias()
 Local aAreaSB1 := SB1->(GetArea())

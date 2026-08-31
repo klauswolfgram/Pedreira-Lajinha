@@ -218,10 +218,10 @@ cRngFilSA2 := GetRngFil( aSelFil, "SA2", .T., @cTmpSA2Fil )
 aAdd(aTmpFil, cTmpSE2Fil)
 
 //Alimenta o arquivo temporário
-U_F158GerTrb()
+U_XF158GerTrb()
 	
 //Totaliza por natureza
-U_F158TotNat()
+U_XF158TotNat()
 	
 oSecTit:Cell("FORNECE"):SetBlock({|| TMPSE2->E2_FORNECE })
 oSecTit:Cell("LOJA"):SetBlock({|| TMPSE2->E2_LOJA })
@@ -336,7 +336,7 @@ Gera o arquivo temporário
 
 /*/
 //------------------------------------------------------------------------------------------
-User Function F158GerTrb()
+User Function XF158GerTrb()
 
 Local aStruct		:= {}
 Local aSaldo		:= {}
@@ -698,7 +698,7 @@ Totaliza as naturezas analíticas nas sintéticas
 
 /*/
 //------------------------------------------------------------------------------------------
-User Function F158TotNat()
+User Function XF158TotNat()
 
 Local aStruct		:= {}
 Local cNatureza	:= ""

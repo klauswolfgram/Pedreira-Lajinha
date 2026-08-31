@@ -284,7 +284,7 @@ If lModComum  // Modelo? Comum/Simples
 				aDarf[nX][5],;
 				aDarf[nX][6],;
 				aDarf[nX][7]})
-			U_GInfDARF(aDarf[nX][9], aDarf[nX][3], aDarf[nX][1], nOpc, aDarf[nX][10], SM0->M0_CGC, aDarf[nX][2])
+			U_XGInfDARF(aDarf[nX][9], aDarf[nX][3], aDarf[nX][1], nOpc, aDarf[nX][10], SM0->M0_CGC, aDarf[nX][2])
 		Endif
 	Next nX
 
@@ -314,7 +314,7 @@ Endif
 
 If !lModComum .or. Len(aDarf) > 0  // Se tem DARF a imprimir.
 	IF len(aInfo) > 0 .and. aInfo[1, 7] > nVlmin  // E pelo menos um atingiu o valor mínimo para ser impresso.
-		U_PrtDarf(aInfo, aPergRet)
+		U_XPrtDarf(aInfo, aPergRet)
 	Else
 		Aviso(STR0034 + cFilAnt + " " + STR0002, STR0035, {STR0004}) //"Filial : "###"Mensagem"###"DARF não pode ser gerada com valor igual ou inferior ao minimo definido no parâmetro MV_VLRETIR "###"Ok"
 	Endif
@@ -335,7 +335,7 @@ Return(.T.)
 ±±³Descri‡…o ³ Impressao do formulario DARF grafico conforme layout da SRF³±±
 ±±³          ³                                                            ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe   ³ U_PrtDarf(aInfo)                                             ³±±
+±±³Sintaxe   ³ U_XPrtDarf(aInfo)                                             ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Retorno   ³ Nenhum                                                     ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
@@ -357,7 +357,7 @@ Return(.T.)
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function  PrtDarf(aInfo,aPergRet)
+User Function  XPrtDarf(aInfo,aPergRet)
 
 Local cBmp 		 := ""
 Local cStartPath := GetSrvProfString("StartPath","")
@@ -819,14 +819,14 @@ Return lAchou
 ±±³Descri‡…o ³ Gravacao as informações de controle da DARF - Tabela FI9   ³±±
 ±±³          ³                                                            ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
-±±³Sintaxe   ³ U_GInfDARF()		                                          ³±±
+±±³Sintaxe   ³ U_XGInfDARF()		                                          ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Retorno   ³ Nenhum                                                     ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function GInfDARF(aRecno, nValorImp, cCodRet, nOpc, aVlr, cCNPJEst, dVenc)
+User Function XGInfDARF(aRecno, nValorImp, cCodRet, nOpc, aVlr, cCNPJEst, dVenc)
 
 Local aFornec :=  {}
 Local cIdDarf := ""

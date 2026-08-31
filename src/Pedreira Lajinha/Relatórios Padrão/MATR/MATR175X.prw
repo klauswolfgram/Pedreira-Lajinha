@@ -296,7 +296,7 @@ While !oReport:Cancel() .And. !(cAliasSD7)->(Eof())
 		oSection2:Cell("D7_NUMERO"):Show()
 	EndIf
 
-	If lSd7Valido := If( (cAliasSD7)->D7_TIPO = 0 , U_ValidaSD7(cAliasSD7,cProduto,cKeyForTot) , .T. )
+	If lSd7Valido := If( (cAliasSD7)->D7_TIPO = 0 , U_VxlidaSD7(cAliasSD7,cProduto,cKeyForTot) , .T. )
 		
 		// Tratamento para imprimir nome do cliente em caso de notas de Devolucao/Beneficiamento
 		If (cAliasSD7)->D7_ORIGLAN == 'CP'
@@ -400,7 +400,7 @@ Return Nil
 ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
-±±³Programa  ³ValidaSD7 ³ Autor ³Alexandre Inacio Lemes ³Data  ³28/06/2006³±±
+±±³Programa  ³VxlidaSD7 ³ Autor ³Alexandre Inacio Lemes ³Data  ³28/06/2006³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
 ±±³Descri‡…o ³Relacao das Baixas do Controle de Qualidade                 ³±±
 ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
@@ -413,7 +413,7 @@ Return Nil
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function ValidaSD7(cAliasSD7,cProduto,cKeyForTot)
+User Function VxlidaSD7(cAliasSD7,cProduto,cKeyForTot)
 
 Local aArea	  := GetArea()
 Local lValido :=.F.

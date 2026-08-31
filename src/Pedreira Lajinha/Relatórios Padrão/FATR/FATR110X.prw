@@ -108,7 +108,7 @@ If	lContinua
 					If	aEscopoPrj[nLeE,6] <> "001"
 				
 						If	nHorasSN == 1 
-							cQtdCalc := U_R110CalcQtd( aEscopoPrj[nLeE,4], aEscopoPrj[nLeE,10], aEscopoPrj )
+							cQtdCalc := U_XR110CalcQtd( aEscopoPrj[nLeE,4], aEscopoPrj[nLeE,10], aEscopoPrj )
 						Endif 
 				
 						Aadd(aPrepAcols,{aEscopoPrj[nLeE,4],aEscopoPrj[nLeE,7],If(nHorasSN==1,cQtdCalc:=StrTran(cQtdCalc,".",",") ,"") })
@@ -214,7 +214,7 @@ For nLePrj:=1 To Len(aEscopoPrj)
 		Li ++
 	Endif
 	
-	cQtdCalc := U_R110CalcQtd( aEscopoPrj[nLePrj,4], aEscopoPrj[nLePrj,10], aEscopoPrj )
+	cQtdCalc := U_XR110CalcQtd( aEscopoPrj[nLePrj,4], aEscopoPrj[nLePrj,10], aEscopoPrj )
 	
 	If	aEscopoPrj[nLePrj,6] <> "001"
 		@ Li, If( Len( AllTrim( aEscopoPrj[nLePrj,4] ) ) > 0, Len( AllTrim( aEscopoPrj[nLePrj,4] ) ) + 5, 01 ) PSay aEscopoPrj[nLePrj,7] + Space(15 - If( Len( AllTrim( aEscopoPrj[nLePrj,4] ) ) > 0, Len( AllTrim( aEscopoPrj[nLePrj,4] ) ) + 5, 01 )) + If( Len( AllTrim( aEscopoPrj[nLePrj,4] ) ) > 0, If( nHorasSN == 1, Space( 5 ) + cQtdCalc + ' horas', '' ), '' )
@@ -253,7 +253,7 @@ Return( Nil )
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 */
-User Function R110CalcQtd(cEDTPos, nQtdPos, aEscopoPrj)
+User Function XR110CalcQtd(cEDTPos, nQtdPos, aEscopoPrj)
 
 Local aArea 	:= GetArea()
 Local nLe		:= 1
