@@ -292,10 +292,10 @@ Static Function ReportPrint(oReport)
 	EndIf
 
 	//Alimenta o arquivo temporário
-	U_XF198GerTrb(@aSelFil)
+	U_XFGerTrb(@aSelFil)
 
 	//Totaliza por natureza
-	U_XF198TotNat()
+	U_XFTotNat()
 
 	//imprime a lista de filiais selecionadas para o relatorio
 	If nSelFil > 1 .And. !((cTMPSE5198)->(Eof()))
@@ -394,7 +394,7 @@ Static Function ReportPrint(oReport)
 					oSecTot:Cell("TITULO"):SetValue( STR0012 + MascNat( cCodNat,,,"") + " " + cDscNat ) //TOTAL DA NATUREZA ANALÍTICA
 					oSecTot:PrintLine()
 					oSecTot:Finish()
-					U_XF198IncTot(oReport, cCodNat, "aTotais" )
+					U_XFIncTot(oReport, cCodNat, "aTotais" )
 					oSecTit:Init()
 				EndIf
 			EndIf
@@ -415,7 +415,7 @@ Static Function ReportPrint(oReport)
 			oSecTot:Cell("TITULO"):SetValue( STR0012 + MascNat( cCodNat,,,"") + " " + cDscNat ) //TOTAL DA NATUREZA ANALÍTICA
 			oSecTot:PrintLine()
 			oSecTot:Finish()
-			U_XF198IncTot(oReport, cCodNat, "aTotais" )
+			U_XFIncTot(oReport, cCodNat, "aTotais" )
 		EndIf
 
 		dbSelectArea(cTMPSED198)
@@ -428,7 +428,7 @@ Static Function ReportPrint(oReport)
 					oSecTot:Cell("TITULO"):SetValue( STR0013 + MascNat( (cTMPSED198)->NATUREZA,,,"") + " " + (cTMPSED198)->DESCNAT ) //TOTAL DA NATUREZA SINTÉTICA
 					oSecTot:PrintLine()
 					oSecTot:Finish()
-					U_XF198IncTot( oReport, (cTMPSED198)->NATUREZA, "aTotSint")
+					U_XFIncTot( oReport, (cTMPSED198)->NATUREZA, "aTotSint")
 					oReport:IncMeter()
 				Else
 					Reclock(cTMPSED198,.F.)
@@ -469,7 +469,7 @@ Gera o arquivo temporário
 
 /*/
 //------------------------------------------------------------------------------------------
-User Function XF198GerTrb(aSelFil as Array)
+User Function XFGerTrb(aSelFil as Array)
 	Local aAux			as Array
 	Local aStruct		as Array
 	Local aValores		as Array
@@ -961,7 +961,7 @@ User Function XF198GerTrb(aSelFil as Array)
 			EndIf
 
 			//Recupera os valores do movimento
-			aValores := U_XF198TotVal(cAliasQry, cCarteira, @oRatSev, @oQryFk1, @oQryFk2, lAchouSE1, lAchouSE2)
+			aValores := U_XFTotVal(cAliasQry, cCarteira, @oRatSev, @oQryFk1, @oQryFk2, lAchouSE1, lAchouSE2)
 
 			/*aValores
 			[x][1] = Natureza, [x][2] = Valor Original, [x][3] = Juros/Multa, [x][4] = Correção, [x][5] = Desconto, [x][6] = Abatimentos,
@@ -1401,7 +1401,7 @@ Totaliza as naturezas analíticas nas sintéticas
 
 /*/
 //--------------------------------
-User Function XF198TotNat()
+User Function XFTotNat()
 	Local aAux			:= {}
 	Local aStruct		:= {}
 	Local cNatureza		:= ""
@@ -1591,7 +1591,7 @@ User Function XF198TotNat()
 
 	(cAliasQry1)->(dbCloseArea())
 
-	U_XF198TotSint() //Monta os totalizadores por natureza sintética
+	U_XFTotSint() //Monta os totalizadores por natureza sintética
 Return
 
 /*/{Protheus.doc} F198TotVal
@@ -1607,7 +1607,7 @@ mais tabelas
 @param cCarteira 	- Carteira
 @return aValores 	- Valores totalizados do movimento
 /*/
-User Function XF198TotVal(cAliasQry, cCarteira, oRatSev, oQryFk1, oQryFk2, lAchouSE1, lAchouSE2)
+User Function XFTotVal(cAliasQry, cCarteira, oRatSev, oQryFk1, oQryFk2, lAchouSE1, lAchouSE2)
 	Local aAreaSE1		:= {}
 	Local aDados		:= {}
 	Local aValMov		:= {}
@@ -1940,7 +1940,7 @@ Totaliza os movimentos para as naturezas sintéticas
 
 /*/
 //------------------------------------------------------------------------------------------
-User Function XF198TotSint()
+User Function XFTotSint()
 	Local nX			:= 0
 	Local nY			:= 0
 	Local cNatureza 	:= ""
@@ -1987,7 +1987,7 @@ Impressão de totalizadores
 
 /*/
 //------------------------------------------------------------------------------------------
-User Function XF198IncTot(oReport,cNatureza,cTotaliz)
+User Function XFIncTot(oReport,cNatureza,cTotaliz)
 	Local aTotalNat	:= {}
 	Local nX		:= 0
 	Local nPosNat	:= 0

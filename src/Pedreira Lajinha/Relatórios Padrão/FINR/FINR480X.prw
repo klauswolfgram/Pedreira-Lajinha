@@ -460,12 +460,12 @@ While !SEF->(Eof()) .and. SEF->EF_FILIAL == xFilial("SEF") .and. &cCond1
 	Endif
 
 	If cPaisLoc ==	"BRA"
-		If !U_XImpCheq(mv_par01,mv_par02,mv_par03,.F.,xFilial("SE5"),mv_par11,cMunic,aDriver)
+		If !U_xImp(mv_par01,mv_par02,mv_par03,.F.,xFilial("SE5"),mv_par11,cMunic,aDriver)
 			lMostraMsg 	:= .F.
 			Exit
 		Endif
 	Else
-		If !U_XImpCheqLoc(mv_par01,mv_par02,mv_par03,.F.,xFilial("SE5"),IIf(cPaisLoc == "ARG",aCheques,Nil),lChInm)
+		If !U_xImpLoc(mv_par01,mv_par02,mv_par03,.F.,xFilial("SE5"),IIf(cPaisLoc == "ARG",aCheques,Nil),lChInm)
 			lMostraMsg := .F.
 			Exit
 		Endif
@@ -494,7 +494,7 @@ Imprime um determinado cheque
 @since     09/07/1992
 //------------------------------------------------------------------------------------------
 /*/
-User Function XImpCheq(cBanco,cAgencia,cConta,lMovBco,cFilAtual,nLayOut,cMunic,aDriver)
+User Function xImp(cBanco,cAgencia,cConta,lMovBco,cFilAtual,nLayOut,cMunic,aDriver)
 Local lRet		:=	.F.
 Local nLinLoc
 Local nColLoc
@@ -1658,7 +1658,7 @@ Imprime um determinado cheque (Localizacoes)
 @since     15/06/2000
 //------------------------------------------------------------------------------------------
 /*/
-User Function XImpCheqLoc(cBanco,cAgencia,cConta,lMovBco,cFilAtual,aCheques,lChInm)
+User Function xImpLoc(cBanco,cAgencia,cConta,lMovBco,cFilAtual,aCheques,lChInm)
 Local cSeqFRF
 Local lRet			:=	.F.
 LOCAL cValor

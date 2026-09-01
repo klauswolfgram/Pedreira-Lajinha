@@ -24,7 +24,7 @@ Static lLGPD	 	:= FindFunction("SuprLGPD") .And. SuprLGPD()
 ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
 ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
 /*/
-User Function Matr150(cNumCota)
+User Function Matr150X(cNumCota)
 
 Local oReport
 

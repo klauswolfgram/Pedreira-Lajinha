@@ -72,7 +72,7 @@ Static Function Imprimir(cPlaca,cIdCli,cItem,nTara,nPesoB,nPesoL,nVol,cMotorista
     oPrint:startPage()
 
     IF cFilAnt = '0101'
-        oPrint:say(nLin,nCol,'PEDREIRA LAJINHA LTDA', font(,,.T.,)); nLin += (nAdd * 2)
+        oPrint:say(nLin,nCol,'LASTTRO MIRACAO LTDA', font(,,.T.,)); nLin += (nAdd * 2)
     Else
         oPrint:say(nLin,nCol,'WR ENGENHARIA', font(,,.T.,)); nLin += (nAdd * 2)
     EndIF
