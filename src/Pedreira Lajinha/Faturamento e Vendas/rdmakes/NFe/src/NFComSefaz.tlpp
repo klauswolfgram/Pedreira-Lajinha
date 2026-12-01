@@ -59,12 +59,14 @@ class NFComSefaz
     private data oInfNFComSupl          as json
     private data oNfTciIntg
     private data oXmlRefTri
+    private data oGCompraGov
 
     //propriedades auxiliares
     public  data cChaveNFCom            as character
     private data nVProdItem             as Numeric
     private data vItem                  as Numeric
     private data nVProd                 as Numeric
+    private data nPRedutor              as Numeric
     private data cXML                   as character
     private data cNota                  as character
     private data cSerie                 as character
@@ -81,6 +83,7 @@ class NFComSefaz
     private data cNFOri                 as character
     private data cSerOri                as character
     private data oMessageCfg            as json
+    private data cOrigTpOper            as character
 
     //Metodos publicos
     public method new() constructor
@@ -110,6 +113,7 @@ class NFComSefaz
     private method procGFidelidade()
     private method procGFat()
     private method procGFatCentral()
+    private method procGCompraGov()
     private method procAutXML()
     private method procInfAdic()
 
@@ -138,6 +142,7 @@ class NFComSefaz
     private method printGFatCentral()   as character
     private method printAutXML()        as character
     private method printInfAdic()       as character
+    private method printGCompraGov()    as character
     private method printGRespTec()      as character
     private method printInfNFComSupl()  as character
 
@@ -152,6 +157,11 @@ class NFComSefaz
     private method GetCodPais()         as array
     private method ValidCNPJ()          as logical
     private method procMensageriaCfgDet()
+    private method getTpEnteGov()       as character
+    private method getTpOperGov()       as character
+    private method GetRegRTC()          as character
+    private method getRefDFeAnt()       as array
+    private method getPRedutor()        as numeric
 
 endClass
 
@@ -182,6 +192,8 @@ method new(aNota) class NFComSefaz
     self:oInfNFComSupl  := jsonObject():New()
     self:oNfTciIntg		:= nil //opcional
     self:oXmlRefTri		:= nil //opcional
+    self:oMessageCfg    := nil //opcional
+    self:oGCompraGov    := nil //opcional
     self:defUF()
 
     self:cChaveNFCom    := ""
@@ -197,6 +209,8 @@ method new(aNota) class NFComSefaz
     self:nVProdItem     := 0
     self:vItem          := 0
     self:nVProd         := 0
+    self:nPRedutor      := 0
+    self:cOrigTpOper    := ""
 
     if self:cTipoNF == "0"
         self:cTipoNF := "E"
@@ -232,6 +246,7 @@ method destroy() class NFComSefaz
     self:oNfTciIntg		:= fwFreeObj(self:oNfTciIntg)
     self:oXmlRefTri		:= fwFreeObj(self:oXmlRefTri)
     self:oMessageCfg    := fwFreeObj(self:oMessageCfg)
+    self:oGCompraGov    := fwFreeObj(self:oGCompraGov)
     self:oIde           := Nil
     self:oEmit          := Nil
     self:oDest          := Nil
@@ -249,6 +264,7 @@ method destroy() class NFComSefaz
     self:oInfNFComSupl  := Nil
     self:oNfTciIntg		:= Nil
     self:oXmlRefTri		:= Nil
+    self:oGCompraGov    := Nil
     self:aUF            := fwFreeArray(self:aUF)
     self:cChaveNFCom    := ""
     self:cNota          := ""
@@ -261,7 +277,171 @@ method destroy() class NFComSefaz
     self:nVProdItem     := 0
     self:vItem          := 0
     self:nVProd         := 0
+    self:nPRedutor      := 0
+    self:cOrigTpOper    := ""
 return nil
+
+/*/{Protheus.doc} NFComSefaz::getTpEnteGov
+FunÁ„o para buscar o campo AI0_ENTGOV (Entidades Governamentais) 
+
+@return cRetorno    Codigo do cadastro de clientes, utilizado para identificar se o cliente È uma entidade governamental.
+
+@author Felipe Duarte Luna
+@since 06/10/2026
+@version 12.1.2510
+@return character, tipo de ente governamental (1-6) ou vazio se nùo governamental
+/*/
+method getTpEnteGov() as character class NFComSefaz
+    local cTpEnteGov as character
+    
+    cTpEnteGov := Alltrim(GetAdvFVal("AI0", "AI0_ENTGOV", xFilial("AI0") + self:cCliFor + self:cLoja, 1, ""))
+    
+return cTpEnteGov
+
+/*/{Protheus.doc} NFComSefaz::getTpOperGov
+Coleta o tipo de operaÁ„o governamental (tpOperGov):
+1. Campo configurado em MV_TPOPER (quando preenchido, campo existe e tem conte˙do)
+2. Campo F2_GOVOPER (quando campo existe e tem conte˙do)
+
+@return character, tipo de operaÁ„o governamental (1-4) ou vazio se n„o disponÌvel
+
+@author Felipe Duarte Luna
+@since 06/10/2026
+@version 12.1.2510
+/*/
+method getTpOperGov() as character class NFComSefaz
+    Local cTpOperGov := ""   as character
+    Local cCampo     := ""   as character
+    Local cBusca     := ""   as character
+    Local aArea      := {}   as array
+    Local lFoundSC5  := .F.  as logical
+    Local lFoundSF2  := .F.  as logical
+
+    cCampo     := Alltrim(GetNewPar("MV_TPOPER", "")) // Tipo OperaÁ„o(MV_TPOPER) <tpoper> Grupo detalhado para IBS e CBS (Reforma Tribut·ria). DocumentaÁ„o TÈcnica: https://tdn.totvs.com/pages/viewpage.action?pageId=1075514999
+    aArea := GetArea()
+
+    If Empty( self:cSD2pedido )
+        DbSelectArea("SD2")
+        SD2->(dbSetOrder(3)) //D2_FILIAL, D2_DOC, D2_SERIE, D2_CLIENTE, D2_LOJA, D2_COD, D2_ITEM
+        cBusca  := xFilial("SD2") + ::cNota  + ::cSerie  + ::cCliFor + ::cLoja
+        If SD2->(MsSeek(cBusca))
+            self:cSD2pedido := SD2->D2_PEDIDO
+        EndIf
+    Endif
+
+    DbSelectArea("SF2")
+    SF2->(dbSetOrder(1)) //F2_FILIAL, F2_DOC, F2_SERIE, F2_CLIENTE, F2_LOJA, F2_FORMUL, F2_TIPO
+    If SF2->(MsSeek( xFilial("SF2") + ::cNota + ::cSerie + ::cCliFor + ::cLoja ) )
+        lFoundSF2 := .T.
+    EndIf
+
+    If ( lFoundSF2 .And. SF2->(FieldPos("F2_GOVOPER")) > 0 .And. !Empty(SF2->F2_GOVOPER) )  // PRIORIDADE 1: Campo F2_GOVOPER (direto na SF2)
+        cTpOperGov       := Alltrim(SF2->F2_GOVOPER)
+        self:cOrigTpOper := "F2_GOVOPER"
+    Else
+        If !Empty(cCampo) // PRIORIDADE 2: Campo configurado em MV_TPOPER (no pedido SC5)
+            DbSelectArea("SC5")
+            SC5->( dbSetOrder(1) )
+            If !Empty(self:cSD2pedido)
+                lFoundSC5 := SC5->( MsSeek( xFilial("SC5") + self:cSD2pedido ) )
+            EndIf
+            
+            If( lFoundSC5 .And. SC5->(FieldPos(cCampo)) > 0 .And. !Empty( &("SC5->" + cCampo) ) )
+                cTpOperGov       := Alltrim( &("SC5->" + cCampo) )
+                self:cOrigTpOper := "MV_TPOPER:" + cCampo
+            EndIf       
+        EndIf
+    Endif
+
+    RestArea(aArea)
+    
+return cTpOperGov
+
+/*/{Protheus.doc} NFComSefaz::getRefDFeAnt
+Coleta as chaves de acesso de documentos fiscais referenciados (refDFeAnt) da tabela CDD. Atende operacoes governamentais de ressarcimento (tpOperGov = 2) ou substituicao (tpOperGov = 3).
+    - tpOperGov fora de "2|3"
+
+
+@param cTpOperGov, character, tipo de operacao governamental (1-4)
+@return array, lista de chaves de acesso (strings de 44 posicoes) ou array vazio se nao aplicavel
+
+@author Felipe Duarte Luna
+@since 06/10/2026
+@version 12.1.2510
+/*/
+method getRefDFeAnt(cTpOperGov as character) as array class NFComSefaz
+    Local aRet    := {}   as array
+    Local aArea   := {}   as array
+    Local cChvCDD := ""   as character
+
+    Default cTpOperGov := "" 
+    
+    
+    If ( cTpOperGov $ "2|3" ) // tpOperGov ó Apenas 2 ou 3
+        aArea := GetArea()
+        //-----------------------------------------------------------------------------------
+        // - Complemento por Documento Fiscal -> InformaÁıes Complementares -> Documentos Fiscais -> Campo Chave NF-e(CDD_CHVNFE) - Tag <refDFeAnt>
+        //-----------------------------------------------------------------------------------
+        DbSelectArea("CDD")
+        CDD->(DbSetOrder(1)) //CDD_FILIAL + CDD_TPMOV + CDD_DOC + CDD_SERIE + CDD_CLIFOR + CDD_LOJA
+        cChvCDD := xFilial("CDD") + ::cTipoNF + ::cNota  + ::cSerie  + ::cCliFor + ::cLoja
+        If CDD->(DbSeek(cChvCDD))
+            While !CDD->(Eof()) .And. CDD->(CDD_FILIAL + CDD_TPMOV + CDD_DOC + CDD_SERIE + CDD_CLIFOR + CDD_LOJA) == cChvCDD
+                If !Empty(CDD->CDD_CHVNFE)
+                    aAdd(aRet, AllTrim(CDD->CDD_CHVNFE))
+                EndIf
+                CDD->(DbSkip())
+            EndDo
+        EndIf
+
+        CDD->( DbCloseArea() )
+        RestArea(aArea)
+    EndIf
+        
+return aRet
+
+/*/{Protheus.doc} NFComSefaz::getPRedutor
+Coleta o percentual de reducao adicional (pRedutor) a partir dos dados escriturados do configurador de tributos. Le exclusivamente de 
+oDadosIdNf['dados_Id'][cId][cCodRegra]['dados_escriturados']['perc_red_adc'].
+
+@Return Percentual de ReduÁ„o de base Adicional, caso n„o encontre retorne 0.
+
+@author Felipe Duarte Luna
+@since 06/10/2026
+@version 12.1.2510
+/*/
+method getPRedutor( oNfTciIntg as object, cIDTrib as character ) as numeric class NFComSefaz
+    local nPercRedu  := 0   as numeric
+    local oDadosIdNf as object
+    local aIdsTrib   as array
+    local cCodRegra  as character
+    local i          as numeric
+
+    Default oNfTciIntg	:= nil
+	Default cIDTrib		:= ""
+        
+    If oNfTciIntg <> nil .And. !Empty( cIDTrib )
+        
+        oDadosIdNf := self:oNfTciIntg:GetNfDataId() // Obtem dados do configurador de tributos 
+        If oDadosIdNf:HasProperty('dados_Id')
+            aIdsTrib := oDadosIdNf['dados_Id']:GetNames() // Obtem lista de IDs de tributo
+            
+            For i := 1 to len(aIdsTrib)
+                cCodRegra := self:GetRegRTC(oDadosIdNf, aIdsTrib[i])
+                If !empty(cCodRegra)
+                    // Verifica se a propriedade perc_red_adc existe, Regra de AlÌquota -> Campo % ReduÁ„o Adicional de AlÌquota(F28_REDADC)
+                    If oDadosIdNf['dados_Id'][aIdsTrib[i]][cCodRegra]:HasProperty('dados_escriturados')
+                        If oDadosIdNf['dados_Id'][aIdsTrib[i]][cCodRegra]['dados_escriturados']:HasProperty('perc_red_adc')
+                            nPercRedu := oDadosIdNf['dados_Id'][aIdsTrib[i]][cCodRegra]['dados_escriturados']['perc_red_adc']
+                            Exit
+                        Endif
+                    Endif
+                Endif
+            next
+        EndIf
+    Endif 
+                    
+return nPercRedu
 
 /*/{Protheus.doc} NFComSefaz::processXML
 Metodo respons·vel por todo processamento necess·rio para montagem do XML do NFCom
@@ -284,6 +464,7 @@ method processXML() as character class NFComSefaz
     self:procGFidelidade()
     self:procGFat()
     self:procGFatCentral()
+    self:procGCompraGov()
     self:procAutXML()
     self:procInfAdic()
 return self:printXML()
@@ -448,12 +629,15 @@ method printIde() as character class NFComSefaz
     cXML +=    "<finNFCom>" + self:oIde["finNFCom"] + "</finNFCom>"
     cXML +=    "<tpFat>" + self:oIde["tpFat"] + "</tpFat>"
     cXML +=    "<verProc>" + self:oIde["verProc"] + "</verProc>"
-    if self:oIde["indPrePago"] <> nil
+    If self:oIde["indPrePago"] <> nil
         cXML +=    "<indPrePago>" + self:oIde["indPrePago"] + "</indPrePago>"
-    endIf
-    if self:oIde["indCessaoMeiosRede"] <> nil
+    EndIf
+    If self:oIde["indCessaoMeiosRede"] <> nil
         cXML += "<indCessaoMeiosRede>" + self:oIde["indCessaoMeiosRede"] + "</indCessaoMeiosRede>"
-    endIf
+    EndIf
+    If self:oGCompraGov <> Nil
+        cXML += self:printGCompraGov()  // Grupo de compras governamentais <gCompraGov>
+    EndIf
     cXML += "</ide>"
 
 return cXML
@@ -1132,6 +1316,10 @@ method procDet() class NFComSefaz
         EndIf
 
         self:procMensageriaCfgDet(self:oNfTciIntg, cIdTrib, (cAlias)->FT_TIPO) //Mensageria do configurador de tributos
+        
+        If self:nPRedutor == 0
+            self:nPRedutor := self:getPRedutor(self:oNfTciIntg, cIdTrib) // Coleta Tag gCompraGov/pRedutor 
+        EndIf
 
         (cAlias)->(DbSkip())
     EndDo
@@ -2839,6 +3027,39 @@ method procInfAdic() class NFComSefaz
 
 return nil
 
+
+/*/{Protheus.doc} NFComSefaz::procGCompraGov
+Orquestra a coleta do grupo gCompraGov (NT 2025.001): chama getTpEnteGov, getTpOperGov, getPRedutor e getRefDFeAnt na ordem.
+@return nil
+
+@author Felipe Duarte Luna
+@since 06/10/2026
+@version 12.1.2510
+/*/
+method procGCompraGov() class NFComSefaz
+    Local cTpEnteGov  := ""     as character
+    Local cTpOperGov  := ""     as character
+    Local aRefDFeAnt  := {}     as array
+    Local nI          := 0      as numeric
+    
+    cTpEnteGov := self:getTpEnteGov() // Retorna Tipo do Ente na compra governamental
+    cTpOperGov := self:getTpOperGov() // Retorna Tipo de OperaÁ„o governamental
+    
+    If !Empty(cTpEnteGov) .And. (cTpOperGov $ "1|2|3|4")
+
+        aRefDFeAnt := self:getRefDFeAnt(cTpOperGov)     // Retorna chaves dos documentos fiscais referenciados 
+
+        self:oGCompraGov := jsonObject():New()
+        self:oGCompraGov["tpEnteGov"] := cTpEnteGov
+        self:oGCompraGov["tpOperGov"] := cTpOperGov
+        self:oGCompraGov["pRedutor"]  := self:nPRedutor // Obitido no MÈtodo procDet(), InformaÁ„o oriundo do Configurador de Tributos
+        self:oGCompraGov["refDFeAnt"] := {}
+        For nI := 1 To Len(aRefDFeAnt)
+            aAdd(self:oGCompraGov["refDFeAnt"], aRefDFeAnt[nI])
+        Next nI
+    Endif
+    
+return nil
 /*/{Protheus.doc} NFComSefaz::printInfAdic
 Montagem do XML do grupo de TAG <infAdic> - InformaÁıes Adicionais
 @type method
@@ -2860,6 +3081,32 @@ method printInfAdic() as character class NFComSefaz
         endIf
         cXML += "</infAdic>"
     endIf
+return cXML
+
+/*/{Protheus.doc} NFComSefaz::printGCompraGov
+Serializa o grupo gCompraGov (Grupo de Compras Governamentais) no XML da NFCom. Retorna string vazia quando self:oGCompraGov == nil (operaÁ„o n„o governamental).
+@return character, XML com o grupo <gCompraGov> ou string vazia
+
+
+@author Felipe Duarte Luna
+@since 06/10/2026
+@version 12.1.2510
+/*/
+method printGCompraGov() as character class NFComSefaz
+    local cXML      := ""     as character
+    local nI                  as numeric
+    
+    If self:oGCompraGov <> nil
+        cXML := "<gCompraGov>"
+            cXML += "<tpEnteGov>" + AllTrim(self:oGCompraGov["tpEnteGov"]) + "</tpEnteGov>"
+            cXML += "<pRedutor>" + AllTrim(Str(self:oGCompraGov["pRedutor"], 6, 2)) + "</pRedutor>"
+            cXML += "<tpOperGov>" + AllTrim(self:oGCompraGov["tpOperGov"]) + "</tpOperGov>"
+            For nI := 1 To len(self:oGCompraGov["refDFeAnt"])
+                cXML += "<refDFeAnt>" + AllTrim(self:oGCompraGov["refDFeAnt"][nI]) + "</refDFeAnt>"
+            Next  
+        cXML += "</gCompraGov>"
+    EndIf
+    
 return cXML
 
 /*/{Protheus.doc} NFComSefaz::printGRespTec
@@ -3761,3 +4008,34 @@ Static Function RetURLNFCOM( cUF, cAmbiente )
     cRetURL := aURLUF[ AScan( aURLUF, { |x| x[1] == cUF .AND. x[2] == cAmbiente } ) ][3]
 
 Return cRetURL
+
+/*{Protheus.doc} GetRegRTC(oDadosIdNf,cIdTrib)
+Retorna a primeira regra de tributos da reforma tribut·ria encontrada 
+@param cTipoNF, objeto, objeto com os dados dos tributos
+@param cIdTrib, caracter, Id do item para consulta dos impostos\regras que constam no objeto
+@return aCodRegra, caracter, Codigo da regra do tributo referente a RTC
+
+@author Felipe Duarte Luna
+@since 06/10/2026
+@version 12.1.2510
+*/
+method GetRegRTC( oDadosIdNf, cIdTrib ) as character class NFComSefaz
+	Local cCodRegra := ''
+	Local aRegraid := {}
+	Local i := 0
+
+    Default oDadosIdNf	:= nil
+	Default cIdTrib		:= ""
+
+	//Valida se tem tributos validos para consulta de dados
+	if !oDadosIdNf['dados_Id'][cIdTrib]:HasProperty('Aviso')
+		aRegraid := oDadosIdNf['dados_Id'][cIdTrib]:GetNames()
+	endif	
+
+	for i := 1 to len(aRegraId)
+		if oDadosIdNf['dados_Id'][cIdTrib][aRegraId[i]]['codigo_tributo_relacionado'] $ '000060|000061|000062' //Ibs estadual, ibs municipal e cbs federal
+			cCodRegra := aRegraId[i]
+			exit
+		endif
+	next
+return cCodRegra

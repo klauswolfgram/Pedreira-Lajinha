@@ -1,0 +1,1868 @@
+/*
+Me siga no youtube: youtube.com/@KlausWolfgram
+Aprenda sobre Protheus, entre outras tecnologias, de forma prática e de fácil entendimento acessando esse catalogo de cursos na udemy: https://www.udemy.com/user/klaus-wolfgram/
+*/
+
+#INCLUDE "PROTHEUS.CH"
+
+#DEFINE STR0001 "Matricula"
+#DEFINE STR0002 "C.Custo"
+#DEFINE STR0003 "Nome"
+#DEFINE STR0004 "C.Custo+Nome"
+#DEFINE STR0005 "Emissão da Provisão de Férias."
+#DEFINE STR0006 "será impresso de acordo com os parametros solicitados"
+#DEFINE STR0007 "pelo usuário."
+#DEFINE STR0008 "Zebrado"
+#DEFINE STR0009 "Administração"
+#DEFINE STR0010 "PROVISÃO DE FERIAS "
+#DEFINE STR0011 "Data Base: "
+#DEFINE STR0012 "RELACAO DE PROVISAO DE FERIAS "
+#DEFINE STR0013 "ANALITICA"
+#DEFINE STR0014 "SINTETICA"
+#DEFINE STR0015 "(GERAL)"
+#DEFINE STR0016 "(RESUMIDA)"
+#DEFINE STR0017 "FILIAL: "
+#DEFINE STR0018 " CCTO: "
+#DEFINE STR0019 " MAT: "
+#DEFINE STR0020 " NOME: "
+#DEFINE STR0021 " DT.BASE FER: "
+#DEFINE STR0022 " SALARIO: "
+#DEFINE STR0023 "FILIAL: "
+#DEFINE STR0024 " CCTO: "
+#DEFINE STR0026 "VENCIDAS"
+#DEFINE STR0027 "A VENCER"
+#DEFINE STR0028 "TOTAL"
+#DEFINE STR0029 "VALOR"
+#DEFINE STR0030 "ADICIONAIS  1/3 CONSTIT.   TOTAL FERIAS"
+#DEFINE STR0031 "I.N.S.S. "
+#DEFINE STR0032 "F.G.T.S.  TOT.ENCARGOS    TOTAL GERAL"
+#DEFINE STR0033 "Venc. "
+#DEFINE STR0034 "Prop. "
+#DEFINE STR0035 "Total "
+#DEFINE STR0036 "D.Fer "
+#DEFINE STR0037 "Faltas"
+#DEFINE STR0038 "Saldo "
+#DEFINE STR0039 "Anter "
+#DEFINE STR0040 "Correc"
+#DEFINE STR0041 "No Mes"
+#DEFINE STR0043 "Atual "
+#DEFINE STR0044 "DATA ADMISSAO: "
+#DEFINE STR0045 "DATA DEMISSAO: "
+#DEFINE STR0046 "DIAS FERIAS ANTECIP.: "
+#DEFINE STR0047 "TRANSFERENCIA"
+#DEFINE STR0048 "CONGELADO"
+#DEFINE STR0049 "Transf.Saldo"
+#DEFINE STR0050 "Transf"
+#DEFINE STR0051 "Ferias"
+#DEFINE STR0052 "Rescis"
+#DEFINE STR0053 "NO MES-BAIXA"
+#DEFINE STR0058 "PROVISÃO DE 13o SALARIO"
+#DEFINE STR0059 "Emissão de Provisão de 13o Salario."
+#DEFINE STR0060 "RELACAO DE PROVISAO DE 13o SALARIO "
+#DEFINE STR0061 "MESES"
+#DEFINE STR0062 "ADICIONAIS    1o PARCELA      TOTAL 13o"
+#DEFINE STR0063 "ADICIONAIS    1o PARCELA      TOTAL 14o"
+#DEFINE STR0064 "ADICIONAIS    1o PARCELA      TOT 13/14"
+#DEFINE STR0065 "F.G.T.S.  TOT.ENCARGOS    TOTAL GERAL"
+#DEFINE STR0066 " 14 º"
+#DEFINE STR0067 "TOTAL"
+#DEFINE STR0068 "13.Sal"
+#DEFINE STR0072 "F.G.T.S.        P.I.S.    TOTAL GERAL"
+#DEFINE STR0073 "Val. Baixa"
+#DEFINE STR0074 "Entr."
+#DEFINE STR0075 "Saida"
+#DEFINE STR0076 "C.Custo + Item + Classe"
+#DEFINE STR0077 "ITEM: "
+#DEFINE STR0078 "CLASSE: "
+#DEFINE STR0079 " CC: "
+#DEFINE STR0080 " DT.BASE: "
+#DEFINE STR0081 " SAL: "
+#DEFINE STR0082 "CC.MOVT: "
+#DEFINE STR0083 "C.Custo + Item + Classe"
+#DEFINE STR0086 "P.L.R."
+#DEFINE STR0087 "RELACAO DE PROVISAO MENSAL DE PLR "
+#DEFINE STR0088 "RELACAO DE PROVISAO DE PLR "
+#DEFINE STR0089 "PROVISAO DE PLR"
+#DEFINE STR0101 "Grupo de Empresas : "
+
+STATIC lItemClvl := SuperGetMv("MV_ITMCLVL", .F., "2") $ "13" // VERIFICA SE UTILIZA ITEM CONTÁBIL E CLASSE DE VALOR
+/*
+_____________________________________________________________________________
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦Funcao    ¦ GPER070  ¦ Autor ¦ Emerson Rosa de Souza ¦ Data ¦ 16.07.00 ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Descricao ¦ Impressao da Provisao de Ferias                            ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Sintaxe   ¦ U_GPER070(void)                                              ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Parametros¦                                                            ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Uso       ¦ Generico                                                   ¦¦¦
+¦¦+-----------------------------------------------------------------------¦¦¦
+¦¦¦            ATUALIZACOES SOFRIDAS DESDE A CONSTRUÇAO INICIAL           ¦¦¦
+¦¦+-----------------------------------------------------------------------¦¦¦
+¦¦¦PROGRAMADOR ¦ DATA	¦CHAMADO/REQ¦  MOTIVO DA ALTERACAO                ¦¦¦
+¦¦+------------+--------+------+------------------------------------------¦¦¦
+¦¦¦Mohanad Odeh¦20/12/13ºRQ1020     ¦UNIFICACAO DA FOLHA V12              ¦¦¦
+¦¦¦            ¦        ¦M12RH01    ¦                                     ¦¦¦ 
+¦¦¦Christiane V¦17/04/14ºM12RH01    ¦UNIFICACAO DA FOLHA V12              ¦¦¦
+¦¦¦            ¦        ¦RQ1021     ¦                                     ¦¦¦ 
+¦¦¦Allyson M   ¦24/07/14ºTPZKBZ	    ¦Ajuste p/ ordenacao e quebra do      ¦¦¦
+¦¦¦	       	   ¦  		¦  	    	¦relatorio por CC, Item e Classe.	  ¦¦¦
+¦¦¦Renan Borges¦14/01/15¦TRHITA	    ¦Ajuste para imprimir os relatórios de¦¦¦
+¦¦¦			   ¦		¦			¦provisão de férias e de 13º correta- ¦¦¦
+¦¦¦			   ¦		¦			¦mente quando o país for Brasil, inde-¦¦¦
+¦¦¦			   ¦		¦			¦pendentemente do parâmetro MV_CENT.  ¦¦¦
+¦¦¦Victor A.   ¦02/05/16¦TUKZ84	    ¦Ajuste para imprimir os dias de      ¦¦¦
+¦¦¦			   ¦		¦			¦férias corretamente quando a pergunta¦¦¦
+¦¦¦			   ¦		¦			¦Forma de Apresentação for igual a    ¦¦¦
+¦¦¦			   ¦		¦			¦"Resumida" 						  ¦¦¦
+¦¦¦Renan Borges¦24/06/16¦TVIRBJ	    ¦Ajuste para gerar relatório de provi-¦¦¦
+¦¦¦			   ¦		¦			¦são de férias apresentando os dias de¦¦¦
+¦¦¦			   ¦		¦			¦direitos nos campos de faltas e de to¦¦¦
+¦¦¦			   ¦		¦			¦tais corretamente.                   ¦¦¦
+¦¦¦Renan Borges¦03/01/17¦MRH-3280   ¦Ajuste para imprimir relatorio Mensal¦¦¦
+¦¦¦            ¦        ¦           ¦com rateio com os valores na linha   ¦¦¦
+¦¦¦            ¦        ¦           ¦certa.                               ¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯*/
+User Function GPER070()
+Local cString :="SRA"        	    // alias do arquivo principal (Base)
+Local aAreaSRA:= SRA->( GetArea() )
+Local aOrd	  := {STR0001,STR0002,STR0003,STR0004} //"Matricula"###"C.Custo"###"Nome"###"C.Custo+Nome"
+Local cDesc1  := STR0005			//"Emissão da Provisão de Férias."
+Local cDesc2  := STR0006			//"será impresso de acordo com os parametros solicitados"
+Local cDesc3  := STR0007			//"pelo usuário."
+Private aReturn  := {STR0008, 1,STR0009, 2, 2, 1, "",1 }		// "Zebrado"###"Administração"
+Private nomeprog := "GPER070"
+Private nLastKey := 0
+Private cPerg	 := "GPR070"
+Private cPict1  := If (MsDecimais(1)== 2 .OR. cPaisLoc == "BRA","@E 999,999,999.99",TM(999999999,14,MsDecimais(1)))  // "@E 99,999,999,999.99
+Private cPict2  := If (MsDecimais(1)== 2 .OR. cPaisLoc == "BRA","@E 999999999.99"  ,TM(999999999,12,MsDecimais(1)))  // "@E 999999999.99
+Private cPict3  := If (MsDecimais(1)== 2 .OR. cPaisLoc == "BRA","@E 9999999999.99" ,TM(9999999999,13,MsDecimais(1)))  // "@E 9999999999.99
+Private cPict4  := If (MsDecimais(1)== 2 .OR. cPaisLoc == "BRA","@E 99999999999.99",TM(99999999999,14,MsDecimais(1)))  // "@E 99999999999.99
+Private cPict5  := If (MsDecimais(1)== 2 .OR. cPaisLoc == "BRA","@E 9999999.99"  ,TM(9999999,10,MsDecimais(1)))  		// "@E 9999999.99
+//VARIAVEIS UTILIZADAS NA FUNCAO IMPR
+Private Titulo	 := STR0010			//"PROVISÃO DE FERIAS "
+Private AT_PRG	 := "GPER070"
+Private wCabec0  := 1
+Private wCabec1  := STR0011 //"Data Base: "
+Private CONTFL   :=1
+Private LI		 :=0
+Private nTamanho :="M"
+Private lItemClVl:= SuperGetMv( "MV_ITMCLVL", .F., "2" ) $ "13"	// Determina se utiliza Item Contabil e Classe de Valores
+
+Private aFldRot 	:= {'RA_NOME'}
+Private aOfusca	 	:= If(FindFunction('ChkOfusca'), ChkOfusca(), {.T.,.F.}) //[1] Acesso; [2]Ofusca
+Private lOfuscaNom 	:= .F. 
+Private aFldOfusca	:= {}
+
+If aOfusca[2]
+	aFldOfusca := FwProtectedDataUtil():UsrNoAccessFieldsInList( aFldRot ) // CAMPOS SEM ACESSO
+	IF aScan( aFldOfusca , { |x| x:CFIELD == "RA_NOME" } ) > 0
+		lOfuscaNom := FwProtectedDataUtil():IsFieldInList( "RA_NOME" )
+	ENDIF
+ENDIF
+
+TCInternal(5,"*OFF") //DESLIGA REFRESH NO LOCK DO TOP
+
+If lItemClVl
+	aAdd( aOrd, STR0076 ) // "C.Custo + Item + Classe"
+EndIf
+
+If Type("cFilAntBkp") <> "U"
+	cFilAnt := cFilAntBkp
+	SM0->( DbSeek(cEmpAnt+cFilAnt) )
+EndIf
+
+//VERIFICA AS PERGUNTAS SELECIONADAS
+pergunte("GPR070",.F.)
+
+//ENVIA CONTROLE PARA A FUNCAO SETPRINT
+wnrel:="GPER070"            //Nome Default do relatorio em Disco
+wnrel:=SetPrint(cString,wnrel,cPerg,@Titulo,cDesc1,cDesc2,cDesc3,.F.,aOrd,,nTamanho)
+
+If nLastKey = 27
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If nLastKey = 27
+	Return
+Endif
+
+//CARREGA VARIAVEIS PRIVATES COMUNS A GPEA070,GPER070 E GPEM070
+GPEProvisao(wnRel,cString,Titulo,,2)
+
+RestArea( aAreaSRA )
+
+Return
+
+/*
+_____________________________________________________________________________
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦Funcao    ¦ GP070imp ¦ Autor ¦ Emerson Rosa de Souza ¦ Data ¦ 16.07.00 ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Descricao ¦ Provisao de Ferias                                         ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Sintaxe   ¦ U_GP070Imp(lEnd,WnRel,cString)                               ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Uso       ¦ Generico                                                   ¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯*/
+User Function GP070IMP(lEnd,WnRel,cString)
+Local cMapa       := 0
+Local nLaco       := nByte := 0
+Local cMascCus    := GetMv( "MV_MASCCUS" ) // Mascara do p/Niveis do C.Custo
+Local cAcessaSRA  := "{ || " + ChkRH("GPER070","SRA","2") + "}"
+Local aAreaSRA    := SRA->(GetArea())
+Local nQ
+Local nCnt2
+Local nCnt1
+Local nTemVal
+Local lCalcula    := .T.
+Local lFerias     := .T.
+Local l13oSal     := .F.
+Local cFiltro070	 := aReturn[7]
+Private aFerVenc     := Array(_Linhas,_Colunas)
+Private aFerProp     := Array(_Linhas,_Colunas)
+Private aTotVePr     := Array(_Linhas,_Colunas)
+Private aCabProv     := {}
+Private aVerba  	 := {}
+Private aTransf      := {}
+Private aTotCc1      := {}
+Private aTotCc2      := {}
+Private aTotCc3      := {}
+Private aTotFil1     := {}
+Private aTotFil2     := {}
+Private aTotFil3     := {}
+Private aTotEmp1     := {}
+Private aTotEmp2     := {}
+Private aTotEmp3     := {}
+Private aInfo	     := {}
+Private aCodFol  	 := {}
+Private aNiveis      := {} // Niveis do Centro de Custo
+Private lQuebraCC  	 := .F.
+Private lQuebraFil   := .F.
+Private lSalInc    	 := .F.
+Private lTrataTrf    := .F.
+Private lCalcPis	 := .F.
+Private nTamCC		 := TamSX3("RA_CC")[1]
+//CARREGA VARIAVEIS MV_PARXX PARA VARIAVEIS DO SISTEMA
+
+//Faz o tratamento abaixo pois o relatorio de rateio mensal da provisao ja utiliza a ordem 5
+If IsInCallStack("GP056FER") //Se foi chamado pelo relatório de provisão rateada, altera o número da ordem pois as ordens de centro de custo e centro de custos mais nome foram excluídas.
+	nOrdem		:= Iif( aReturn[8] == 2 , 3, If( aReturn[8] == 3, 5, aReturn[8] ) )
+Else
+	//Faz o tratamento abaixo pois o relatorio de rateio mensal da provisao ja utiliza a ordem 5
+	nOrdem		:= Iif( IsInCallStack("GPER070") .And. aReturn[8] == 5 , 6, aReturn[8] )
+EndIf
+dDataRef   	:= mv_par01                             // Data de Referencia
+cFilDe	   	:= mv_par02								//	Filial De
+cFilAte    	:= mv_par03								//	Filial Ate
+cCcDe	   	:= mv_par04								//	Centro de Custo De
+cCcAte	   	:= mv_par05								//	Centro de Custo Ate
+cMatDe	   	:= mv_par06								//	Matricula De
+cMatAte     := mv_par07								//	Matricula Ate
+cNomeDe     := mv_par08								//	Nome De
+cNomeAte    := mv_par09								//	Nome Ate
+nAnaSin     := mv_par10								//	Analitica / Sintetica
+nGerRes     := mv_par11								//	Geral / Resumida
+lImpNiv     := If(mv_par12 == 1,.T.,.F.)		    //  Imprimir Niveis C.Custo
+cCateg	    := mv_par13								//	Categorias (Utilizada em fMonta_TPR)
+lQuebraCC	:= Iif(ValType(mv_par14) == "N" .And. mv_par14 == 1, .T., .F.)//  Salta Pag. quebra C.Custo: 1=Sim; 2=Nao
+lQuebraFil	:= Iif(ValType(mv_par15) == "N" .And. mv_par15 == 1, .T., .F.)//  Salta Pag. quebra Filial: 1=Sim; 2=Nao
+
+Titulo  := STR0012+If(nAnaSin==1,STR0013,STR0014)+;		//"RELACAO DE PROVISAO DE FERIAS "###"ANALITICA"###"SINTETICA"
+               " "+If(nGerRes == 1,STR0015,STR0016)		//"(GERAL)"###"(RESUMIDA)"
+
+wCabec1 += Dtoc(dDataRef)
+//aNiveis-ARMAZENA AS CHAVES DE QUEBRA
+If lImpNiv
+	aNiveis:= MontaMasc(cMascCus)
+	//CRIAR OS ARRAYS COM OS NIVEIS DE QUEBRAS
+    For nQ := 1 to Len(aNiveis)
+        cQ := cValToChar(NQ)
+        Private aTotCc1&cQ   := {} // Niveis dos Centro de Custo
+        Private aTotCc2&cQ   := {}
+		Private aTotCc3&cQ   := {}
+        cCcAnt&cQ            := "" // Variaveis c.custo dos niveis de quebra
+    Next nQ
+Endif
+
+//MONTA O ARQUIVO TEMPORARIO "TPR" A PARTIR DO SRA E SRE
+Processa({ || fMonta_TPR("","",nOrdem,dDataRef,@lSalInc,@lTrataTrf,@aTransf,,cAcessaSRA,,, ,cFiltro070)},STR0010) //"PROVISÃO DE FERIAS "
+                             
+dbSelectArea("SRA")
+dbSetOrder(1)
+
+dbSelectArea(cTBLXPROV)
+dbGoTop()
+
+//CARREGA REGUA DE PROCESSAMENTO
+SetRegua( RecCount() )
+cFilialAnt := Replicate("!", FWGETTAMFILIAL)
+cCcAnt	   := "!!!!!!!!!"
+While !Eof()
+	IncRegua() 	//MOVIMENTA REGUA DE PROCESSAMENTO
+	//GARANTE O POSICIONAMENTO DO FUNCIONARIO NO SRA
+	dbSelectArea("SRA")
+	dbSeek((cTBLXPROV)->PR_FILIAL + (cTBLXPROV)->PR_MAT)
+	dbSelectArea(cTBLXPROV)
+	If lEnd
+		@Prow()+1,0 PSAY cCancel
+   		Exit
+    Endif
+	If (cTBLXPROV)->PR_FILIAL # cFilialAnt //QUEBRA DE FILIAL       
+		If !Fp_CodFol(@aCodFol,(cTBLXPROV)->PR_FILIAL) .Or.;
+		   !fInfo(@aInfo,(cTBLXPROV)->PR_FILIAL)
+			Exit
+		Endif
+		cFilialAnt := (cTBLXPROV)->PR_FILIAL
+		//CARREGA OS IDENTIFICADORES DA PROVISAO
+		fIdentProv(@aVerba,aCodFol,.T.,.F.)
+		//VERIFICA A EXISTENCIA DOS IDENTIFICADORES DO PIS
+		lCalcPis := (!Empty(aCodFol[416,1]))
+	Endif
+	//LIMPA O ARRAY COM O CONTEUDO ESPECIFICADO NO 2º PARAMETRO
+	fLimpaArray(@aTotVePr, 0)
+	//BUSCA INFORMACOES DE CABECALHO NO SRT
+	If !fBusCabSRT(dDataRef,@aCabProv)
+		fTestaTotal(_FerVenc)
+		Loop
+	EndIf
+
+	//BUSCA OS LANCAMENTOS DE FERIAS VENCIDAS E PROPORCIONAIS
+	fQryDetSRT(aVerba,aTransf,dDataRef,lTrataTrf,lCalcula,lFerias,l13oSal)
+
+	nTemVal := 0 //Se não possui valores de férias para o Centro de custo, É porque foi gerado para dar baixa no rateio do mês posterior, neste caso, não irá imprimir as informações do Centro de Custos
+	
+	//TOTALIZADOR -> VENCIDAS + PROPORCIONAIS
+	For nCnt1 := 1 To _Linhas
+		For nCnt2 := 1 To _Colunas
+			aTotVePr[nCnt1,nCnt2] := aFerVenc[nCnt1,nCnt2]+aFerProp[nCnt1,nCnt2]
+			nTemVal += aFerVenc[nCnt1,nCnt2]+aFerProp[nCnt1,nCnt2]
+		Next nCnt2
+	Next nCnt1
+
+	//TOTALIZADORES DOS NIVEIS DE QUEBRA
+	If nOrdem != 6 // Nao imprime niveis de c.custo na ordem de item + classe
+		fTotNivCC(aFerVenc, aFerProp, aTotVePr) 							    // Niveis do Centro de Custo
+	EndIf
+	fAtuCont(@aToTCc1 , @aTotCc2 , @aTotCc3, aFerVenc, aFerProp, aTotVePr)  // Centro de Custo
+	fAtuCont(@aTotFil1, @aTotFil2, @aTotFil3, aFerVenc, aFerProp, aTotVePr) // Filial
+	fAtuCont(@aTotEmp1, @aTotEmp2, @aTotEmp3, aFerVenc, aFerProp, aTotVePr) // Empresa
+	
+	If nAnaSin == 1 .and. (nTemVal > 0 .Or. !IsInCallStack("GP056FER")) //Imprime apenas se existir valores no mês
+		fImpFunFer() //IMPRIME O FUNCIONARIO
+	EndIf	
+	fTestaTotal(_FerVenc) //QUEBRAS E SKIPS
+Enddo
+
+//TERMINO DO RELATORIO
+dbSelectArea("SRA")
+Set Filter To
+dbSetOrder(1)
+
+If aReturn[5] == 1
+	Set Printer To
+	ourspool(wnrel)
+EndIf
+
+MS_FLUSH()
+
+(cTBLXPROV)->(dbCloseArea())
+
+//Elimina arquivo temporário de provisão
+fDelTMPPRV()
+
+//RETORNA AREA ORIGINAL DO CADASTRO DE FUNCIONARIOS
+RestArea(aAreaSRA)
+
+Return Nil
+
+/*
+_____________________________________________________________________________
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦Funcao    ¦ GPER090  ¦ Autor ¦ Emerson Rosa de Souza ¦ Data ¦ 25.07.00 ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Descricao ¦ Provisao de 13º Salario                                    ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Sintaxe   ¦ U_GPER090(void)                                              ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Parametros¦                                                            ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Uso       ¦ Generico                                                   ¦¦¦
+¦¦+-----------------------------------------------------------------------¦¦¦
+¦¦¦           ATUALIZACOES SOFRIDAS DESDE A CONSTRUÇAO INICIAL             ¦¦¦
+¦¦+-----------------------------------------------------------------------¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯*/
+User Function GPER090()
+Local cString := "SRA"        			// Alias do arquivo principal (Base)
+Local aAreaSRA:= SRA->( GetArea() )
+Local aOrd	  := {STR0001,STR0002,STR0003,STR0004}   //"Matricula"###"C.Custo"###"Nome"###"C.Custo+Nome"
+Local cDesc1  := STR0059				//"Emissão de Provisão de 13o Salario."
+Local cDesc2  := STR0006				//"Será impresso de acordo com os parametros solicitados pelo"
+Local cDesc3  := STR0007				//"usuário."
+Private cPict1  := If (MsDecimais(1)== 2 .OR. cPaisLoc == "BRA","@E 999,999,999.99",TM(999999999,14,MsDecimais(1)))  // "@E 99,999,999,999.99
+Private cPict2  := If (MsDecimais(1)== 2 .OR. cPaisLoc == "BRA","@E 999999999.99"  ,TM(999999999,12,MsDecimais(1)))  // "@E 999999999.99
+Private cPict3  := If (MsDecimais(1)== 2 .OR. cPaisLoc == "BRA","@E 9999999999.99" ,TM(9999999999,13,MsDecimais(1)))  // "@E 9999999999.99
+Private cPict4  := If (MsDecimais(1)== 2 .OR. cPaisLoc == "BRA","@E 99999999999.99",TM(99999999999,14,MsDecimais(1)))  // "@E 99999999999.99
+Private cPict5  := If (MsDecimais(1)== 2 .OR. cPaisLoc == "BRA","@E 9999999.99"  ,TM(9999999,10,MsDecimais(1)))  		// "@E 9999999.99
+Private aReturn  := {STR0008,1,STR0009, 2, 2, 1, "",1 }		// "Zebrado"###"Administração"
+Private NomeProg := "GPER090"
+Private nLastKey := 0
+Private cPerg	 := "GPR090"
+//VARIAVEIS UTILIZADAS NA FUNCAO IMPR
+Private Titulo	 := STR0058		//"PROVISÃO DE 13o SALARIO"
+Private AT_PRG	 := "GPER090"
+Private wCabec0  := 1
+Private wCabec1  := STR0011	//"Data Base: "
+Private CONTFL	 := 1
+Private LI		 := 0
+Private nTamanho := "M"
+Private lItemClVl:= SuperGetMv( "MV_ITMCLVL", .F., "2" ) $ "13"	// Determina se utiliza Item Contabil e Classe de Valores
+
+TCInternal(5,"*OFF") //DESLIGA REFRESH NO LOCK DO TOP
+
+If lItemClVl
+	aAdd( aOrd, STR0076 ) // "C.Custo + Item + Classe"
+EndIf
+
+If Type("cFilAntBkp") <> "U"
+	cFilAnt := cFilAntBkp
+	SM0->( DbSeek(cEmpAnt+cFilAnt) )
+EndIf
+
+Pergunte("GPR090",.F.) //VERIFICA AS PERGUNTAS SELECIONADAS
+
+//ENVIA CONTROLE PARA A FUNCAO SETPRINT
+wnrel := "GPER090"            //Nome Default do relatorio em Disco
+wnrel := SetPrint(cString,wnrel,cPerg,@Titulo,cDesc1,cDesc2,cDesc3,.F.,aOrd,,nTamanho)
+
+If nLastKey = 27
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If nLastKey = 27
+	Return
+Endif
+
+//CARREGA VARIAVEIS PRIVATES COMUNS A GPEA070,GPER070 E GPEM070
+GPEProvisao(wnRel,cString,Titulo,,3)
+
+RestArea( aAreaSRA )
+
+Return
+
+/*
+_____________________________________________________________________________
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦Funcao    ¦ GP090imp ¦ Autor ¦ Emerson Rosa de Souza ¦ Data ¦ 16.07.00 ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Descricao ¦ Provisao de 13º Salario                                    ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Sintaxe   ¦ U_GP090Imp(lEnd,WnRel,cString)                               ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Uso       ¦ Generico                                                   ¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯*/
+User Function GP090IMP(lEnd,WnRel,cString)
+Local cMapa      := 0
+Local nLaco      := nByte := 0
+Local cMascCus   := GetMv( "MV_MASCCUS" ) // Mascara do p/Niveis do C.Custo
+Local cAcessaSRA := "{ || " + ChkRH("GPER090","SRA","2") + "}"
+Local aAreaSRA   := SRA->(GetArea())
+Local nQ
+Local nCnt2
+Local nCnt1
+Local lCalcula    := .T.
+Local lFerias     := .F.
+Local l13oSal     := .T.
+Local cFiltro070	:= aReturn[7]
+Private a13Salar     := Array(_Linhas,_Colunas)
+Private a14Salar     := Array(_Linhas,_Colunas)
+Private aTot1314     := Array(_Linhas,_Colunas)
+Private aCabProv     := {}
+Private aVerba  	 := {}
+Private aTransf      := {}
+Private aTotCc1      := {}
+Private aTotCc2      := {}
+Private aTotCc3      := {}
+Private aTotFil1     := {}
+Private aTotFil2     := {}
+Private aTotFil3     := {}
+Private aTotEmp1     := {}
+Private aTotEmp2     := {}
+Private aTotEmp3     := {}
+Private aInfo	     := {}
+Private aCodFol  	 := {}
+Private aNiveis      := {} // Niveis do Centro de Custo
+Private lQuebraCC  	 := .F.
+Private lQuebraFil   := .F.
+Private lTrataTrf    := .F.
+Private lSalInc    	 := .F.
+Private lCalcPis	 := .F.
+Private nTamCC		 := TamSX3("RA_CC")[1]
+//CARREGANDO VARIAVEIS MV_PARXX PARA VARIAVEIS DO SISTEMA
+
+If IsInCallStack("GP056DEC") //Se foi chamado pelo relatório de provisão rateada, altera o número da ordem pois as ordens de centro de custo e centro de custos mais nome foram excluídas.
+	//Faz o tratamento abaixo pois o relatorio de rateio mensal da provisao ja utiliza a ordem 5
+	nOrdem		:= Iif( aReturn[8] == 2 , 3, If( aReturn[8] == 3, 5, aReturn[8] ) )
+Else
+	//Faz o tratamento abaixo pois o relatorio de rateio mensal da provisao ja utiliza a ordem 5
+	nOrdem		:= Iif( IsInCallStack("GPER090") .And. aReturn[8] == 5 , 6, aReturn[8] )
+EndIf
+dDataRef   	:= mv_par01                             // Data de Referencia
+cFilDe	   	:= mv_par02								//	Filial De
+cFilAte    	:= mv_par03								//	Filial Ate
+cCcDe	   	:= mv_par04								//	Centro de Custo De
+cCcAte	   	:= mv_par05								//	Centro de Custo Ate
+cMatDe	   	:= mv_par06								//	Matricula De
+cMatAte     := mv_par07								//	Matricula Ate
+cNomeDe     := mv_par08								//	Nome De
+cNomeAte    := mv_par09								//	Nome Ate
+nAnaSin     := mv_par10								//	Sintetica / Analitica
+nGerRes     := mv_par11								//	Resumida  / Geral
+lImpNiv     := If(mv_par12 == 1,.T.,.F.)		    //  Imprimir Niveis C.Custo
+cCateg	    := mv_par13								//	Categorias (Utilizada em fMonta_TPR)
+lQuebraCC	:= Iif(ValType(mv_par14) == "N" .And. mv_par14 == 1, .T., .F.)//  Salta Pag. quebra C.Custo: 1=Sim; 2=Nao
+lQuebraFil	:= Iif(ValType(mv_par15) == "N" .And. mv_par15 == 1, .T., .F.)//  Salta Pag. quebra Filial: 1=Sim; 2=Nao
+
+Titulo  := STR0060+If(nAnaSin==1,STR0013,STR0014)+;		//"RELACAO DE PROVISAO DE 13o SALARIO "###"ANALITICA"###"SINTETICA"
+               " "+If(nGerRes == 1,STR0015,STR0016)		//"(GERAL)"###"(RESUMIDA)"
+wCabec1 += Dtoc(dDataRef)
+
+//aNiveis - ARMAZENA AS CHAVES DE QUEBRA
+If lImpNiv
+	aNiveis:= MontaMasc(cMascCus)
+	//CRIAR OS ARRAYS COM OS NIVEIS DE QUEBRAS
+	For nQ := 1 to Len(aNiveis)
+        cQ := cValToChar(NQ)
+        Private aTotCc1&cQ   := {} // Niveis dos Centro de Custo
+        Private aTotCc2&cQ   := {}
+	    Private aTotCc3&cQ   := {}
+        cCcAnt&cQ            := "" // Variaveis c.custo dos niveis de quebra
+    Next nQ
+Endif
+
+//MONTA O ARQUIVO TEMPORARIO "TPR" A PARTIR DO SRA E SRE
+Processa({ || fMonta_TPR("","",nOrdem,dDataRef,@lSalInc,@lTrataTrf,@aTransf,,cAcessaSRA,,, ,cFiltro070)},STR0058) //"PROVISÃO DE 13º SALARIO"
+
+dbSelectArea("SRA")
+dbSetOrder(1)
+
+dbSelectArea(cTBLXPROV)
+dbGoTop()
+
+//CARREGA REGUA DE PROCESSAMENTO
+SetRegua(RecCount())
+cFilialAnt := Replicate("!",FWGETTAMFILIAL)
+cCcAnt	   := "!!!!!!!!!"
+While !Eof()
+	IncRegua() //MOVIMENTA REGUA DE PROCESSAMENTO
+	//GARANTE O POSICIONAMENTO DO FUNCIONARIO NO SRA
+	dbSelectArea("SRA")
+	dbSeek((cTBLXPROV)->PR_FILIAL + (cTBLXPROV)->PR_MAT)
+	dbSelectArea(cTBLXPROV)
+	If lEnd
+		@Prow()+1,0 PSAY cCancel
+   		Exit
+    Endif
+	If (cTBLXPROV)->PR_FILIAL # cFilialAnt //QUEBRA DE FILIAL       
+		If !Fp_CodFol(@aCodFol,(cTBLXPROV)->PR_FILIAL) .Or.;
+		   !fInfo(@aInfo,(cTBLXPROV)->PR_FILIAL)
+			Exit
+		Endif
+		cFilialAnt := (cTBLXPROV)->PR_FILIAL
+		//CARREGA OS IDENTIFICADORES DA PROVISAO
+		fIdentProv(@aVerba,aCodFol,.F.,.T.)
+		//VERIFICA A EXISTENCIA DOS IDENTIFICADORES DO PIS
+		lCalcPis := ( !Empty( aCodFol[416,1] ) )
+	Endif
+	//LIMPA O ARRAY COM O CONTEUDO ESPECIFICADO NO 2º PARAMETRO
+	fLimpaArray(@aTot1314, 0)
+	//BUSCA INFORMACOES DE CABECALHO NO SRT
+	If !fBusCabSRT(dDataRef,@aCabProv)
+		fTestaTotal(_13Salar)
+		Loop
+	EndIf
+	//BUSCA OS LANCAMENTOS DE 13º E 14º SALARIO
+	fQryDetSRT(aVerba,aTransf,dDataRef,lTrataTrf,lCalcula,lFerias,l13oSal)
+	//TOTALIZADOR (13º + 14º)
+	For nCnt1 := 1 To _Linhas
+		For nCnt2 := 1 To _Colunas
+			aTot1314[nCnt1,nCnt2] := a13Salar[nCnt1,nCnt2]+a14Salar[nCnt1,nCnt2]
+		Next nCnt2
+	Next nCnt1
+	//TOTALIZADORES DOS NIVEIS DE QUEBRA
+    If nOrdem != 6 // Nao imprime niveis de c.custo na ordem de item + classe
+    	fTotNivCC(a13Salar, a14Salar, aTot1314) 								// Niveis do Centro de Custo
+    EndIf
+	fAtuCont(@aToTCc1 , @aTotCc2 , @aTotCc3, a13Salar, a14Salar, aTot1314)  // Centro de Custo
+	fAtuCont(@aTotFil1, @aTotFil2, @aTotFil3, a13Salar, a14Salar, aTot1314) // Filial
+	fAtuCont(@aTotEmp1, @aTotEmp2, @aTotEmp3, a13Salar, a14Salar, aTot1314) // Empresa
+	//IMPRIME O FUNCIONARIO
+	If nAnaSin == 1
+		fImpFun13o()
+	EndIf
+
+	//QUEBRAS E SKIPS
+	fTestaTotal(_13Salar)
+Enddo
+
+//TERMINO DO RELATORIO
+dbSelectArea("SRA")
+Set Filter To
+dbSetOrder(1)
+
+If aReturn[5] == 1
+	Set Printer To
+	ourspool(wnrel)
+Endif
+MS_FLUSH()
+
+RestArea(aAreaSRA)
+
+(cTBLXPROV)->(dbCloseArea())
+
+//Elimina arquivo temporário de provisão
+fDelTMPPRV()
+
+Return Nil
+
+/*
+_____________________________________________________________________________
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦Funcao    ¦ fAtuCont ¦ Autor ¦ Equipe R.H.           ¦ Data ¦ 16.07.00 ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Descricao ¦ Atualiza Acumuladores                                      ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Sintaxe   ¦ fAtuCont(aTotal1,aTotal2,aTotal3,aValor1,aValor2,aValor3)  ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Uso       ¦ Generico                                                   ¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯*/
+Static Function fAtuCont(aTotal1,aTotal2,aTotal3,aValor1,aValor2,aValor3)
+Local x
+Local z
+
+If Len(aTotal1) > 0
+	For x:= 1 To _Linhas
+		For z:= 1 To _Colunas
+			aTotal1[x,z] += aValor1[x,z]
+			aTotal2[x,z] += aValor2[x,z]
+			aTotal3[x,z] += aValor3[x,z]
+		Next z
+	Next x
+Else
+	aTotal1 := Aclone(aValor1)
+	aTotal2 := Aclone(aValor2)
+	aTotal3 := Aclone(aValor3)
+Endif
+Return Nil
+
+/*
+_____________________________________________________________________________
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦Funcao    ¦fTestaTota¦ Autor ¦ Equipe R.H.           ¦ Data ¦ 16.07.00 ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Descricao ¦ Totalizadores                                              ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Sintaxe   ¦ fTestaTotal(nTipProv)                                      ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Uso       ¦ Generico                                                   ¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯*/
+Static Function fTestaTotal(nTipProv)
+Local cCusto
+Local nQ
+
+dbSelectArea(cTBLXPROV)
+cFilialAnt := (cTBLXPROV)->PR_FILIAL
+cCcAnt	   := If(nOrdem == 5, (cTBLXPROV)->PR_CCMVTO, (cTBLXPROV)->PR_CC )
+If nOrdem == 6//"C.Custo + Item + Classe"
+	cItAnt	   := (cTBLXPROV)->PR_ITEM
+	cClAnt	   := (cTBLXPROV)->PR_CLVL
+EndIf
+dbSkip()
+
+If lImpNiv .And. Len(aNiveis) > 0
+    For nQ := 1 TO Len(aNiveis)
+        cQ        := cValToChar(nQ)
+        cCcAnt&cQ := Subs(cCcAnt,1,aNiveis[nQ])
+    Next nQ
+Endif
+
+If Eof()
+	cCusto := (cTBLXPROV)->PR_CC 
+	fImpCc(nTipProv)
+	fImpNiv(cCcAnt,.T.,nTipProv)
+	If lQuebraFil
+		Impr("", "P")
+	EndIf
+	fImpFil(nTipProv)
+	If lQuebraFil
+		Impr("", "P")
+	EndIf
+	fImpEmp(nTipProv)
+Elseif cFilialAnt # (cTBLXPROV)->PR_FILIAL
+	fImpCc(nTipProv)
+    fImpNiv(cCcAnt,.T.,nTipProv)
+	If lQuebraFil
+		Impr("", "P")
+	EndIf
+	fImpFil(nTipProv)
+	If lQuebraFil
+		Impr("", "P")
+	EndIf
+ElseIf nOrdem == 6 .And. cCcAnt + cItAnt + cClAnt != (cTBLXPROV)->PR_CC + (cTBLXPROV)->PR_ITEM + (cTBLXPROV)->PR_CLVL//"C.Custo + Item + Classe"
+	fImpCc(nTipProv)
+ElseIf nOrdem == 5 .And. cCcAnt # (cTBLXPROV)->PR_CCMVTO
+	cCusto := (cTBLXPROV)->PR_CCMVTO
+	If lQuebraCC
+		Impr("", "P")
+	EndIf
+	fImpCc(nTipProv)
+	If lQuebraCC
+		Impr("", "P")
+	EndIf
+    fImpNiv(cCusto,.F.,nTipProv)
+Elseif nOrdem <> 5 .And. cCcAnt # (cTBLXPROV)->PR_CC
+	cCusto := (cTBLXPROV)->PR_CC
+	If lQuebraCC
+		Impr("", "P")
+	EndIf
+	fImpCc(nTipProv)
+	If lQuebraCC
+		Impr("", "P")
+	EndIf
+	fImpNiv(cCusto,.F.,nTipProv)
+Endif
+
+Return Nil
+
+/*
+_____________________________________________________________________________
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦Funcao    ¦fImpFunFer¦ Autor ¦ Equipe R.H.           ¦ Data ¦ 16.07.00 ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Descricao ¦ Impressao dos Funcionarios                                 ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Sintaxe   ¦ fImpFunFer()                                               ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Uso       ¦ Generico                                                   ¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯*/
+Static Function fImpFunFer()
+Local lRetu1   := .T.
+Local lRetu2   := .T.             
+Local cDemissa := If(MesAno((cTBLXPROV)->PR_DEMISSA) <= MesAno(dDataRef),(cTBLXPROV)->PR_DEMISSA,CTOD(""))
+Local lRateio  := !Empty(cTpRtProv)
+
+cSituacao := If(aCabProv[_MovProv] == _Cong_Fer .Or. aCabProv[_MovProv] == _Cong_F13,STR0048,If(aCabProv[_MovProv] == _Trfe_Sai,STR0047,"")) // CONGELADO##TRANSFERENCIA 
+cSituacao := Left( Upper(cSituacao) + Space(27), 27)
+
+If nTamCC <= 10
+	cDET:=STR0017+(cTBLXPROV)->PR_FILIAL+STR0018+Subs(If(lRateio,(cTBLXPROV)->PR_CCMVTO,(cTBLXPROV)->PR_CC)+Space(10),1,10)+STR0019+Subs((cTBLXPROV)->PR_MAT,1,30) 	//"FILIAL: "###" CCTO: "###" MAT: "
+	cDET+=STR0020+If(lOfuscaNom,Replicate('*',15),(cTBLXPROV)->PR_NOME)+STR0021+DtoC(aCabProv[_DBsProv])           									//" NOME: "###" DT.BASE FER: "
+	cDET+=STR0022+AllTrim(TRANSFORM(aCabProv[_SalProv],cPict1))		 												//" SALARIO: "
+Else
+	cDET:=STR0017+(cTBLXPROV)->PR_FILIAL+STR0079+Subs(If(lRateio,(cTBLXPROV)->PR_CCMVTO,(cTBLXPROV)->PR_CC)+Space(nTamCC),1,nTamCC)+STR0019+Subs((cTBLXPROV)->PR_MAT,1,30) 	//"FILIAL: "###" CC: "###" MAT: "
+	cDET+=STR0020+If(lOfuscaNom,Replicate('*',15),(cTBLXPROV)->PR_NOME)+STR0080+DtoC(aCabProv[_DBsProv])           									//" NOME: "###" DT.BASE: "
+	cDET+=STR0081+AllTrim(TRANSFORM(aCabProv[_SalProv],cPict1))		 												//" SAL: "
+EndIf
+Impr(cDet,"C")
+cDet:=Space(11)+cSituacao+STR0044+Dtoc((cTBLXPROV)->PR_ADMISSA)+SPACE(3)+STR0045+Dtoc(cDemissa)  //"DATA ADMISSAO: "###"DATA DEMISSAO: "
+cDet+=Space(3)+STR0046+Transform(aCabProv[_DFerAnt],"999.9")	                          //"DIAS FERIAS ANTECIP.: "
+Impr(cDet,"C")
+
+lRetu1 := fImpComp(aFerVenc,1,.T.,_FerVenc)
+lRetu2 := fImpComp(aFerProp,2,.T.,_FerVenc)
+
+If lRetu1 .And. lRetu2
+	fImpComp(aTotVePr,3,.T.,_FerVenc)
+Endif
+
+cDet := Repl("-",132)
+Impr(cDet,"C")
+Impr("","C")
+
+Return Nil
+
+/*
+_____________________________________________________________________________
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦Funcao    ¦fImpFun13o¦ Autor ¦ Equipe R.H.           ¦ Data ¦ 16.07.00 ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Descricao ¦ Impressao dos Funcionarios                                 ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Sintaxe   ¦ fImpFun13o()                                               ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Uso       ¦ Generico                                                   ¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯*/
+Static Function fImpFun13o()
+Local lRetu1   := .T.
+Local lRetu2   := .T.
+Local cDemissa := If(MesAno((cTBLXPROV)->PR_DEMISSA) <= MesAno(dDataRef),(cTBLXPROV)->PR_DEMISSA,CTOD(""))
+Local lRateio  := !Empty(cTpRtProv)
+
+cSituacao := If(aCabProv[_MovProv] == _Cong_13s .Or. aCabProv[_MovProv] == _Cong_F13,STR0048,If(aCabProv[_MovProv] == _Trfe_Sai,STR0047,"")) // CONGELADO##TRANSFERENCIA 
+cSituacao := Left( Upper(cSituacao) + Space(27), 27)
+
+cDET := STR0023+(cTBLXPROV)->PR_FILIAL+STR0024+Subs(If(lRateio,(cTBLXPROV)->PR_CCMVTO,(cTBLXPROV)->PR_CC)+Space(nTamCC),1,nTamCC)+STR0019+Subs((cTBLXPROV)->PR_MAT,1,30)	//"FILIAL: "###" CCTO: "###" MAT: "
+cDET += STR0020+If(lOfuscaNom,Replicate('*',15),(cTBLXPROV)->PR_NOME)								//" NOME: "
+cDET += STR0022+AllTrim(TRANSFORM(aCabProv[_SalProv],cPict1))					    //" SALARIO: "
+Impr(cDet,"C")
+
+cDet := Space(11)+cSituacao+STR0044+DtoC((cTBLXPROV)->PR_ADMISSA)+Space(3)+STR0045+Dtoc(cDemissa)  //" DT.ADMISSAO: "###" DATA DEMISSAO: "
+Impr(cDet,"C")
+
+lRetu1 := fImpComp(a13Salar,1,.T.,_13Salar)
+lRetu2 := fImpComp(a14Salar,2,.T.,_13Salar)
+
+If lRetu1 .And. lRetu2
+	fImpComp(aTot1314,3,.T.,_13Salar)
+Endif
+
+cDet := Repl("-",132)
+Impr(cDet,"C")
+Impr("","C")
+
+Return Nil
+
+/*
+_____________________________________________________________________________
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦Funcao    ¦ fImpCc   ¦ Autor ¦ Equipe R.H.           ¦ Data ¦ 16.07.00 ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Descricao ¦ Totalizador do Centro de Custo                             ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Sintaxe   ¦ fImpCc(nTipProv)                                           ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Uso       ¦ Generico                                                   ¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯*/
+Static Function fImpCc(nTipProv)
+Local cDescCl:= ""
+Local cDescIt:= ""
+Local lRetu1 := .T.
+Local lRetu2 := .T.
+
+If Len(aTotCc1) == 0 .Or. (nOrdem != 2 .And. nOrdem != 4 .And. nOrdem != 5 .And. nOrdem != 6)
+	Return Nil
+Endif
+
+cDET:=STR0023+cFilialAnt+STR0024+cCcAnt+" - "+DescCc(cCcAnt,cFilialAnt)		//"FILIAL: "###" CCTO: "
+If nOrdem == 6//"C.Custo + Item + Classe"
+	cDescIt := AllTrim( fDesc( "CTD", cItAnt, "CTD_DESC01", Nil, cFilialAnt ) )
+	cDescCl := AllTrim( fDesc( "CTH", cClAnt, "CTH_DESC01", Nil, cFilialAnt ) )
+	cDET += " - " + STR0077 + AllTrim(cItAnt) + " - " + cDescIt + " - " + STR0078 + Alltrim(cClAnt) + " - " + cDescCl//"ITEM: "##"CLASSE: "	
+EndIf
+Impr(cDet,"C")
+Impr("","C")
+
+lRetu1 := fImpComp(aTotCc1,1,.F.,nTipProv)
+lRetu2 := fImpComp(aTotCc2,2,.F.,nTipProv)
+If lRetu1 .And. lRetu2
+	fImpComp(aTotCc3,3,.F.,nTipProv)
+Endif
+
+aTotCc1 := {}
+aTotCc2 := {}
+aTotCc3 := {}
+
+cDet := Repl("=",132)
+Impr(cDet,"C")
+Impr("","C")
+
+Return Nil
+
+/*
+_____________________________________________________________________________
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦Funcao    ¦ fImpNiv  ¦ Autor ¦ Equipe R.H.           ¦ Data ¦ 16.07.00 ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Descricao ¦ Totalizador dos niveis                                     ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Sintaxe   ¦ fImpNiv(cCusto,lGeral,nTipProv)                            ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Uso       ¦ Generico                                                   ¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯*/
+Static Function fImpNiv(cCusto,lGeral,nTipProv)
+Local lRetu1 := .T.
+Local lRetu2 := .T.
+Local nQ
+
+If nOrdem # 2 .And. nOrdem # 4
+	Return Nil
+Endif
+
+If lImpNiv .And. Len(aNiveis) > 0
+	For nQ := Len(aNiveis) to 1 Step -1
+		cQ := cValToChar(nQ)
+	    //VERIFICA SE HOUVE QUEBRA DOS NIVEIS DE C.CUSTO
+    	If Subs(cCusto,1,aNiveis[nQ]) # cCcAnt&cQ .Or. lGeral
+			If (Len(aTotCc1&cQ) # 0 .Or. Len(aTotCc2&cQ) # 0 .Or. Len(aTotCc1&cQ) # 0)
+				If cCcAnt&cQ # Nil
+				   cDET:=STR0023+cFilialAnt+STR0024+cCcAnt&cQ+" - "+DescCc(cCcAnt&cQ,cFilialAnt)	//"FILIAL: "###" CCTO: "
+				Else
+				   cDET:=STR0023+cFilialAnt+STR0024+cCcAnt+" - "+DescCc(cCcAnt,cFilialAnt)		//"FILIAL: "###" CCTO: "
+				EndIf
+				Impr(cDet,"C")
+				Impr("","C")
+				lRetu1 := fImpComp(aTotCc1&cQ,1,.F.,nTipProv)
+				lRetu2 := fImpComp(aTotCc2&cQ,2,.F.,nTipProv)
+				If lRetu1 .And. lRetu2
+					fImpComp(aTotCc3&cQ,3,.F.,nTipProv)
+				Endif
+                aTotCc1&cQ   := {} //Zera
+	            aTotCc2&cQ   := {}
+			    aTotCc3&cQ   := {}
+				cDet := Repl("=",132)
+				Impr(cDet,"C")
+				Impr("","C")
+			Endif
+		Endif
+	Next nQ
+Endif
+
+Return Nil
+
+/*
+_____________________________________________________________________________
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦Funcao    ¦ fImpFil  ¦ Autor ¦ Equipe R.H.           ¦ Data ¦ 16.07.00 ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Descricao ¦ Totalizador da Filial                                      ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Sintaxe   ¦ fImpFil(nTipProv)                                          ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Uso       ¦ Generico                                                   ¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯*/
+Static Function fImpFil(nTipProv)
+Local lRetu1 := .T.
+Local lRetu2 := .T.
+Local cDescFil
+
+If Len(aTotFil1) == 0
+	Return Nil
+Endif
+
+cDescFil := aInfo[1] + Space(25)
+cDET:=STR0023+cFilialAnt+" - "+cDescFil		//"FILIAL: "
+Impr(cDet,"C")
+Impr("","C")
+
+lRetu1 := fImpComp(aTotFil1,1,.F.,nTipProv)
+lRetu2 := fImpComp(aTotFil2,2,.F.,nTipProv)
+If lRetu1 .And. lRetu2
+	fImpComp(aTotFil3,3,.F.,nTipProv)
+Endif
+
+aTotFil1 :={}
+aTotFil2 :={}
+aTotFil3 :={}
+
+cDet := Repl("#",132)
+Impr(cDet,"C")
+Impr("","C")
+Return Nil
+
+/*
+_____________________________________________________________________________
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦Funcao    ¦ fImpEmp  ¦ Autor ¦ Equipe R.H.           ¦ Data ¦ 16.07.00 ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Descricao ¦ Totalizador da Empresa                                     ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Sintaxe   ¦ fImpEmp(nTipProv)                                          ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Uso       ¦ Generico                                                   ¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯*/
+Static Function fImpEmp(nTipProv)
+Local lRetu1 := .T.
+Local lRetu2 := .T.
+If Len(aTotEmp1) == 0
+	Retu Nil
+Endif
+
+cDET:=STR0101+FWGrpName()		//"Grupo de Empresas : "
+Impr(cDet,"C")
+Impr("","C")
+
+lRetu1 := fImpComp(aTotEmp1,1,.F.,nTipProv)
+lRetu2 := fImpComp(aTotEmp2,2,.F.,nTipProv)
+If lRetu1 .And. lRetu2
+	fImpComp(aTotEmp3,3,.F.,nTipProv)
+Endif
+
+aTotEmp1 :={}
+aTotEmp2 :={}
+aTotEmp3 :={}
+Impr("","F")
+
+Return Nil
+
+/*
+_____________________________________________________________________________
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦Funcao    ¦ fImpComp ¦ Autor ¦ Equipe R.H.           ¦ Data ¦ 16.07.00 ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Descricao ¦ Complemento da Impressao                                   ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Sintaxe   ¦ fImpComp(aPosicao,nNroArray,lImpFunc,nTipProv)             ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Uso       ¦ Generico                                                   ¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯*/
+Static Function fImpComp(aPosicao,nNroArray,lImpFunc,nTipProv)
+Local lRet := .F.
+
+If nTipProv == _FerVenc
+	lRet := fCompFer(aPosicao,nNroArray,lImpFunc)
+ElseIf nTipProv == _13Salar
+	lRet := fComp13o(aPosicao,nNroArray,lImpFunc)
+ElseIf nTipProv == _PlrSalar
+	lRet := fCompPlr(aPosicao,nNroArray,lImpFunc)
+EndIf
+
+Return lRet
+
+/*
+_____________________________________________________________________________
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦Funcao    ¦ fCompFer ¦ Autor ¦ Equipe R.H.           ¦ Data ¦ 16.07.00 ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Descricao ¦ Complemento da Impressao                                   ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Sintaxe   ¦ fCompFer(aPosicao,nLugar,lImpFunc)                         ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Uso       ¦ Generico                                                   ¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯*/
+Static Function fCompFer(aPosicao,nNroArray,lImpFunc)
+//aPosicao  = ARRAY CONTENDO O QUE SERA IMPRESSO     (Venc/Prop/Total)    
+//nNroArray = POSICAO FISICA DOS GRUPOS DE IMPRESSAO (1-Venc,2-Prop,3-Tot)
+Local cCab1,cCab2,Sub_C,nDiasImp
+Local nValPro,nValAdi,nVal1Te,nValIns,nValFgt,nValPis,nTotFer,nTotEnc,nTotGer,nValSalV
+Local nPosImp  := 0
+Local lImpTxBx := .T.
+Local nTotImp  := _Linhas - 1
+Local bChkVal  := { |nArg| ( aPosicao[nArg,_Prov] + aPosicao[nArg,_Adic] + aPosicao[nArg,_1Ter] + aPosicao[nArg,_INSS] + aPosicao[nArg,_FGTS] == 0 ) }
+
+lImpFunc := If(lImpFunc == Nil,.F.,lImpFunc) // SE VERDADEIRO, SERA IMPRESSO O FUNCIONARIO
+
+//NAO IMPRIME NENHUMA DAS COLUNAS SE O VALOR FOR ZERO
+If Eval(bChkVal,_Anter) .And. Eval(bChkVal,_NoMes).And. Eval(bChkVal,_Atual) .And. Eval(bChkVal,_BxTot)
+	If nGerRes == 1
+		Return .F.
+	EndIf
+Endif
+
+If nGerRes == 1 .Or. (nGerRes == 2 .And. nNroArray == 1)
+	Sub_C := If(nGerRes==2,Space(8),If(nNroArray==1,STR0026,If(nNroArray==2,STR0027,STR0028)))	//"VENCIDAS"###"A VENCER"###"TOTAL"
+	   cDET  := Sub_C+SPACE(20)+STR0029+SPACE(3)+STR0030		//"VALOR"###"ADICIONAIS  1/3 CONSTIT.   TOTAL FERIAS"
+	   If lCalcPis
+		   cDET  += SPACE(5)+STR0031+SPACE(5)+STR0072 //"I.N.S.S. "###"F.G.T.S.        P.I.S.    TOTAL GERAL"
+	   Else
+		   cDET  += SPACE(5)+STR0031+SPACE(5)+STR0032 //"I.N.S.S. "###"F.G.T.S.  TOT.ENCARGOS    TOTAL GERAL"
+	   EndIf
+	IMPR(cDET,"C")
+Endif
+
+For nPosImp := 1 To nTotImp
+	If nGerRes == 2
+		cCab1:=If(nNroArray == 1,STR0033,If(nNroArray == 2,STR0034,STR0035))		//"Venc. "###"Prop. "###"Total "
+		cCab2:=Space(6)
+	Else    
+		cCab1:= If(nPosImp == _Anter,STR0036,If(nPosImp == _Corre, Space(6),;
+			     If(nPosImp == _NoMes,STR0037,If(nPosImp == _Atual,STR0038,If(nPosImp == _TrfEnt .Or. nPosImp == _TrfSai,STR0073,STR0049)))))	//"D.Fer "###"Faltas"###"Saldo "###"Val. Baixa"###"Transf.Saldo"
+		cCab2:= If(nPosImp == _Anter,STR0039,If(nPosImp == _Corre,STR0040,;
+				 If(nPosImp == _NoMes,STR0041,If(nPosImp == _Atual,STR0043,;
+				 If(nPosImp == _BxTrf,STR0050,If(nPosImp == _BxFer,STR0051,;
+				 If(nPosImp == _BxRes, STR0052,If(nPosImp == _TrfEnt,STR0074,If(nPosImp == _TrfSai,STR0075,""))))))))) //"Anter "###"Correc"###"No Mes"###"Atual "###"Transf"###"Ferias"###"Rescis"###"Entr."###"Saida"
+	EndIf
+	//NAO IMPRIME CORRECAO OU BAIXA SE O VALOR FOR ZERO
+	If (nPosImp == _Corre .Or. nPosImp > _Atual) .And. Eval(bChkVal,nPosImp)
+		Loop
+	Endif
+	
+	If nPosImp == _Anter .Or. nPosImp == _NoMes .Or. nPosImp == _Corre .Or. nPosImp == _Atual
+		If nPosImp == _Anter
+			nDiasImp := aPosicao[_Atual,_Dias]+aPosicao[_NoMes,_Dias]
+		Else
+			nDiasImp := aPosicao[nPosImp,_Dias]
+		EndIf
+	   	cDet:= cCab1+" "+If(lImpFunc,Transform(nDiasImp,"999.9"),Space(05))+" "+cCab2+"  "
+	Else
+		If lImpTxBx .Or. nPosImp == _TrfEnt
+	        cDet:= cCab1+"  "+cCab2+"  "
+	     	lImpTxBx := .F.
+	    Else
+   	     	cDet:= Space(13)+cCab2+"  "
+	    EndIf 	
+	EndIf           	
+	
+	nValPro := aPosicao[nPosImp,_Prov]
+	nValAdi := aPosicao[nPosImp,_Adic]
+	nVal1Te := aPosicao[nPosImp,_1Ter]
+    nTotFer := aPosicao[nPosImp,_Prov]+aPosicao[nPosImp,_Adic]+aPosicao[nPosImp,_1Ter]
+    nValIns := aPosicao[nPosImp,_INSS]
+    nValFgt := aPosicao[nPosImp,_FGTS]
+    nValPis := aPosicao[nPosImp,_PIS]
+    nValSalV:= aPosicao[nPosImp,_SalV]
+	nTotEnc := aPosicao[nPosImp,_INSS]+aPosicao[nPosImp,_FGTS]
+    nTotEnc := If(lCalcPis, nValPis, nTotEnc)
+    nTotGer := nTotFer + nValIns + nValFgt + If(lCalcPis,nValPis,0)
+	    
+	cDet +=     TRANSFORM(nValPro,cPict2)
+	cDet += " "+TRANSFORM(nValAdi,cPict2)  
+	cDet += " "+TRANSFORM(nVal1Te,cPict3)
+	cDet += " "+TRANSFORM(nTotFer,cPict4)
+    cDet += " "+TRANSFORM(nValIns,cPict2)
+    cDet += " "+TRANSFORM(nValFgt,cPict3) 
+    cDet += " "+TRANSFORM(nTotEnc,cPict4)
+	cDet += " "+TRANSFORM(nTotGer,cPict4)
+
+	If nGerRes == 1 .Or. (nGerRes == 2 .And. nPosImp == _NoMes)
+		Impr(cDet,"C")
+	EndIf
+Next
+
+//MONTAGEM E IMPRESSAO DO VALOR QUE SERA CONTABILIZADO
+If nNroArray == 3 .And. !lImpFunc
+	If !Eval(bChkVal,_BxTot)
+		nValPro := aPosicao[_NoMes,_Prov]-aPosicao[_BxTot,_Prov]
+		nValAdi := aPosicao[_NoMes,_Adic]-aPosicao[_BxTot,_Adic]
+		nVal1Te := aPosicao[_NoMes,_1Ter]-aPosicao[_BxTot,_1Ter]
+   		nValSalV:= aPosicao[_NoMes,_SalV]-aPosicao[_BxTot,_Salv]
+		nTotFer := nValPro + nValAdi + nVal1Te
+		nValIns := aPosicao[_NoMes,_INSS]-aPosicao[_BxTot,_INSS]
+		nValFgt := aPosicao[_NoMes,_FGTS]-aPosicao[_BxTot,_FGTS]
+		nValPis := aPosicao[_NoMes,_PIS] -aPosicao[_BxTot,_PIS]
+	    nTotEnc := nValIns + nValFgt
+   	    nTotEnc := If(lCalcPis, nValPis, nTotEnc)
+	    nTotGer := nTotFer + nValIns + nValFgt + If(lCalcPis,nValPis,0)
+		cDet := STR0053+"         "  // NO MES-BAIXA
+		cDet +=     TRANSFORM(nValPro,cPict2)
+		cDet += " "+TRANSFORM(nValAdi,cPict2)
+		cDet += " "+TRANSFORM(nVal1Te,cPict3)
+		cDet += " "+TRANSFORM(nTotFer,cPict4)
+	    cDet += " "+TRANSFORM(nValIns,cPict2)
+	    cDet += " "+TRANSFORM(nValFgt,cPict3)
+	    cDet += " "+TRANSFORM(nTotEnc,cPict4)
+		cDet += " "+TRANSFORM(nTotGer,cPict4)
+		Impr(cDet,"C")
+	EndIf
+EndIf
+Li := If(nGerRes == 1 ,Li++,Li)
+
+Return .T.
+
+/*
+_____________________________________________________________________________
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦Funcao    ¦ fComp13o ¦ Autor ¦ Equipe R.H.           ¦ Data ¦ 16.07.00 ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Descricao ¦ Complemento da Impressao                                   ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Sintaxe   ¦ fComp13o(aPosicao,nLugar,lImpFunc)                         ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Uso       ¦ Generico                                                   ¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯*/
+Static Function fComp13o(aPosicao,nNroArray,lImpFunc)
+//aPosicao  = ARRAY CONTENDO O QUE SERA IMPRESSO     (13º/14º/Total)
+//nNroArray = POSICAO FISICA DOS GRUPOS DE IMPRESSAO (1-13o,2-14o,3-Tot)
+Local cCab1,cCab2,cMes,Sub_C
+Local nValPro,nValAdi,nVal1Pa,nValIns,nValFgt,nTotFer,nTotEnc,nTotGer
+Local nPosImp  := 0
+Local lImpTxBx := .T.
+Local nTotImp  := _Linhas - 1
+Local cTexTot  := If(nNroArray == 1, STR0062, If(nNroArray == 2, STR0063, STR0064)) //"ADICIONAIS    1o PARCELA      TOTAL 13o"##"ADICIONAIS    1o PARCELA      TOTAL 14o"##"ADICIONAIS    1o PARCELA      TOT 13/14"
+Local bChkVal  := { |nArg| ( aPosicao[nArg,_Prov] + aPosicao[nArg,_Adic] + aPosicao[nArg,_1Par] + aPosicao[nArg,_INSS] + aPosicao[nArg,_FGTS] == 0 ) }
+
+lImpFunc := If(lImpFunc == Nil,.F.,lImpFunc) // SE VERDADEIRO, SERA IMPRESSO O FUNCIONARIO
+
+//NAO IMPRIME NENHUMA DAS COLUNAS SE O VALOR FOR ZERO
+If Eval(bChkVal,_Anter) .And. Eval(bChkVal,_NoMes).And. Eval(bChkVal,_Atual) .And. Eval(bChkVal,_BxTot)
+	If nGerRes == 1
+		Return .F.
+	EndIf
+Endif
+
+If nGerRes == 1 .Or. (nGerRes == 2 .And. nNroArray == 1)
+	cDET:=SPACE(28)+STR0029+SPACE(3)+cTexTot	//"VALOR"###"ADICIONAIS    1o PARCELA      TOTAL 13o"
+	If lCalcPis
+		cDET+=SPACE(05)+STR0031+SPACE(5)+STR0072 //"I.N.S.S. "###"F.G.T.S.        P.I.S.    TOTAL GERAL"
+	Else
+		cDET+=SPACE(05)+STR0031+SPACE(5)+STR0065 //"I.N.S.S. "###"F.G.T.S.  TOT.ENCARGOS    TOTAL GERAL"
+	EndIf
+	IMPR(cDET,"C")
+Endif
+
+Sub_C := If(nGerRes==2,Space(5),If(nNroArray==1,If(lImpFunc,STR0061,STR0066),If(nNroArray==2,STR0067,Left(STR0028,5)))) //"MESES"##" 14 º"##"TOTAL"
+
+For nPosImp := 1 To nTotImp
+	If nGerRes == 2
+		cCab1 := Space(5)
+		cCab2 := Space(6)
+	Else
+		cCab1 := If(nPosImp == _NoMes, Sub_C, If(nPosImp == _TrfEnt .Or. nPosImp == _TrfSai,STR0073,If(nPosImp > _Atual,STR0049,Space(5)))) //"MESES"###"Val. Baixa"###"Transf.Saldo"
+		cCab2 := If(nPosImp == _Anter,STR0039,If(nPosImp == _Corre,STR0040 ,;
+				  If(nPosImp == _NoMes,STR0041,If(nPosImp == _Atual,STR0043,;
+				  If(nPosImp == _BxTrf,STR0050,If(nPosImp == _BxRes,STR0052,;
+				  If(nPosImp == _Bx13O .And. nNroArray <> 2 .And. nNroArray <> 3,STR0068,If(nPosImp == _TrfEnt,STR0074,If(nPosImp == _TrfSai,STR0075,If(nNroArray == 3, space(6), STR0067+" "))))))))))	//"Anter "###"Correc"###"No Mes"###"Atual "###"Transf"###"Rescis"###"13.Sal"###"Entr."###"Saida"
+	EndIf
+	//NAO IMPRIME CORRECAO OU BAIXA SE O VALOR FOR ZERO
+	If (nPosImp == _Corre .Or. nPosImp > _Atual) .And. Eval(bChkVal,nPosImp)
+		Loop
+	Endif
+	cMes := If(lImpFunc .And. nPosImp == _NoMes,Transform(aPosicao[_NoMes,_Avos],"99"),Space(02))
+	cMes := If (Val(cMes) > 0 , cMes ,"  ")
+	If nPosImp == _Anter .Or. nPosImp == _NoMes .Or. nPosImp == _Corre .Or. nPosImp == _Atual
+		cDet := cCab1+" "+cMes+Space(5)+cCab2+"  "
+	Else
+		If lImpTxBx .Or. nPosImp == _TrfEnt
+	        cDet:= cCab1+"  "+cCab2+"  "
+	     	lImpTxBx := .F.
+	    Else
+   	     	cDet:= Space(13)+cCab2+"  "
+	    EndIf 	
+	EndIf
+
+	nValPro := aPosicao[nPosImp,_Prov]
+	nValAdi := aPosicao[nPosImp,_Adic]
+	nVal1Pa := aPosicao[nPosImp,_1Par]
+    nTotFer := aPosicao[nPosImp,_Prov]+aPosicao[nPosImp,_Adic]-aPosicao[nPosImp,_1Par]
+    nValIns := aPosicao[nPosImp,_INSS]
+    nValFgt := aPosicao[nPosImp,_FGTS]
+    nValPis := aPosicao[nPosImp,_PIS]
+    nTotEnc := aPosicao[nPosImp,_INSS]+aPosicao[nPosImp,_FGTS]
+	nTotEnc := If(lCalcPis, nValPis, nTotEnc)
+    nTotGer := nTotFer + nValIns + nValFgt + If(lCalcPis,nValPis,0)
+
+	cDet +=     TRANSFORM(nValPro,cPict2)
+	cDet += " "+TRANSFORM(nValAdi,cPict2)
+	cDet += " "+TRANSFORM(nVal1Pa,cPict3)
+	cDet += " "+TRANSFORM(nTotFer,cPict4)
+	cDet += " "+TRANSFORM(nValIns,cPict2)
+	cDet += " "+TRANSFORM(nValFgt,cPict3)
+	cDet += " "+TRANSFORM(nTotEnc,cPict4)
+	cDet += " "+TRANSFORM(nTotGer,cPict4)
+
+	If nGerRes == 1 .Or. (nGerRes == 2 .And. nPosImp == _NoMes)
+		Impr(cDet,"C")
+	EndIf
+Next
+
+//MONTAGEM E IMPRESSAO DO VALOR QUE SERA CONTABILIZADO
+If nNroArray == 3 .And. !lImpFunc
+	If !Eval(bChkVal,_BxTot)
+		nValPro := aPosicao[_NoMes,_Prov]-aPosicao[_BxTot,_Prov]
+		nValAdi := aPosicao[_NoMes,_Adic]-aPosicao[_BxTot,_Adic]
+		nVal1Te := aPosicao[_NoMes,_1Par]-aPosicao[_BxTot,_1Par]
+		nTotFer := nValPro + nValAdi + nVal1Pa
+		nValIns := aPosicao[_NoMes,_INSS]-aPosicao[_BxTot,_INSS]
+		nValFgt := aPosicao[_NoMes,_FGTS]-aPosicao[_BxTot,_FGTS]
+		nValPis := aPosicao[_NoMes,_PIS] -aPosicao[_BxTot,_PIS]
+		nTotEnc := nValIns + nValFgt
+		nTotEnc := If(lCalcPis, nValPis, nTotEnc)
+	    nTotGer := nTotFer + nValIns + nValFgt + If(lCalcPis,nValPis,0)
+		cDet := STR0053+"         "  // NO MES-BAIXA
+		cDet +=     TRANSFORM(nValPro,cPict2)
+		cDet += " "+TRANSFORM(nValAdi,cPict2)
+		cDet += " "+TRANSFORM(nVal1Pa,cPict3)
+		cDet += " "+TRANSFORM(nTotFer,cPict4)
+		cDet += " "+TRANSFORM(nValIns,cPict2)
+		cDet += " "+TRANSFORM(nValFgt,cPict3)
+		cDet += " "+TRANSFORM(nTotEnc,cPict4)
+		cDet += " "+TRANSFORM(nTotGer,cPict4)
+		Impr(cDet,"C")
+	EndIf
+EndIf
+Li := If(nGerRes == 1 ,Li++,Li)
+
+Return .T.
+
+/*
+_____________________________________________________________________________
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦Funcao    ¦fTotNivCC ¦ Autor ¦ Equipe R.H.           ¦ Data ¦ 14.11.01 ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Descricao ¦ Totaliza os niveis de Centro de Custo para Ferias e 13o Sal¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Sintaxe   ¦ fTotNivCC(aNivCC1, aNivCC2, aNivCC3, aArray1, aArray2...)  ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Uso       ¦ Generico                                                   ¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯*/
+Static Function fTotNivCC(aArray1, aArray2, aTot1e2)
+Local aTotTmp1,aTotTmp2,aTotTmp3, nQ
+
+If lImpNiv .And. Len(aNiveis) > 0
+    For nQ :=1 To Len(aNiveis)
+        cQ := cValToChar(nQ)
+        aTotTmp1 := {}; aTotTmp2 := {}; aTotTmp3 := {}
+        aTotTmp1 := Aclone(aTotCc1&cQ)
+        aTotTmp2 := Aclone(aTotCc2&cQ)
+        aTotTmp3 := Aclone(aTotCc3&cQ)
+		fAtuCont(@aTotTmp1, @aTotTmp2, @aTotTmp3, aArray1, aArray2, aTot1e2)
+		aTotCc1&cQ := Aclone(aTotTmp1)
+		aTotCc2&cQ := Aclone(aTotTmp2)
+		aTotCc3&cQ := Aclone(aTotTmp3)
+    Next nQ
+Endif
+
+Return Nil
+
+/*
+_____________________________________________________________________________
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦Função	 ¦ GPER095	¦ Autor ¦ Emerson Rosa de Souza ¦ Data ¦ 25.07.00 ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Descrição ¦ Provisao de PLR Salario									  ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Sintaxe	 ¦ U_GPER095(void)											  ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Parametros¦															  ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦ Uso 	 ¦ Generico 										   		  ¦¦¦
+¦¦+-----------------------------------------------------------------------¦¦¦
+¦¦¦ 		ATUALIZACOES SOFRIDAS DESDE A CONSTRUÇAO INICIAL.			  ¦¦¦
+¦¦+-----------------------------------------------------------------------¦¦¦
+¦¦¦Programador ¦ Data	¦ BOPS ¦  Motivo da Alteracao					  ¦¦¦
+¦¦+------------+--------+------+------------------------------------------¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯*/
+User Function GPER095()
+//+--------------------------------------------------------------+
+//¦ Define Variaveis Locais (Basicas)							 ¦
+//+--------------------------------------------------------------+
+Local cString := "SRA"        			// Alias do arquivo principal (Base)
+Local aAreaSRA:= SRA->( GetArea() )
+Local aOrd	  := {STR0001,STR0002,STR0003,STR0004}   //"Matricula"###"C.Custo"###"Nome"###"C.Custo+Nome"
+Local cDesc1  := STR0059				//"Emissão de Provisão de 13o Salario."
+Local cDesc2  := STR0006				//"Será impresso de acordo com os parametros solicitados pelo"
+Local cDesc3  := STR0007				//"usuário."
+
+Private cPict1  := If (MsDecimais(1)== 2 .OR. cPaisLoc == "BRA","@E 999,999,999.99",TM(999999999,14,MsDecimais(1)))  // "@E 99,999,999,999.99
+Private cPict2  := If (MsDecimais(1)== 2 .OR. cPaisLoc == "BRA","@E 999999999.99"  ,TM(999999999,12,MsDecimais(1)))  // "@E 999999999.99
+Private cPict3  := If (MsDecimais(1)== 2 .OR. cPaisLoc == "BRA","@E 9999999999.99" ,TM(9999999999,13,MsDecimais(1)))  // "@E 9999999999.99
+Private cPict4  := If (MsDecimais(1)== 2 .OR. cPaisLoc == "BRA","@E 99999999999.99",TM(99999999999,14,MsDecimais(1)))  // "@E 99999999999.99
+Private cPict5  := If (MsDecimais(1)== 2 .OR. cPaisLoc == "BRA","@E 9999999.99"  ,TM(9999999,10,MsDecimais(1)))  		// "@E 9999999.99
+
+//+--------------------------------------------------------------+
+//¦ Define Variaveis Private(Basicas)							 ¦
+//+--------------------------------------------------------------+
+Private aReturn  := {STR0008,1,STR0009, 2, 2, 1, "",1 }		// "Zebrado"###"Administração"
+Private NomeProg := "GPER095"
+Private nLastKey := 0
+Private cPerg	 := "GPR090"
+
+//+--------------------------------------------------------------+
+//¦ Variaveis Utilizadas na funcao IMPR 						 ¦
+//+--------------------------------------------------------------+
+Private Titulo	 := STR0088		//"PROVISÃO DE PLR"
+Private AT_PRG	 := "GPER095"
+Private wCabec0  := 1
+Private wCabec1  := STR0011	//"Data Base: "
+Private CONTFL	 := 1
+Private LI		 := 0
+Private nTamanho := "M"
+Private lItemClVl:= SuperGetMv( "MV_ITMCLVL", .F., "2" ) $ "13"	// Determina se utiliza Item Contabil e Classe de Valores
+
+TCInternal(5,"*OFF")   // Desliga Refresh no Lock do Top
+
+If lItemClVl
+	aAdd( aOrd, STR0083 ) // "C.Custo + Item + Classe"
+EndIf
+
+//+-------------------------------------------------------+
+//¦ Ajuste Perguntas									  ¦
+//+-------------------------------------------------------+
+
+//+--------------------------------------------------------------+
+//¦ Verifica as perguntas selecionadas							 ¦
+//+--------------------------------------------------------------+
+Pergunte("GPR090",.F.)
+
+//+--------------------------------------------------------------+
+//¦ Envia controle para a funcao SETPRINT						 ¦
+//+--------------------------------------------------------------+
+
+wnrel := "GPER095"            //Nome Default do relatorio em Disco
+wnrel := SetPrint(cString,wnrel,cPerg,@Titulo,cDesc1,cDesc2,cDesc3,.F.,aOrd,,nTamanho)
+
+If nLastKey = 27
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If nLastKey = 27
+	Return
+Endif
+
+//+--------------------------------------------------------------+
+//¦ Carrega variaveis privates comuns a GPEA070,GPER070 e GPEM070|
+//+--------------------------------------------------------------+
+GPEProvisao(wnRel,cString,Titulo,,8)
+
+RestArea( aAreaSRA )
+
+Return
+
+/*
+_____________________________________________________________________________
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦Função	 ¦ GP095imp ¦ Autor ¦ Emerson Rosa de Souza ¦ Data ¦ 16.07.00 ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Descrição ¦ Provisao de 13º Salario									  ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Sintaxe	 ¦ U_GP090Imp(lEnd,WnRel,cString)								  ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦ Uso	 	 ¦ Generico 												  ¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯*/
+User Function GP095IMP(lEnd,WnRel,cString)
+//+--------------------------------------------------------------+
+//¦ Define Variaveis Locais (Programa)							 ¦
+//+--------------------------------------------------------------+
+Local cMapa      := 0
+Local nLaco      := nByte := 0
+Local cMascCus   := GetMv( "MV_MASCCUS" ) // Mascara do p/Niveis do C.Custo
+Local cAcessaSRA := ChkRH("GPER095","SRA","2")
+Local aAreaSRA   := SRA->(GetArea())
+Local nQ
+Local nCnt2
+Local nCnt1
+Local lCalcula    := .T.
+Local lFerias     := .F.
+Local l13oSal     := .F.
+Local lTodosCpos  := !(cAcessaSRA==".T.")
+Local cFiltroRel  := aReturn[7]
+
+//+-------------------------------------------------------+
+//¦ Define Variaveis Private(Programa)					  ¦
+//+-------------------------------------------------------+
+Private aPlrSalar     := Array(_Linhas,_Colunas)
+Private a14Salar := Array(_Linhas,_Colunas)
+Private aTotPlr     := Array(_Linhas,_Colunas)
+Private aCabProv     := {}
+Private aVerba  	 := {}
+Private aTransf      := {}
+Private aTotCc1      := {}
+Private aTotCc2      := {}
+Private aTotCc3      := {}
+Private aTotFil1     := {}
+Private aTotFil2     := {}
+Private aTotFil3     := {}
+Private aTotEmp1     := {}
+Private aTotEmp2     := {}
+Private aTotEmp3     := {}
+Private aInfo	     := {}
+Private aCodFol  	 := {}
+Private aNiveis      := {} // Niveis do Centro de Custo
+Private lTrataTrf    := .F.
+Private lSalInc    	 := .F.
+Private lCalcPis	 := .F.
+Private lQuebraCC  	 := .F.
+Private lQuebraFil   := .F.
+
+//+--------------------------------------------------------------+
+//¦ Carregando variaveis mv_par?? para Variaveis do Sistema.	 ¦
+//+--------------------------------------------------------------+
+//Faz o tratamento abaixo pois o relatorio de rateio mensal da provisao ja utiliza a ordem 5
+nOrdem		:= Iif( IsInCallStack("GPER095") .And. aReturn[8] == 5 , 6, aReturn[8] )
+dDataRef   	:= mv_par01                             // Data de Referencia
+cFilDe	   	:= mv_par02								//	Filial De
+cFilAte    	:= mv_par03								//	Filial Ate
+cCcDe	   	:= mv_par04								//	Centro de Custo De
+cCcAte	   	:= mv_par05								//	Centro de Custo Ate
+cMatDe	   	:= mv_par06								//	Matricula De
+cMatAte     := mv_par07								//	Matricula Ate
+cNomeDe     := mv_par08								//	Nome De
+cNomeAte    := mv_par09								//	Nome Ate
+nAnaSin     := mv_par10								//	Sintetica / Analitica
+nGerRes     := mv_par11								//	Resumida  / Geral
+lImpNiv     := If(mv_par12 == 1,.T.,.F.)		    //  Imprimir Niveis C.Custo
+cCateg	    := mv_par13								//	Categorias (Utilizada em fMonta_TPR)
+
+If !Empty( cFiltroRel )
+	lTodosCpos  := .T.
+	cAcessaSRA :=  "{ || " +ChkRH("GPER095","SRA","2") + " .And. " + cFiltroRel +"}"
+Else
+	cAcessaSRA := "{ || " + cAcessaSRA + "}"
+Endif
+If Empty(cTpRtProv)
+	Titulo  := STR0088+If(nAnaSin==1,STR0013,STR0014)+;	//"RELACAO DE PROVISAO DE PLR "###"ANALITICA"###"SINTETICA"
+	               " "+If(nGerRes == 1,STR0015,STR0016)		//"(GERAL)"###"(RESUMIDA)" 
+Else
+	Titulo  := STR0087+If(nAnaSin==1,STR0013,STR0014)+;	//"RELACAO DE PROVISAO MENSAL DE PLR "###"ANALITICA"###"SINTETICA"
+	               " "+If(nGerRes == 1,STR0015,STR0016)		//"(GERAL)"###"(RESUMIDA)"
+EndIf
+
+wCabec1 += Dtoc(dDataRef)
+
+If cPaisLoc == "ARG"
+	cPict1	:=	If (MsDecimais(1)==2,"@E 999,999.99",TM(999999,10,MsDecimais(1)))  // "@E 999,999.99
+Endif
+//+--------------------------------------------------------------+
+//¦ aNiveis -  Armazena as chaves de quebra.                     ¦
+//+--------------------------------------------------------------+
+If lImpNiv
+
+	aNiveis:= MontaMasc(cMascCus)
+
+    //+--------------------------------------------------------------+
+	//¦ Criar os Arrays com os Niveis de Quebras					 ¦
+	//+--------------------------------------------------------------+
+	For nQ := 1 to Len(aNiveis)
+        cQ := cValToChar(NQ)
+        Private aTotCc1&cQ   := {} // Niveis dos Centro de Custo
+        Private aTotCc2&cQ   := {}
+	    Private aTotCc3&cQ   := {}
+        cCcAnt&cQ            := "" // Variaveis c.custo dos niveis de quebra
+    Next nQ
+Endif
+
+//+------------------------------------------------------------+
+//¦ Monta o arquivo temporario "TPR" a partir do SRA e SRE     |
+//+------------------------------------------------------------+
+Processa({ || fMonta_TPR("","",nOrdem,dDataRef,@lSalInc,@lTrataTrf,@aTransf,,cAcessaSRA,,lTodosCpos)},STR0089) //"PROVISÃO DE PLR"
+
+dbSelectArea( "SRA" )
+dbSetOrder(1)
+
+dbSelectArea( cTBLXPROV )
+dbGoTop()
+
+//+------------------------------------------------------------+
+//¦ Carrega regua de processamento							   ¦
+//+------------------------------------------------------------+
+SetRegua( RecCount() )
+
+cFilialAnt := Replicate("!", FWGETTAMFILIAL)
+cCcAnt	   := "!!!!!!!!!"
+While !Eof()
+
+	//+--------------------------------------------------------------+
+	//¦ Movimenta Regua de Processamento							 ¦
+	//+--------------------------------------------------------------+
+	IncRegua()
+	
+	//+--------------------------------------------------------------+
+	//¦ Garante o Posicionamento do Funcionario no SRA				 ¦
+	//+--------------------------------------------------------------+
+	dbSelectArea( "SRA" )
+	dbSeek( (cTBLXPROV)->PR_FILIAL + (cTBLXPROV)->PR_MAT )
+	dbSelectArea( cTBLXPROV )
+
+	If lEnd
+		@Prow()+1,0 PSAY cCancel
+   		Exit
+    Endif
+
+	//+--------------------------------------------------------------+
+	//¦ Quebra de Filial											 ¦
+	//+--------------------------------------------------------------+
+	If (cTBLXPROV)->PR_FILIAL # cFilialAnt       
+	
+		If !Fp_CodFol(@aCodFol,(cTBLXPROV)->PR_FILIAL) .Or.;
+		   !fInfo(@aInfo,(cTBLXPROV)->PR_FILIAL)
+			Exit
+		Endif
+
+		cFilialAnt := (cTBLXPROV)->PR_FILIAL
+		
+		//+--------------------------------------------------------------+
+		//¦ Carrega os identificadores da Provisaos						 ¦
+		//+--------------------------------------------------------------+
+		fIdentProv(@aVerba,aCodFol,.F.,.T.)
+
+	Endif
+
+	//+--------------------------------------------------------------+
+	//¦ Limpa o array com o conteudo especificado no 2º parametro    ¦
+	//+--------------------------------------------------------------+
+	fLimpaArray( @aTotPlr, 0 )
+	fLimpaArray( @a14Salar, 0 )
+	//+--------------------------------------------------------------+
+	//¦ Busca informacoes de cabecalho no SRT	 					 ¦
+	//+--------------------------------------------------------------+
+	If !fBusCabSRT(dDataRef,@aCabProv)
+		fTestaTotal(_PlrSalar)
+		Loop
+	EndIf
+
+	//+--------------------------------------------------------------+
+	//¦ Busca os lancamentos de PLR				     ¦
+	//+--------------------------------------------------------------+
+	fQryDetSRT(aVerba,aTransf,dDataRef,lTrataTrf,lCalcula,lFerias,l13oSal,,.T.)
+	 
+	//+--------------------------------------------------------------+
+	//¦ Totalizador (PLR)	                    			     ¦
+	//+--------------------------------------------------------------+
+	For nCnt1 := 1 To _Linhas
+		For nCnt2 := 1 To _Colunas
+			aTotPlr[nCnt1,nCnt2] := aPlrSalar[nCnt1,nCnt2]
+		Next nCnt2
+	Next nCnt1
+	
+	//+--------------------------------------------------------------+
+	//| Totalizadores dos Niveis de Quebra                           |
+	//+--------------------------------------------------------------+
+	If nOrdem != 6 // Nao imprime niveis de c.custo na ordem de item + classe
+	    fTotNivCC(aPlrSalar, a14Salar, aTotPLr) // Niveis do Centro de Custo
+	EndIf
+	fAtuCont(@aToTCc1 , @aTotCc2 , @aTotCc3, aPlrSalar, a14Salar, aTotPLr)  // Centro de Custo
+	fAtuCont(@aTotFil1, @aTotFil2, @aTotFil3, aPlrSalar, a14Salar, aTotPLr) // Filial
+	fAtuCont(@aTotEmp1, @aTotEmp2, @aTotEmp3, aPlrSalar, a14Salar, aTotPLr) // Empresa
+
+	//+--------------------------------------------------------------+
+	//| Imprime o funcionario                                        |
+	//+--------------------------------------------------------------+
+	If nAnaSin == 1
+		fImpFunPlr()
+	EndIf
+	
+	//+--------------------------------------------------------------+
+	//| Quebras e Skips                                              |
+	//+--------------------------------------------------------------+
+	fTestaTotal(_PlrSalar)
+Enddo
+
+//+----------------------------------------------------+
+//¦ Termino do relatorio							   ¦
+//+----------------------------------------------------+
+dbSelectArea( "SRA" )
+Set Filter To
+dbSetOrder(1)
+
+If aReturn[5] == 1
+	Set Printer To
+	ourspool(wnrel)
+Endif
+MS_FLUSH()
+
+//+--------------------------------------------------------------+
+//¦ Retorna area original do cadastro de funcionarios		     ¦
+//+--------------------------------------------------------------+
+RestArea(aAreaSRA)
+
+(cTBLXPROV)->(dbCloseArea())
+
+//Elimina arquivo temporário de provisão
+fDelTMPPRV()
+
+Return Nil
+
+/*
+_____________________________________________________________________________
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦Função	 ¦fImpFunPlr¦ Autor ¦ Equipe R.H.           ¦ Data ¦ 16.07.00 ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Descrição ¦ Impressao dos Funcionarios							      ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Sintaxe	 ¦ fImpFun13o()     			             				  ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦ Uso	 	 ¦ Generico 												  ¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯*/
+Static Function fImpFunPlr()
+Local lRetu1   := .T.
+Local cDemissa := If(MesAno((cTBLXPROV)->PR_DEMISSA) <= MesAno(dDataRef),(cTBLXPROV)->PR_DEMISSA,CTOD(""))
+
+If Empty(cTpRtProv)
+	cSituacao := If(aCabProv[_MovProv] == _Cong_13s .Or. aCabProv[_MovProv] == _Cong_F13,STR0048,If(aCabProv[_MovProv] == _Trfe_Sai,STR0047,"")) // CONGELADO##TRANSFERENCIA 
+	cSituacao := Left( Upper(cSituacao) + Space(27), 27)
+	
+	cDET := STR0023+(cTBLXPROV)->PR_FILIAL+STR0024+Subs((cTBLXPROV)->PR_CC+Space(20),1,20)+STR0019+Subs((cTBLXPROV)->PR_MAT,1,30)	//"FILIAL: "###" CCTO: "###" MAT: "
+	cDET += STR0020+If(lOfuscaNom,Replicate('*',15),(cTBLXPROV)->PR_NOME)	                       //" NOME: "
+	cDET += STR0022+LTrim(TRANSFORM(aCabProv[_SalProv],cPict1))					           //" SALARIO: "
+	Impr(cDet,"C")
+	
+	cDet := Space(17)+cSituacao+STR0044+DtoC((cTBLXPROV)->PR_ADMISSA)+Space(3)+STR0045+Dtoc(cDemissa)  //" DT.ADMISSAO: "###" DATA DEMISSAO: "
+	Impr(cDet,"C")
+	
+	lRetu1 := fImpComp(aPlrSalar,1,.T.,_PlrSalar)
+Else
+
+	If nOrdem == 5
+		cImpCC1 := STR0082+Subs((cTBLXPROV)->PR_CCMVTO+Space(20),1,20) //"CC.MOVT: "
+		cImpCC2 := Space(23)+STR0024+Subs((cTBLXPROV)->PR_CC+Space(20),1,20) // " CCTO: " ##
+	Else
+		cImpCC1 := STR0024+Subs((cTBLXPROV)->PR_CC+Space(20),1,20) // " CCTO: " ##
+		cImpCC2 := Space(19)+STR0082+Subs((cTBLXPROV)->PR_CCMVTO+Space(20),1,20) // "CC.MOVT: "
+	EndIf
+	cDET:=STR0023+(cTBLXPROV)->PR_FILIAL+Space(5)+cImpCC1+Space(2)+STR0019+Subs((cTBLXPROV)->PR_MAT,1,30)+Space(3) 	//"FILIAL: "#####" CCTO: " ou "CC.MOVT.: "#####" MAT: "###
+	cDET+=STR0020+If(lOfuscaNom,Replicate('*',15),(cTBLXPROV)->PR_NOME)+Space(5)          									                    //"NOME: "########
+	cDET+=STR0022+LTrim(TRANSFORM(aCabProv[_SalProv],cPict1))		 			 	                    //" SALARIO: "
+	Impr(cDet,"C")
+	cDet:=cImpCC2+SPACE(3)+STR0044+Dtoc((cTBLXPROV)->PR_ADMISSA)+SPACE(3)+STR0045+Dtoc(cDemissa)   //"CC.MOVT.: " ou " CCTO: "###"DATA ADMISSAO: "###"DATA DEMISSAO: "
+	Impr(cDet,"C")
+	
+	lRetu1 := fImpComp(aPlrSalar,1,.T.,_PlrSalar)
+	
+EndIf
+
+cDet := Repl("-",132)
+Impr(cDet,"C")
+Impr("","C")
+
+Return Nil
+
+/*
+_____________________________________________________________________________
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦Função	 ¦ fCompPlr ¦ Autor ¦ Equipe R.H.           ¦ Data ¦ 16.07.00 ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Descrição ¦ Complemento da Impressao								      ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦Sintaxe	 ¦ fComp13o(aPosicao,nLugar,lImpFunc)       				  ¦¦¦
+¦¦+----------+------------------------------------------------------------¦¦¦
+¦¦¦ Uso	 	 ¦ Generico 												  ¦¦¦
+¦¦+-----------------------------------------------------------------------+¦¦
+¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯*/
+Static Function fCompPlr(aPosicao,nNroArray,lImpFunc)
+//+--------------------------------------------------------------------------+
+//| aPosicao  = Array contendo o que sera impresso     (13º/14º/Total)       |
+//| nNroArray = Posicao fisica dos grupos de impressao (1-13o,2-14o,3-Tot)   |
+//+--------------------------------------------------------------------------+
+Local cCab1,cCab2,cMes,Sub_C
+Local nValPro,nValAdi,nVal1Pa,nValIns,nValFgt,nTotFer,nTotEnc,nTotGer
+Local nPosImp  := 0
+Local lImpTxBx := .T.
+Local nTotImp  := _Linhas - 1
+Local bChkVal  := { |nArg| ( aPosicao[nArg,_Prov] == 0 ) }
+
+lImpFunc := If(lImpFunc == Nil,.F.,lImpFunc) // Se verdadeiro, sera impresso o funcionario
+
+//+--------------------------------------------------------------+
+//¦ Nao Imprime Nenhuma das Colunas se o Valor for Zero 		 ¦
+//+--------------------------------------------------------------+
+If Eval(bChkVal,_Anter) .And. Eval(bChkVal,_Atual) .And. Eval(bChkVal,_BxTot)
+	If nGerRes == 1
+		Return .F.
+	EndIf
+Endif
+
+If nGerRes == 1 .Or. (nGerRes == 2 .And. nNroArray == 1)
+   cDET:=SPACE(28)+STR0029	//"VALOR"
+   IMPR(cDET,"C")
+Endif
+
+Sub_C := If(nGerRes==2,Space(5),If(nNroArray==1,If(lImpFunc,Space(5),STR0086),If(nNroArray==2,STR0067,Left(STR0028,5)))) //"MESES"##" 14 º"##"TOTAL"
+
+For nPosImp := 1 To nTotImp
+	
+	If nGerRes == 2
+		cCab1 := Space(5)
+		cCab2 := Space(6)
+	Else
+		If !Empty(cTpRtProv)
+			cCab1 := Space(4)
+		Else
+			cCab1 := If(nPosImp == _NoMes, Sub_C, If(nPosImp == _TrfEnt .Or. nPosImp == _TrfSai,STR0073,If(nPosImp > _Atual,STR0049,Space(5)))) //"MESES"###"Val. Baixa"###"Transf.Saldo"
+		EndIf
+		cCab2 := If(nPosImp == _Anter,STR0039,If(nPosImp == _Corre,STR0040 ,;
+				  If(nPosImp == _NoMes,STR0041,If(nPosImp == _Atual,STR0043,;
+				  If(nPosImp == _BxTrf,STR0050,If(nPosImp == _BxRes,STR0052,;
+				  If(nPosImp == _BxPlr,STR0086+space(1),If(nPosImp == _TrfEnt,STR0074,If(nPosImp == _TrfSai,STR0075,"")))))))))	//"Anter "###"Correc"###"No Mes"###"Atual "###"Transf"###"Rescis"###"13.Sal"###"Entr."###"Saida"
+	EndIf
+
+	//+--------------------------------------------------------------+
+	//¦ Nao Imprime Correcao ou Baixa se o Valor for Zero    		 ¦
+	//+--------------------------------------------------------------+
+	If (nPosImp == _Corre .Or. nPosImp > _Atual) .And. Eval(bChkVal,nPosImp)
+		Loop
+	Endif
+	
+	//cMes := If(lImpFunc .And. nPosImp == _NoMes,Transform(aPosicao[_NoMes,_Avos],"99"),Space(02))
+	//cMes := If (Val(cMes) > 0 , cMes ,"  ")
+ 	cMes := "  "
+	If nPosImp == _Anter .Or. nPosImp == _NoMes .Or. nPosImp == _Corre .Or. nPosImp == _Atual .Or. cTpRtProv == "RP13"
+		cDet := cCab1+" "+cMes+Space(5)+cCab2+"  "
+	Else
+		If lImpTxBx .Or. nPosImp == _TrfEnt
+	        cDet:= cCab1+"  "+cCab2+"  "
+	     	lImpTxBx := .F.
+	    Else
+   	     	cDet:= Space(13)+cCab2+"  "
+	    EndIf 	
+	EndIf
+	
+	nValPro := aPosicao[nPosImp,_Prov]
+    
+	cDet +=     TRANSFORM(nValPro,cPict2)
+
+	If nGerRes == 1 .Or. (nGerRes == 2 .And. nPosImp == _NoMes) .Or. (nGerRes == 2 .And. cTpRtProv == "RP13")
+		Impr(cDet,"C")
+	EndIf
+Next
+
+//+--------------------------------------------------------------+
+//¦ Montagem e impressao do valor que sera contabilizado 		 ¦
+//+--------------------------------------------------------------+
+If nNroArray == 3 .And. !lImpFunc
+	If !Eval(bChkVal,_BxTot)
+		nValPro := aPosicao[_NoMes,_Prov]-aPosicao[_BxTot,_Prov]
+	
+		cDet := STR0053+"         "  // No Mes-Baixa
+		cDet +=     TRANSFORM(nValPro,cPict2)
+		Impr(cDet,"C")
+	EndIf
+EndIf
+Li := If(nGerRes == 1 ,Li++,Li)
+
+Return .T.

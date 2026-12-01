@@ -52,7 +52,7 @@ User Function IMPFT002(cNumPed)
     cTelCli  := AllTrim(SA1->A1_TEL)
 
     IF cFilAnt = '0101'
-        oPrint:say(nLin,nCol,'LASTTRO MIRACAO LTDA', font(,,.T.,)); nLin += nAdd
+        oPrint:say(nLin,nCol,'LASTTRO MINERACAO LTDA', font(,,.T.,)); nLin += nAdd
     Else
         oPrint:say(nLin,nCol,'WR ENGENHARIA', font(,,.T.,)); nLin += nAdd
     EndIF  

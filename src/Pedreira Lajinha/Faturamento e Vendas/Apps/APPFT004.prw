@@ -23,7 +23,7 @@ User Function APPFT004
 	Local oW1       := Nil
 	Local oW2       := Nil
 	Local oW3       := Nil
-	Local oF1       := tfont():new('Arial',,040,,.T.)
+	Local oF1       := tfont():new('Arial',,028,,.T.)
 	Local oF2       := tfont():new('Arial',,020,,.T.)
 
 	Local aCords    := fwGetDialogSize(oMainWnd)
@@ -107,14 +107,14 @@ User Function APPFT004
 	cCSS1 := "QLineEdit{ border: 1px solid gray;"
 	cCSS1 += "border-radius: 3px;"
 	cCSS1 += "background-color: #ffffff;"
-	cCSS1 += "font: bold 50px Arial;"
+	cCSS1 += "font: bold 36px Arial;"
 	cCSS1 += "color: red;"
 	cCSS1 += "padding-left:1px;}"
 
 	cCSST := "QLineEdit{ border: 1px solid gray;"
 	cCSST += "border-radius: 3px;"
 	cCSST += "background-color: #ffffff;"
-	cCSST += "font: bold 30px Arial;"
+	cCSST += "font: bold 22px Arial;"
 	cCSST += "color: red;"
 	cCSST += "padding-left:1px;}"
 
@@ -174,16 +174,16 @@ User Function APPFT004
 	oW3:oTitleBar:oFont := TFont():new('Arial',,16,,.T.)
 
 	oSay := tSay():new(005,010,{|| 'Peso'},oP1,,oF1,,,,.T.,,,100,,,,,,)
-	oSay := tSay():new(090,010,{|| 'Tara'},oP1,,oF1,,,,.T.,,,100,,,,,,)
+	oSay := tSay():new(068,010,{|| 'Tara'},oP1,,oF1,,,,.T.,,,100,,,,,,)
 
 	oTimer := tTimer():new(0200,{||fnGetPes(.T.)},oDlg)
 	oTimer:activate()
 
-	oGet1:= tGet():new(035,010,{|u|if(pCount()>0, nPeso := u,nPeso 		)},oP1,175,050,"@E 999,999,999.9999",{||.T.},,,,,,.T.,,,{||.F.},,.T.,,,,,'nPeso'	,,,,.T.)
+	oGet1:= tGet():new(025,010,{|u|if(pCount()>0, nPeso := u,nPeso 		)},oP1,175,035,"@E 999,999,999.9999",{||.T.},,,,,,.T.,,,{||.F.},,.T.,,,,,'nPeso'	,,,,.T.)
 	oGet1:setCSS(cCSS1)
 	oGet1:lHasButton := .F.
 
-	oGetT:= tGet():new(120,010,{|u|if(pCount()>0, nTaraVei := u,nTaraVei)},oP1,150,035,"@E 999,999,999.9999",{||.T.},,,,,,.T.,,,{||.F.},,.T.,,,,,'nTaraVei'	,,,,.T.)
+	oGetT:= tGet():new(088,010,{|u|if(pCount()>0, nTaraVei := u,nTaraVei)},oP1,150,025,"@E 999,999,999.9999",{||.T.},,,,,,.T.,,,{||.F.},,.T.,,,,,'nTaraVei'	,,,,.T.)
 	oGetT:setCSS(cCSST)
 	oGetT:lHasButton := .F.
 
@@ -252,6 +252,7 @@ User Function APPFT004
 	oGetC:= tGet():new(105,160,{|u|if(pCount()>0, nVlrPes := u,nVlrPes 	    )},oP2,100,015,"@E 999,999,999.9999",{||.T.},,,,,,.T.,,,{||.F.},,.T.,,,,,'nVlrPes',,,,.T.)
 	oGetC:setCSS(cCSS2)
 
+	//-- Coluna 1
 	oBtn := tbutton():new(005,300,"Capturar Peso"       ,oP2,bPesar    ,050,015,,,.F.,.T.,.F.,,.F.,,,.F.)
 	oBtn:setCSS(cCSS5)
 
@@ -270,22 +271,17 @@ User Function APPFT004
 	oBtn := tbutton():new(105,300,"Limpar"              ,oP2,bLimpar   ,050,015,,,.F.,.T.,.F.,,.F.,,,.F.)
 	oBtn:setCSS(cCSS5)
 
-	oBtn := tbutton():new(125,300,"Fechamento"          ,oP2,bResumo   ,050,015,,,.F.,.T.,.F.,,.F.,,,.F.)
-	oBtn:setCSS(cCSS5)
-
-	oBtn := tbutton():new(145,360,"Excluir Pes."        ,oP2,bExcPes   ,050,015,,,.F.,.T.,.F.,,.F.,,,.F.)
-	oBtn:setCSS(cCSS5)
-
+	//-- Coluna 2
 	oBtn := tbutton():new(005,360,"Imp. Ticket"         ,oP2,bITicket  ,050,015,,,.F.,.T.,.F.,,.F.,,,.F.)
 	oBtn:setCSS(cCSS5)
 
 	oBtn := tbutton():new(025,360,"Imp. Pedido"         ,oP2,bImpPed   ,050,015,,,.F.,.T.,.F.,,.F.,,,.F.)
 	oBtn:setCSS(cCSS5)
 
-	oBtn := tbutton():new(045,360,"Filtrar"      		,oP2,bFilBtn  	,050,015,,,.F.,.T.,.F.,,.F.,,,.F.)
+	oBtn := tbutton():new(045,360,"Filtrar"             ,oP2,bFilBtn   ,050,015,,,.F.,.T.,.F.,,.F.,,,.F.)
 	oBtn:setCSS(cCSS5)
 
-//	oBtn := tbutton():new(065,360,"Novo Ticket"      	,oP2,bAddTick  ,050,015,,,.F.,.T.,.F.,,.F.,,,.F.)
+//	oBtn := tbutton():new(065,360,"Novo Ticket"         ,oP2,bAddTick  ,050,015,,,.F.,.T.,.F.,,.F.,,,.F.)
 //	oBtn:setCSS(cCSS5)
 
 	oBtn := tbutton():new(065,360,"Add. Pesagem"        ,oP2,bAddPeso  ,050,015,,,.F.,.T.,.F.,,.F.,,,.F.)
@@ -294,13 +290,20 @@ User Function APPFT004
 	oBtn := tbutton():new(085,360,"Receber"             ,oP2,bReceber  ,050,015,,,.F.,.T.,.F.,,.F.,,,.F.)
 	oBtn:setCSS(cCSS5)
 
-	oBtn := tbutton():new(105,360,"Alterar"             ,oP2,bAlterar   ,050,015,,,.F.,.T.,.F.,,.F.,,,.F.)
+	oBtn := tbutton():new(105,360,"Alterar"             ,oP2,bAlterar  ,050,015,,,.F.,.T.,.F.,,.F.,,,.F.)
 	oBtn:setCSS(cCSS5)
 
-	oBtn := tbutton():new(125,360,"Desconto"            ,oP2,bDescont   ,050,015,,,.F.,.T.,.F.,,.F.,,,.F.)
+	//-- Coluna 3
+//	oBtn := tbutton():new(005,420,"Fechamento"          ,oP2,bResumo   ,050,015,,,.F.,.T.,.F.,,.F.,,,.F.)
+//	oBtn:setCSS(cCSS5)
+
+	oBtn := tbutton():new(005,420,"Desconto"            ,oP2,bDescont  ,050,015,,,.F.,.T.,.F.,,.F.,,,.F.)
 	oBtn:setCSS(cCSS5)
 
-	oBtn := tbutton():new(145,300,"Atualizar Tara"      ,oP2,bUpdTara   ,050,015,,,.F.,.T.,.F.,,.F.,,,.F.)
+	oBtn := tbutton():new(025,420,"Atualizar Tara"      ,oP2,bUpdTara  ,050,015,,,.F.,.T.,.F.,,.F.,,,.F.)
+	oBtn:setCSS(cCSS5)
+
+	oBtn := tbutton():new(045,420,"Excluir Pes."        ,oP2,bExcPes   ,050,015,,,.F.,.T.,.F.,,.F.,,,.F.)
 	oBtn:setCSS(cCSS5)
 
 	//-- Componente com a lista de itens dos ultimos pedidos gerados
@@ -344,6 +347,11 @@ User Function APPFT004
 	oGetC	  := Nil
 	oGetT	  := Nil
 
+    IF oTmpSZ3 != Nil
+        oTmpSZ3:delete()
+        oTmpSZ3 := Nil
+    EndIF
+
 Return
 
 /*/{Protheus.doc} fnExcPes
@@ -357,30 +365,33 @@ Static Function fnExcPes()
 
 	IF .not. empty((cArqSZ3)->Z3_PEDIDO)
 		IF .not. substr((cArqSZ3)->Z3_PEDIDO,1,1) == '#'
-			return msgStop('ESSA PESAGEM JA POSSUI UM PEDIDO GERADO. EXCLUA O PEDIDO PARA DEPOIS EXCLUIR A PESAGEM','[EXCLUSAO DE PESAGEM]')
+			return fwAlertError('ESSA PESAGEM JA POSSUI UM PEDIDO GERADO. EXCLUA O PEDIDO PARA DEPOIS EXCLUIR A PESAGEM','[EXCLUSAO DE PESAGEM]')
 		EndIF
 	EndIF
 
-	IF .not. msgYesNo('CONFIRMA A EXCLUSAO DO REGISTRO DE PESAGEM','[EXCLUSAO DE PESAGEM]')
+	IF .not. fwAlertYesNo('CONFIRMA A EXCLUSAO DO REGISTRO DE PESAGEM','[EXCLUSAO DE PESAGEM]')
 		return
 	EndIF
 
 	cSQL := "UPDATE " + retSqlName("SZ3") + " SET D_E_L_E_T_ = '*', R_E_C_D_E_L_ = R_E_C_N_O_ WHERE Z3_FILIAL = '" + xFilial("SZ3") + "' AND Z3_CODIGO = '" + (cArqSZ3)->Z3_CODIGO + "' "
 
 	IF TCSQLExec(cSQL) < 0
-		msgStop(TCSQLError(),'[ERRO]')
+		fwAlertError(TCSQLError(),'[ERRO]')
 		return
 	EndIF
 
 	cSQL := "UPDATE " + retSqlName("SZ4") + " SET D_E_L_E_T_ = '*', R_E_C_D_E_L_ = R_E_C_N_O_ WHERE Z4_FILIAL = '" + xFilial("SZ4") + "' AND Z4_CODIGO = '" + (cArqSZ3)->Z3_CODIGO + "' "
 	TCSQLExec(cSQL)
 
-	(cArqSZ3)->(reclock(alias(),.F.), dbDelete(),msunlock())
+	IF (cArqSZ3)->(reclock(alias(),.F.))
+	    (cArqSZ3)->(dbDelete())
+	    (cArqSZ3)->(msunlock())
+	EndIF
 
 	oMarkBrw:updateBrowse(.T.)
 	oMarkBrw:refresh()
 
-	msgInfo('OK','[EXCLUSAO DE PESAGEM]')
+	fwAlertInfo('OK','[EXCLUSAO DE PESAGEM]')
 
 Return
 
@@ -410,7 +421,7 @@ Static Function fnGetTara()
 		WHERE SZ3.%notdel%
 		AND Z3_FILIAL  = %exp:xFilial('SZ3')%
 		AND Z3_VEICULO = %exp:cVeiculo%
-		AND Z3_DATA    = %exp:ddatabase%
+		AND Z3_DATA    = %exp:date()%
 		AND Z3_PEDIDO  = ''
 
 		ORDER BY Z3_CODIGO
@@ -429,7 +440,7 @@ Static Function fnGetTara()
 		return nTara
 	EndIF
 
-	IF .not. msgYesNo('O VEICULO SELECIONADO POSSUI UM TICKET DE PESAGEM EM ABERTO. '   + CRLF + CRLF +;
+	IF .not. fwAlertYesNo('O VEICULO SELECIONADO POSSUI UM TICKET DE PESAGEM EM ABERTO. '   + CRLF + CRLF +;
 					  'DESEJA ADICIONAR ESSA NOVA PESAGEM AO TICKET EM ABERTO?' 		+ CRLF + CRLF +;
 					  'TICKET EM ABERTO: ' + cCodSZ3,'[TICKET EM ABERTO]')
 
@@ -506,24 +517,27 @@ Return nTara
 Static Function fnUpdVeic
 
     IF empty(cVeiculo)
-        Return msgStop('Veículo não informado.','Erro')
+        Return fwAlertError('Veículo não informado.','Erro')
     EndIF
 
     IF nPeso = 0
-        Return msgStop('Peso não informado.','Erro')
+        Return fwAlertError('Peso não informado.','Erro')
     EndIF
 
     IF .not. DA3->(dbSetOrder(1),dbSeek(xFilial('DA3')+cVeiculo))
-        Return msgStop('Veículo não encontrado.','Erro')
+        Return fwAlertError('Veículo não encontrado.','Erro')
     EndIF
 
-    IF .not. msgYesNo('Tara atual: ' + transform(DA3->DA3_TARA,"@E 999,999,999.9999") + CRLF + 'Nova tara: ' + transform(nPeso,"@E 999,999,999.9999") + CRLF + 'Confirma?','Atualização de TARA')
+    IF .not. fwAlertYesNo('Tara atual: ' + transform(DA3->DA3_TARA,"@E 999,999,999.9999") + CRLF + 'Nova tara: ' + transform(nPeso,"@E 999,999,999.9999") + CRLF + 'Confirma?','Atualização de TARA')
         Return
     EndIF
 
-    DA3->(reclock("DA3",.F.),DA3_TARA := nPeso,msunlock())
+    IF DA3->(reclock("DA3",.F.))
+        DA3->DA3_TARA := nPeso
+        DA3->(msunlock())
+    EndIF
 
-    msgInfo('Tara atualizada','Sucesso')
+    fwAlertSuccess('Tara atualizada','Sucesso')
 
 Return
 
@@ -544,10 +558,18 @@ Static Function fnProcNF
 			return
 		EndIF
 
-		(cArqSZ3)->(reclock(alias(),.F.),Z3_NF := '', Z3_SERIE := '',msunlock())
+		IF (cArqSZ3)->(reclock(alias(),.F.))
+		    (cArqSZ3)->Z3_NF := ''
+		    (cArqSZ3)->Z3_SERIE := ''
+		    (cArqSZ3)->(msunlock())
+		EndIF
 
 		SZ3->(dbSetOrder(1),dbSeek((cArqSZ3)->(Z3_FILIAL+Z3_CODIGO)))
-		SZ3->(reclock(alias(),.F.),Z3_NF := '', Z3_SERIE := '',msunlock())
+		IF SZ3->(reclock(alias(),.F.))
+		    SZ3->Z3_NF := ''
+		    SZ3->Z3_SERIE := ''
+		    SZ3->(msunlock())
+		EndIF
 
 	EndIF
 
@@ -555,10 +577,16 @@ Static Function fnProcNF
 
 		SZ3->(dbSetOrder(1),dbSeek((cArqSZ3)->(Z3_FILIAL+Z3_CODIGO)))
 
-		SZ3->(reclock(alias(),.F.),Z3_PEDIDO 		:= '',msunlock())
-		(cArqSZ3)->(reclock(alias(),.F.), Z3_PEDIDO := '',msunlock())
+		IF SZ3->(reclock(alias(),.F.))
+		    SZ3->Z3_PEDIDO 		:= ''
+		    SZ3->(msunlock())
+		EndIF
+		IF (cArqSZ3)->(reclock(alias(),.F.))
+		    (cArqSZ3)->Z3_PEDIDO := ''
+		    (cArqSZ3)->(msunlock())
+		EndIF
 
-		return msgStop('PEDIDO NAO ENCONTRADO','[ERRO]')
+		return fwAlertError('PEDIDO NAO ENCONTRADO','[ERRO]')
 
 	EndIF
 
@@ -589,19 +617,32 @@ Static Function fnProcNF
     SC5->(ma410PvNfs(alias(),recno(),2))
 
     IF .not. SF2->(dbSetOrder(1),dbSeek(SC6->(C6_FILIAL+C6_NOTA+C6_SERIE)))
-        msgStop('NOTA FISCAL NAO ENCONTRADA','[ERRO]')
+        fwAlertError('NOTA FISCAL NAO ENCONTRADA','[ERRO]')
         oMarkBrw:refresh()
         return
     EndIF
 
 	SZ3->(dbSetOrder(1),dbSeek((cArqSZ3)->(Z3_FILIAL+Z3_CODIGO)))
-	SZ3->(reclock(alias(),.F.		),Z3_NF := SF2->F2_DOC, Z3_SERIE := SF2->F2_SERIE,msunlock())
-	(cArqSZ3)->(reclock(alias(),.F.	),Z3_NF := SF2->F2_DOC, Z3_SERIE := SF2->F2_SERIE,msunlock())
+	IF SZ3->(reclock(alias(),.F.))
+	    SZ3->Z3_NF := SF2->F2_DOC
+	    SZ3->Z3_SERIE := SF2->F2_SERIE
+	    SZ3->(msunlock())
+	EndIF
+	IF (cArqSZ3)->(reclock(alias(),.F.))
+	    (cArqSZ3)->Z3_NF := SF2->F2_DOC
+	    (cArqSZ3)->Z3_SERIE := SF2->F2_SERIE
+	    (cArqSZ3)->(msunlock())
+	EndIF
 
 	SZ4->(dbSetOrder(1),dbSeek(SZ3->(Z3_FILIAL+Z3_CODIGO)))
 
 	While .not. SZ4->(eof()) .and. SZ4->(Z4_FILIAL+Z4_CODIGO) == SZ3->(Z3_FILIAL+Z3_CODIGO)
-		SZ4->(reclock(alias(),.F.),Z4_NF := SZ3->Z3_NF, Z4_SERIE := SZ3->Z3_SERIE,msunlock(),dbSkip())
+		IF SZ4->(reclock(alias(),.F.))
+		    SZ4->Z4_NF := SZ3->Z3_NF
+		    SZ4->Z4_SERIE := SZ3->Z3_SERIE
+		    SZ4->(msunlock())
+		EndIF
+		SZ4->(dbSkip())
 	Enddo
 
     IF alltrim(SC6->C6_SERIE) == 'UNI'
@@ -610,12 +651,12 @@ Static Function fnProcNF
     EndIF
 
     IF .not. empty(SF2->F2_CHVNFE)
-        msgInfo('NF TRANSMITIDA.' + CRLF + 'CHAVE NFE: ' + SF2->F2_CHVNFE)
+        fwAlertInfo('NF TRANSMITIDA.' + CRLF + 'CHAVE NFE: ' + SF2->F2_CHVNFE)
         oMarkBrw:refresh()
         Return
     EndIF
 
-    IF .not. msgYesNo('DESEJA TRANSMITIR A NF ' + alltrim(SC6->C6_NOTA) + ' / ' + alltrim(SC6->C6_SERIE) + '?','[TRANSMISSAO NFE]')
+    IF .not. fwAlertYesNo('DESEJA TRANSMITIR A NF ' + alltrim(SC6->C6_NOTA) + ' / ' + alltrim(SC6->C6_SERIE) + '?','[TRANSMISSAO NFE]')
         oMarkBrw:refresh()
         Return
     EndIF
@@ -653,7 +694,7 @@ Static Function fnProcNF
 
         Else
 
-            msgStop('NF NAO ENCONTRADA','[ERRO]')
+            fwAlertError('NF NAO ENCONTRADA','[ERRO]')
             oMarkBrw:refresh()
             Return
 
@@ -664,13 +705,13 @@ Static Function fnProcNF
 
         IF nControle >= 5
 
-            IF msgYesNo('NAO FOI POSSIVEL TRANSMITIR A NF. DESEJA CONTINUAR TENTANDO?','[TRANSMISSAO NFE]')
+            IF fwAlertYesNo('NAO FOI POSSIVEL TRANSMITIR A NF. DESEJA CONTINUAR TENTANDO?','[TRANSMISSAO NFE]')
 
                 nControle := 0
 
             Else
 
-                msgStop('OPERACAO CANCELADA','[TRANSMISSAO NFE]')
+                fwAlertError('OPERACAO CANCELADA','[TRANSMISSAO NFE]')
                 exit
 
             EndIF
@@ -717,7 +758,7 @@ Static Function fnAlterar()
 
 		SZ3->(dbSetOrder(1),dbSeek((cArqSZ3)->(Z3_FILIAL+Z3_CODIGO)))
 
-		(cArqSZ3)->(reclock(alias(),.F.))
+		IF (cArqSZ3)->(reclock(alias(),.F.))
 			(cArqSZ3)->Z3_FILIAL			:= SZ3->Z3_FILIAL
 			(cArqSZ3)->Z3_CODIGO			:= SZ3->Z3_CODIGO
 			(cArqSZ3)->Z3_DATA				:= SZ3->Z3_DATA
@@ -730,6 +771,7 @@ Static Function fnAlterar()
 			(cArqSZ3)->Z3_TOTAL				:= SZ3->Z3_TOTAL
 			(cArqSZ3)->Z3_DTHRPES			:= SZ3->Z3_DTHRPES
 		(cArqSZ3)->(msunlock())
+		EndIF
 
 	Else //-- senao, abre a tela de edicao do pedido
 
@@ -741,29 +783,33 @@ Static Function fnAlterar()
 
 		IF .not. SC5->(dbSetOrder(1),dbSeek((cArqSZ3)->(Z3_FILIAL+Z3_PEDIDO)))
 
-			SZ3->(reclock(alias(),.F.))
+			IF SZ3->(reclock(alias(),.F.))
 				SZ3->Z3_PEDIDO 			:= ' '
 				SZ3->Z3_NF 				:= ' '
 				SZ3->Z3_SERIE 			:= ' '
 			SZ3->(msunlock())
+			EndIF
 
-			(cArqSZ3)->(reclock(alias(),.F.))
+			IF (cArqSZ3)->(reclock(alias(),.F.))
 				(cArqSZ3)->Z3_PEDIDO 	:= ' '
 				(cArqSZ3)->Z3_NF 	 	:= ''
 				(cArqSZ3)->Z3_SERIE 	:= ''
 			(cArqSZ3)->(msunlock())
+			EndIF
 
 		Else
 
-			SZ3->(reclock(alias(),.F.))
+			IF SZ3->(reclock(alias(),.F.))
 				SZ3->Z3_NF 				:= SC5->C5_NOTA
 				SZ3->Z3_SERIE 			:= SC5->C5_SERIE
 			SZ3->(msunlock())
+			EndIF
 
-			(cArqSZ3)->(reclock(alias(),.F.))
+			IF (cArqSZ3)->(reclock(alias(),.F.))
 				(cArqSZ3)->Z3_NF 		:= SC5->C5_NOTA
 				(cArqSZ3)->Z3_SERIE 	:= SC5->C5_SERIE
 			(cArqSZ3)->(msunlock())
+			EndIF
 
 		EndIF
 
@@ -790,28 +836,8 @@ Static Function fnDescont()
 	Private nPrcItem	:= 0
 	Private nPrcTot		:= 0
 
-	IF .not. &("SX1->(dbSetOrder(1),dbSeek('APPFT03DES' + '01'))")
-		&("SX1->(reclock('SX1',.T.))"				  )
-		&("SX1->X1_GRUPO	 	:= 'APPFT03DES'"	  )
-		&("SX1->X1_ORDEM 		:= '01'"			  )
-		&("SX1->X1_PERGUNT		:= 'Vlr Desconto?'"   )
-		&("SX1->X1_PERSPA		:= 'Vlr Desconto?'"	  )
-		&("SX1->X1_PERENG		:= 'Vlr Desconto?'"	  )
-		&("SX1->X1_VARIAVL		:= 'MV_CH1'"		  )
-		&("SX1->X1_TIPO			:= 'N'"				  )
-		&("SX1->X1_TAMANHO		:= 12"				  )
-		&("SX1->X1_DECIMAL		:= 2"				  )
-		&("SX1->X1_PRESEL		:= 0"				  )
-		&("SX1->X1_GSC			:= 'G'"				  )
-		&("SX1->X1_VALID		:= ''"				  )
-		&("SX1->X1_VAR01		:= 'MV_PAR01'"		  )
-		&("SX1->X1_F3			:= ''"				  )
-		&("SX1->X1_PICTURE     := '@E 999,999,999.99'")
-		&("SX1->(msunlock())"						  )
-	EndIF
-
 	IF .not. empty((cArqSZ3)->Z3_NF)
-		return fwAllertError('Essa pesagem ja gerou nota fiscal.','[ERRO]')
+		return fwAlertError('Essa pesagem ja gerou nota fiscal.','[ERRO]')
 	EndIF
 
 	IF .not. pergunte(cPerg,.T.)
@@ -847,13 +873,19 @@ Static Function fnDescont()
 	EndIF
 
 	//-- Atualiza o arquivo temporario
-	(cArqSZ3)->(reclock(alias(),.F.), Z3_TOTAL := nVlrNovo, msunlock())
+	IF (cArqSZ3)->(reclock(alias(),.F.))
+	    (cArqSZ3)->Z3_TOTAL := nVlrNovo
+	    (cArqSZ3)->(msunlock())
+	EndIF
 
 	//-- Atualiza os arquivos no banco de dados
 	IF SZ3->(dbSetOrder(1),dbSeek(xFilial(alias())+(cArqSZ3)->Z3_CODIGO))
 
 		//-- Atualiza o total da tabela SZ3
-		SZ3->(reclock(alias(),.F.), Z3_TOTAL := nVlrNovo, msunlock())
+		IF SZ3->(reclock(alias(),.F.))
+		    SZ3->Z3_TOTAL := nVlrNovo
+		    SZ3->(msunlock())
+		EndIF
 
 		SZ4->(dbSetOrder(1),dbSeek(SZ3->(Z3_FILIAL+Z3_CODIGO)))
 
@@ -871,14 +903,22 @@ Static Function fnDescont()
 			//-- Atualiza o preco
 			IF nPrcItem > 0 //-- Se a variavel de controle estiver preenchida, significa que encontrou pedido
 
-				SZ4->(reclock(alias(),.F.), Z4_PRECO := nPrcItem, Z4_TOTAL := nPrcTot,msUnlock())
+				IF SZ4->(reclock(alias(),.F.))
+				    SZ4->Z4_PRECO := nPrcItem
+				    SZ4->Z4_TOTAL := nPrcTot
+				    SZ4->(msunlock())
+				EndIF
 
 			Else //-- Senao, calcula os precos novos no arquivo SZ4
 
 				nPrcTot 	:= SZ4->Z4_TOTAL - MV_PAR01
 				nPrcItem 	:= round(nPrcTot / SZ4->Z4_PESO,4)
 
-				SZ4->(reclock(alias(),.F.), Z4_PRECO := nPrcItem, Z4_TOTAL := nPrcTot,msUnlock())
+				IF SZ4->(reclock(alias(),.F.))
+				    SZ4->Z4_PRECO := nPrcItem
+				    SZ4->Z4_TOTAL := nPrcTot
+				    SZ4->(msunlock())
+				EndIF
 
 			EndIF
 
@@ -1003,7 +1043,7 @@ Static Function fnGrvPed()
 	Private lMsErroAuto := .F.
 
 	IF .not. empty((cArqSZ3)->Z3_PEDIDO)
-		return msgAlert('PESAGEM ENCERRADA ANTERIORMENTE','[ATENCAO]')
+		return fwAlertWarning('PESAGEM ENCERRADA ANTERIORMENTE','[ATENCAO]')
 	EndIF
 
 	SZ3->(dbSetOrder(1),dbSeek((cArqSZ3)->(Z3_FILIAL+Z3_CODIGO)))
@@ -1055,7 +1095,7 @@ Static Function fnGrvPed()
 	Enddo
 
 	IF empty(aItens)
-		return msgStop('PEDIDO NAO GERADO. VERIFIQUE AS PESAGENS.','[ERRO]')
+		return fwAlertError('PEDIDO NAO GERADO. VERIFIQUE AS PESAGENS.','[ERRO]')
 	EndIF
 
 	SA1->(dbSetOrder(1),dbSeek(xFilial(alias())+SZ3->(Z3_CLIENTE+Z3_LOJA)))
@@ -1129,19 +1169,29 @@ Static Function fnGrvPed()
 		return .F.
 	EndIF
 
-	(cArqSZ3)->(reclock(alias(),.F.),Z3_PEDIDO := SC5->C5_NUM,msunlock())
+	IF (cArqSZ3)->(reclock(alias(),.F.))
+	    (cArqSZ3)->Z3_PEDIDO := SC5->C5_NUM
+	    (cArqSZ3)->(msunlock())
+	EndIF
 
-	SZ3->(reclock(alias(),.F.),Z3_PEDIDO := SC5->C5_NUM,msunlock())
+	IF SZ3->(reclock(alias(),.F.))
+	    SZ3->Z3_PEDIDO := SC5->C5_NUM
+	    SZ3->(msunlock())
+	EndIF
 
 	SZ4->(dbSetOrder(1),dbSeek((cArqSZ3)->(Z3_FILIAL+Z3_CODIGO)))
 
 	While .not. SZ4->(eof()) .and. SZ4->(Z4_FILIAL+Z4_CODIGO) == SZ3->(Z3_FILIAL+Z3_CODIGO)
-		SZ4->(reclock(alias(),.F.), Z4_PEDIDO := SC5->C5_NUM,msunlock(),dbSkip())
+		IF SZ4->(reclock(alias(),.F.))
+		    SZ4->Z4_PEDIDO := SC5->C5_NUM
+		    SZ4->(msunlock())
+		EndIF
+		SZ4->(dbSkip())
 	Enddo
 
 	oMarkBrw:refresh()
 
-	msgInfo('PEDIDO DE VENDAS NR: ' + SC5->C5_NUM,'[SUCESSO]')
+	fwAlertSuccess('PEDIDO DE VENDAS NR: ' + SC5->C5_NUM,'[SUCESSO]')
 
 Return
 
@@ -1189,7 +1239,14 @@ Static Function fnFiltrar()
 	Local cWhere    := ''
 //	Local x
 
-	(cArqSZ3)->(dbEval({|| reclock(alias(),.F.), dbDelete(), msUnlock()}))
+	(cArqSZ3)->(dbGoTop())
+	While .not. (cArqSZ3)->(eof())
+	    IF (cArqSZ3)->(reclock(alias(),.F.))
+	        (cArqSZ3)->(dbDelete())
+	        (cArqSZ3)->(msunlock())
+	    EndIF
+	    (cArqSZ3)->(dbSkip())
+	Enddo
 
 	IF isInCallStack('fnFilBtn')
 
@@ -1288,12 +1345,13 @@ Static Function fnFiltrar()
 		SZ3->(dbSetOrder(1),dbGoto((cAliasSQL)->R_E_C_N_O_))
 
 		IF empty(SZ3->Z3_NOME)
-			SZ3->(reclock(alias(),.F.))
+			IF SZ3->(reclock(alias(),.F.))
 			SZ3->Z3_NOME := posicione('SA1',1,xFilial('SA1')+SZ3->(Z3_CLIENTE+Z3_LOJA),'alltrim(A1_NOME)')
 			SZ3->(msunlock())
+			EndIF
 		EndIF
 
-		(cArqSZ3)->(reclock(alias(),.T.))
+		IF (cArqSZ3)->(reclock(alias(),.T.))
 
 			(cArqSZ3)->Z3_FILIAL			:= SZ3->Z3_FILIAL
 			(cArqSZ3)->Z3_CODIGO			:= SZ3->Z3_CODIGO
@@ -1309,6 +1367,7 @@ Static Function fnFiltrar()
 			(cArqSZ3)->Z3_DTHRPES			:= SZ3->Z3_DTHRPES
 
 		(cArqSZ3)->(msunlock())
+		EndIF
 
 		(cAliasSQL)->(dbSkip())
 
@@ -1334,12 +1393,15 @@ Return
 Static Function fnUpdTara()
 
 	IF empty(cVeiculo)
-		return msgStop('SELECIONE UM VEICULO','[ERRO]')
+		return fwAlertError('SELECIONE UM VEICULO','[ERRO]')
 	EndIF
 
-	DA3->(reclock(alias(),.F.), DA3_TARA := nPeso, msunlock())
+	IF DA3->(reclock(alias(),.F.))
+	    DA3->DA3_TARA := nPeso
+	    DA3->(msunlock())
+	EndIF
 
-	msgInfo('TARA ATUALIZADA',"[SUCESSO]")
+	fwAlertSuccess('TARA ATUALIZADA',"[SUCESSO]")
 
 Return
 
@@ -1355,11 +1417,11 @@ Static Function fnAddTicket()
 	Local cTes		:= getNewPar('ZZ_TESPES','517')
 
 	IF empty(cVeiculo)
-		return msgStop('SELECIONE UM VEICULO','[ERRO]')
+		return fwAlertError('SELECIONE UM VEICULO','[ERRO]')
 	EndIF
 
 	IF .not. DA3->(dbSetOrder(1),dbSeek(xFilial("DA3")+cVeiculo))
-		return msgStop('SELECIONE UM VEICULO VALIDO','[ERRO]')
+		return fwAlertError('SELECIONE UM VEICULO VALIDO','[ERRO]')
 	EndIF
 
 	IF nPeso == 0
@@ -1367,22 +1429,25 @@ Static Function fnAddTicket()
 		nTara 			:= iif(DA3->DA3_TARA <= 0,nPeso,DA3->DA3_TARA)
 
 		IF nTara <= 0
-			return msgStop('TARA INVALIDA','[ERRO]')
+			return fwAlertError('TARA INVALIDA','[ERRO]')
 		EndIF
 
 	Else
 
 		nTara 			:= nPeso
-		DA3->(reclock(alias(),.F.),DA3_TARA := nPeso,msunlock())
+		IF DA3->(reclock(alias(),.F.))
+		    DA3->DA3_TARA := nPeso
+		    DA3->(msunlock())
+		EndIF
 
 	EndIF
 
 	IF empty(cCliente) .or. empty(cLojaCli)
-		return msgStop('SELECIONE UM CLIENTE','[ERRO]')
+		return fwAlertError('SELECIONE UM CLIENTE','[ERRO]')
 	EndIF
 
 	IF .not. SA1->(dbSetOrder(1),dbSeek(xFilial("SA1")+cCliente+cLojaCli))
-		return msgStop('SELECIONE UM CLIENTE VALIDO','[ERRO]')
+		return fwAlertError('SELECIONE UM CLIENTE VALIDO','[ERRO]')
 	EndIF
 
 	cAliasSQL		:= getNextAlias()
@@ -1408,7 +1473,7 @@ Static Function fnAddTicket()
 	SA1->(dbSetOrder(1),dbSeek(xFilial(alias())+cCliente+cLojaCli))
 
 	//-- Inicia um novo registro de pesagem
-	SZ3->(reclock(Alias(),.T.))
+	IF SZ3->(reclock(Alias(),.T.))
 		SZ3->Z3_FILIAL := xFilial("SZ3")
 		SZ3->Z3_CODIGO := getSxeNum("SZ3","Z3_CODIGO")
 		SZ3->Z3_DATA   := date()
@@ -1418,11 +1483,12 @@ Static Function fnAddTicket()
 		SZ3->Z3_NOME   := SA1->A1_NOME
 		SZ3->Z3_DTHRPES:= dtoc(date()) + ' ' + substr(time(),1,5)
 	SZ3->(msunlock())
+	EndIF
 
 	confirmSX8()
 
 	//-- Adiciona o registro referente à tara
-	SZ4->(reclock(alias(),.T.))
+	IF SZ4->(reclock(alias(),.T.))
 		SZ4->Z4_FILIAL := xFilial("SZ4")
 		SZ4->Z4_CODIGO := SZ3->Z3_CODIGO
 		SZ4->Z4_ITEM   := strzero(1,tamSX3("Z4_ITEM")[1])
@@ -1432,8 +1498,9 @@ Static Function fnAddTicket()
 		SZ4->Z4_DTHRPES:= SZ3->Z3_DTHRPES
 		SZ4->Z4_TES	   := cTes
 	SZ4->(msunlock())
+	EndIF
 
-	(cArqSZ3)->(reclock(alias(),.T.))
+	IF (cArqSZ3)->(reclock(alias(),.T.))
 		(cArqSZ3)->Z3_FILIAL := SZ3->Z3_FILIAL
 		(cArqSZ3)->Z3_CODIGO := SZ3->Z3_CODIGO
 		(cArqSZ3)->Z3_CLIENTE:= SZ3->Z3_CLIENTE
@@ -1443,10 +1510,11 @@ Static Function fnAddTicket()
 		(cArqSZ3)->Z3_DATA	 := SZ3->Z3_DATA
 		(cArqSZ3)->Z3_DTHRPES:= SZ3->Z3_DTHRPES
 	(cArqSZ3)->(msunlock())
+	EndIF
 
 	oMarkBrw:refresh()
 
-	msgInfo("REGISTRO DE PESAGEM INICIADO","[SUCESSO]")
+	fwAlertSuccess("REGISTRO DE PESAGEM INICIADO","[SUCESSO]")
 
 Return
 
@@ -1459,7 +1527,7 @@ Static Function fnAddPeso()
 	Local cTes		:= getNewPar('ZZ_TESPES','517')
 
 	IF empty(cVeiculo)
-		return msgStop('SELECIONE UM VEICULO','[ERRO]')
+		return fwAlertError('SELECIONE UM VEICULO','[ERRO]')
 	EndIF
 
 	IF .not. DA3->(dbSetOrder(1),dbSeek(xFilial(alias())+cVeiculo))
@@ -1467,19 +1535,19 @@ Static Function fnAddPeso()
 	EndIF
 
 	IF empty(cCliente) .or. empty(cLojaCli)
-		return msgStop('SELECIONE UM CLIENTE','[ERRO]')
+		return fwAlertError('SELECIONE UM CLIENTE','[ERRO]')
 	EndIF
 
 	IF .not. SA1->(dbSetOrder(1),dbSeek(xFilial(alias())+cCliente+cLojaCli))
-		return msgStop('CLIENTE INVALIDO','[ERRO]')
+		return fwAlertError('CLIENTE INVALIDO','[ERRO]')
 	EndIF
 
 	IF empty(cCodPrd)
-		return msgStop('SELECIONE UM PRODUTO','[ERRO]')
+		return fwAlertError('SELECIONE UM PRODUTO','[ERRO]')
 	EndIF
 
 	IF .not. SB1->(dbSetOrder(1),dbSeek(xFilial(alias())+cCodPrd))
-		return msgStop('PRODUTO INVALIDO','[ERRO]')
+		return fwAlertError('PRODUTO INVALIDO','[ERRO]')
 	EndIF
 
 	IF lNovaPes
@@ -1487,7 +1555,8 @@ Static Function fnAddPeso()
 		SA1->(dbSetOrder(1),dbSeek(xFilial(alias())+cCliente+cLojaCli))
 
 		//-- Inicia um novo registro de pesagem
-		SZ3->(dbSetOrder(1),reclock(Alias(),.T.))
+		SZ3->(dbSetOrder(1))
+		IF SZ3->(reclock(Alias(),.T.))
 			SZ3->Z3_FILIAL := xFilial("SZ3")
 			SZ3->Z3_CODIGO := getSxeNum("SZ3","Z3_CODIGO")
 			SZ3->Z3_DATA   := date()
@@ -1497,13 +1566,15 @@ Static Function fnAddPeso()
 			SZ3->Z3_NOME   := SA1->A1_NOME
 			SZ3->Z3_DTHRPES:= dtoc(date()) + ' ' + substr(time(),1,5)
 		SZ3->(msunlock())
+		EndIF
 
 		confirmSX8()
 
 		nTara				:= DA3->DA3_TARA
 
 		//-- Adiciona o registro referente à tara
-		SZ4->(dbSetOrder(1),reclock(alias(),.T.))
+		SZ4->(dbSetOrder(1))
+		IF SZ4->(reclock(alias(),.T.))
 			SZ4->Z4_FILIAL := SZ3->Z3_FILIAL
 			SZ4->Z4_CODIGO := SZ3->Z3_CODIGO
 			SZ4->Z4_ITEM   := strzero(1,tamSX3("Z4_ITEM")[1])
@@ -1513,8 +1584,9 @@ Static Function fnAddPeso()
 			SZ4->Z4_DTHRPES:= SZ3->Z3_DTHRPES
 			SZ4->Z4_TES	   := cTes
 		SZ4->(msunlock())
+		EndIF
 
-		(cArqSZ3)->(reclock(alias(),.T.))
+		IF (cArqSZ3)->(reclock(alias(),.T.))
 			(cArqSZ3)->Z3_FILIAL := SZ3->Z3_FILIAL
 			(cArqSZ3)->Z3_CODIGO := SZ3->Z3_CODIGO
 			(cArqSZ3)->Z3_CLIENTE:= SZ3->Z3_CLIENTE
@@ -1524,6 +1596,7 @@ Static Function fnAddPeso()
 			(cArqSZ3)->Z3_DATA	 := SZ3->Z3_DATA
 			(cArqSZ3)->Z3_DTHRPES:= SZ3->Z3_DTHRPES
 		(cArqSZ3)->(msunlock())
+		EndIF
 
 	EndIF
 
@@ -1570,14 +1643,15 @@ Static Function fnAddPeso()
 		cMsg += CRLF + "PESO ATUAL DO TICKET " 				+ cValToChar(nPesoAnt)
 		cMsg += CRLF + "DESEJA INICIAR UM NOVO TICKET?"
 
-		IF .not. msgYesNo(cMsg,"[ERRO]")
+		IF .not. fwAlertYesNo(cMsg,"[ERRO]")
 			return
 		EndIF
 
 		SA1->(dbSetOrder(1),dbSeek(xFilial(alias())+cCliente+cLojaCli))
 
 		//-- Inicia um novo registro de pesagem
-		SZ3->(dbSetOrder(1),reclock(Alias(),.T.))
+		SZ3->(dbSetOrder(1))
+		IF SZ3->(reclock(Alias(),.T.))
 			SZ3->Z3_FILIAL := xFilial("SZ3")
 			SZ3->Z3_CODIGO := getSxeNum("SZ3","Z3_CODIGO")
 			SZ3->Z3_DATA   := date()
@@ -1587,6 +1661,7 @@ Static Function fnAddPeso()
 			SZ3->Z3_NOME   := SA1->A1_NOME
 			SZ3->Z3_DTHRPES:= dtoc(date()) + ' ' + substr(time(),1,5)
 		SZ3->(msunlock())
+		EndIF
 
 		confirmSX8()
 
@@ -1595,7 +1670,8 @@ Static Function fnAddPeso()
 		nPesoItem 			:= nPeso - nTara
 
 		//-- Adiciona o registro referente à tara
-		SZ4->(dbSetOrder(1),reclock(alias(),.T.))
+		SZ4->(dbSetOrder(1))
+		IF SZ4->(reclock(alias(),.T.))
 			SZ4->Z4_FILIAL := SZ3->Z3_FILIAL
 			SZ4->Z4_CODIGO := SZ3->Z3_CODIGO
 			SZ4->Z4_ITEM   := strzero(1,tamSX3("Z4_ITEM")[1])
@@ -1605,8 +1681,9 @@ Static Function fnAddPeso()
 			SZ4->Z4_DTHRPES:= SZ3->Z3_DTHRPES
 			SZ4->Z4_TES	   := cTes
 		SZ4->(msunlock())
+		EndIF
 
-		(cArqSZ3)->(reclock(alias(),.T.))
+		IF (cArqSZ3)->(reclock(alias(),.T.))
 			(cArqSZ3)->Z3_FILIAL := SZ3->Z3_FILIAL
 			(cArqSZ3)->Z3_CODIGO := SZ3->Z3_CODIGO
 			(cArqSZ3)->Z3_CLIENTE:= SZ3->Z3_CLIENTE
@@ -1616,6 +1693,7 @@ Static Function fnAddPeso()
 			(cArqSZ3)->Z3_DATA	 := SZ3->Z3_DATA
 			(cArqSZ3)->Z3_DTHRPES:= SZ3->Z3_DTHRPES
 		(cArqSZ3)->(msunlock())
+		EndIF
 
 	EndIF
 
@@ -1633,7 +1711,8 @@ Static Function fnAddPeso()
 	cDataHr := dtoc(date()) + ' ' + substr(time(),1,5)
 
 	//-- Adiciona o registro referente à pesagem
-	SZ4->(dbSetOrder(1),reclock(alias(),.T.))
+	SZ4->(dbSetOrder(1))
+	IF SZ4->(reclock(alias(),.T.))
 		SZ4->Z4_FILIAL := SZ3->Z3_FILIAL
 		SZ4->Z4_CODIGO := SZ3->Z3_CODIGO
 		SZ4->Z4_ITEM   := soma1(cItemSZ4)
@@ -1647,6 +1726,7 @@ Static Function fnAddPeso()
 		SZ4->Z4_TOTAL  := round(nPesoItem * nPrcPes,2)
 		SZ4->Z4_DTHRPES:= cDataHr
 	SZ4->(msunlock())
+	EndIF
 
 	SZ4->(dbSetOrder(1),dbSeek((cArqSZ3)->(Z3_FILIAL+Z3_CODIGO)))
 
@@ -1665,8 +1745,18 @@ Static Function fnAddPeso()
 
 	Enddo
 
-	(cArqSZ3)->(reclock(alias(),.F.),Z3_TOTAL := nVlrTotal, Z3_DTHRPES := cDataHr,msunlock())
-	SZ3->(dbSetOrder(1),dbSeek((cArqSZ3)->(Z3_FILIAL+Z3_CODIGO)),reclock(alias(),.F.),Z3_TOTAL := nVlrTotal, Z3_DTHRPES := cDataHr,msunlock())
+	IF (cArqSZ3)->(reclock(alias(),.F.))
+	    (cArqSZ3)->Z3_TOTAL := nVlrTotal
+	    (cArqSZ3)->Z3_DTHRPES := cDataHr
+	    (cArqSZ3)->(msunlock())
+	EndIF
+	IF SZ3->(dbSetOrder(1),dbSeek((cArqSZ3)->(Z3_FILIAL+Z3_CODIGO)))
+	    IF SZ3->(reclock(alias(),.F.))
+	        SZ3->Z3_TOTAL   := nVlrTotal
+	        SZ3->Z3_DTHRPES := cDataHr
+	        SZ3->(msunlock())
+	    EndIF
+	EndIF
 
 	nVlrPes := 0
 	nPrcPes := 0
@@ -1680,7 +1770,7 @@ Static Function fnAddPeso()
 		oMarkBrw:refresh()
 	EndIF
 
-	msgInfo('PESAGEM ADICIONADA' + CRLF + 'TICKET: ' + SZ3->Z3_CODIGO,'[SUCESSO]')
+	fwAlertSuccess('PESAGEM ADICIONADA' + CRLF + 'TICKET: ' + SZ3->Z3_CODIGO,'[SUCESSO]')
 
 Return
 
@@ -1747,35 +1837,30 @@ Return nPreco
 Static Function fnColunas()
 
     Local aColunas   := array(0)
-	Local oColuna	 := nil
-	Local aListSX3   := array(0)
-	Local cTitulo	 := ''
-	Local cAliasSX3  := ''
-    Local x
+    Local oColuna    := nil
+    Local aListSX3   := array(0)
+    Local aFieldsSX3 := array(0)
+    Local cTitulo    := ''
+    Local cCampo     := ''
+    Local x          := 0
 
-	cAliasSX3 		 := getNextAlias()
+    aFieldsSX3 := fwSx3Util():getAllFields('SZ3',.F.)
 
-	BeginSQL alias cAliasSX3
-		SELECT * FROM SX3010 SX3
-		WHERE SX3.%notdel%
-		AND X3_ARQUIVO = 'SZ3'
-		AND X3_CAMPO <> 'Z3_FILIAL'
-		ORDER BY X3_ORDEM
-	EndSQL
+    For x := 1 To Len(aFieldsSX3)
 
-	While .not. (cAliasSX3)->(eof())
+        cCampo := alltrim(aFieldsSX3[x])
 
-		aadd(aListSX3,{ (cAliasSX3)->X3_CAMPO	,;
-						(cAliasSX3)->X3_TITULO	,;
-						(cAliasSX3)->X3_TAMANHO	,;
-						(cAliasSX3)->X3_DECIMAL ,;
-						(cAliasSX3)->X3_PICTURE })
+        IF cCampo == 'Z3_FILIAL'
+            Loop
+        EndIF
 
-		(cAliasSX3)->(dbSkip())
+        aadd(aListSX3,{ cCampo                           ,;
+                        getSx3Cache(cCampo,'X3_TITULO')  ,;
+                        getSx3Cache(cCampo,'X3_TAMANHO') ,;
+                        getSx3Cache(cCampo,'X3_DECIMAL') ,;
+                        getSx3Cache(cCampo,'X3_PICTURE') })
 
-	Enddo
-
-	(cAliasSX3)->(dbCloseArea())
+    Next
 
     For x := 1 To Len(aListSX3)
 
@@ -1916,11 +2001,11 @@ Static Function fnGetPg
 	IF nOpcao = 1
 
 		IF empty((cArqSZ3)->Z3_PEDIDO)
-			return msgStop('PEDIDO DE VENDAS NAO ENCONTRADO','[ERRO]')
+			return fwAlertError('PEDIDO DE VENDAS NAO ENCONTRADO','[ERRO]')
 		EndIF
 
 		IF .not. SC6->(dbSetOrder(1),dbSeek(xFilial(alias())+(cArqSZ3)->Z3_PEDIDO))
-			return msgStop('PEDIDO DE VENDAS NAO ENCONTRADO','[ERRO]')
+			return fwAlertError('PEDIDO DE VENDAS NAO ENCONTRADO','[ERRO]')
 		EndIF
 
 		SC5->(dbSetOrder(1),dbSeek(SC6->(C6_FILIAL+C6_NUM)))
@@ -1931,18 +2016,21 @@ Static Function fnGetPg
 		//-- Grava forma de pagamento em dinheiro
 		IF lret
 			IF SC5->(fieldpos('C5_YFORMPG')) > 0
-				SC5->(reclock('SC5',.F.),C5_YFORMPG := 'DINHEIRO',msunlock())
+				IF SC5->(reclock('SC5',.F.))
+				    SC5->C5_YFORMPG := 'DINHEIRO'
+				    SC5->(msunlock())
+				EndIF
 			EndIF
 		EndIF
 
 	ElseIF nOpcao = 2
 
 		IF empty((cArqSZ3)->Z3_PEDIDO)
-			return msgStop('PEDIDO DE VENDAS NAO ENCONTRADO','[ERRO]')
+			return fwAlertError('PEDIDO DE VENDAS NAO ENCONTRADO','[ERRO]')
 		EndIF
 
 		IF .not. SC6->(dbSetOrder(1),dbSeek(xFilial(alias())+(cArqSZ3)->Z3_PEDIDO))
-			return msgStop('PEDIDO DE VENDAS NAO ENCONTRADO','[ERRO]')
+			return fwAlertError('PEDIDO DE VENDAS NAO ENCONTRADO','[ERRO]')
 		EndIF
 
 		SC5->(dbSetOrder(1),dbSeek(SC6->(C6_FILIAL+C6_NUM)))
@@ -1954,7 +2042,10 @@ Static Function fnGetPg
 		IF SE1->(dbSetOrder(1),dbSeek(SC6->(C6_FILIAL+C6_SERIE+C6_NOTA)))
 			IF .not. empty(SE1->E1_NUMBCO)
 				IF SC5->(fieldpos('C5_YFORMPG')) > 0
-					SC5->(reclock('SC5',.F.),C5_YFORMPG := 'BOLETO',msunlock())
+					IF SC5->(reclock('SC5',.F.))
+					    SC5->C5_YFORMPG := 'BOLETO'
+					    SC5->(msunlock())
+					EndIF
 				EndIF
 			EndIF
 		EndIF
@@ -1962,11 +2053,11 @@ Static Function fnGetPg
 	Else
 
 		IF empty((cArqSZ3)->Z3_PEDIDO)
-			return msgStop('PEDIDO DE VENDAS NAO ENCONTRADO','[ERRO]')
+			return fwAlertError('PEDIDO DE VENDAS NAO ENCONTRADO','[ERRO]')
 		EndIF
 
 		IF .not. SC6->(dbSetOrder(1),dbSeek(xFilial(alias())+(cArqSZ3)->Z3_PEDIDO))
-			return msgStop('PEDIDO DE VENDAS NAO ENCONTRADO','[ERRO]')
+			return fwAlertError('PEDIDO DE VENDAS NAO ENCONTRADO','[ERRO]')
 		EndIF
 
 		SC5->(dbSetOrder(1),dbSeek(SC6->(C6_FILIAL+C6_NUM)))
@@ -1978,7 +2069,10 @@ Static Function fnGetPg
 		IF SE1->(dbSetOrder(1),dbSeek(SC6->(C6_FILIAL+C6_SERIE+C6_NOTA)))
 			IF SE1->E1_SALDO <> SE1->E1_VALOR
 				IF SC5->(fieldpos('C5_YFORMPG')) > 0
-					SC5->(reclock('SC5',.F.),C5_YFORMPG := 'DIVERSOS',msunlock())
+					IF SC5->(reclock('SC5',.F.))
+					    SC5->C5_YFORMPG := 'DIVERSOS'
+					    SC5->(msunlock())
+					EndIF
 				EndIF
 			EndIF
 		EndIF
@@ -2069,12 +2163,12 @@ Static Function fnGetRS
 	EndIF
 
 	IF nValor <= 0
-		msgStop('Valor Invalido')
+		fwAlertError('Valor Invalido')
 		Return
 	EndIF
 
 	IF .not. SA6->(dbSetOrder(1),dbseek(xFilial('SA6')+cBcoGav+cAgeGav+cCtaGav))
-		msgStop('Banco/Agencia/Conta invalidos')
+		fwAlertError('Banco/Agencia/Conta invalidos')
 		Return
 	EndIF
 
@@ -2115,8 +2209,8 @@ Static Function fnGetRS
 		aadd(aBaixa,{"AUTBANCO"     ,cBcoGav        ,Nil})
 		aadd(aBaixa,{"AUTAGENCIA"   ,cAgeGav        ,Nil})
 		aadd(aBaixa,{"AUTCONTA"     ,cCtaGav        ,Nil})
-		aadd(aBaixa,{"AUTDTBAIXA"   ,ddatabase      ,Nil})
-		aadd(aBaixa,{"AUTDTCREDITO" ,ddatabase      ,Nil})
+		aadd(aBaixa,{"AUTDTBAIXA"   ,date()         ,Nil})
+		aadd(aBaixa,{"AUTDTCREDITO" ,date()         ,Nil})
 		aadd(aBaixa,{"AUTHIST"      ,cHistBaixa     ,Nil})
 		aadd(aBaixa,{"NVALREC"      ,nVlrBaixa      ,Nil})
 
@@ -2137,7 +2231,7 @@ Static Function fnGetRS
 
 	Enddo
 
-	msgInfo('Recebimento confirmado')
+	fwAlertSuccess('Recebimento confirmado')
 
 	oDlgTrc   := Nil
 	oSayTrc   := Nil
@@ -2162,7 +2256,7 @@ Static Function fnPrint(nOpc)
 	ElseIF nOpc = 2
 
 		IF empty((cArqSZ3)->Z3_PEDIDO)
-			return msgStop('PEDIDO REFERENTE A ESSA PESAGEM AINDA NAO FOI GERADO','[ERRO]')
+			return fwAlertError('PEDIDO REFERENTE A ESSA PESAGEM AINDA NAO FOI GERADO','[ERRO]')
 		EndIF
 
 		U_IMPFT006((cArqSZ3)->Z3_PEDIDO)
@@ -2201,26 +2295,6 @@ Return
 
 //-- Programa para digitacao do peso
 Static Function fnDigPes
-
-	IF .not. &("SX1->(dbSetOrder(1),dbSeek('APPFT004A ' + '01'))")
-		&("SX1->(reclock('SX1',.T.))"				)
-		&("SX1->X1_GRUPO	 	:= 'APPFT004A '"	)
-		&("SX1->X1_ORDEM 		:= '01'"			)
-		&("SX1->X1_PERGUNT		:= 'Peso?'"			)
-		&("SX1->X1_PERSPA		:= 'Peso?'"			)
-		&("SX1->X1_PERENG		:= 'Peso?'"			)
-		&("SX1->X1_VARIAVL		:= 'MV_CH1'"		)
-		&("SX1->X1_TIPO			:= 'N'"				)
-		&("SX1->X1_TAMANHO		:= 10"				)
-		&("SX1->X1_DECIMAL		:= 4"				)
-		&("SX1->X1_PRESEL		:= 0"				)
-		&("SX1->X1_GSC			:= 'G'"				)
-		&("SX1->X1_VALID		:= ''"				)
-		&("SX1->X1_VAR01		:= 'MV_PAR01'"		)
-		&("SX1->X1_F3			:= ''"				)
-		&("SX1->X1_PICTURE     := '@E 999,999.9999'")
-		&("SX1->(msunlock())"						)
-	EndIF
 
 	IF Pergunte('APPFT004A ',.T.)
 		nPeso           := MV_PAR01
@@ -2279,7 +2353,7 @@ Static Function fnInitBal()
 
 	IF .not. lRet
 
-		msgStop('Falha ao conectar à balança','Erro')
+		fwAlertError('Falha ao conectar à balança','Erro')
 		Return .F.
 
 	EndIF
@@ -2399,7 +2473,7 @@ Static Function _fnGetPes(lTimer)
 
 		//-- Exibe mensagem de erro e encerra o programa caso nao consiga efetuar a leitura
 		IF .not. lTimer
-			msgStop('ERRO AO EFETUAR A LEITURA DO PESO DA BALANCA','[ERRO]')
+			fwAlertError('ERRO AO EFETUAR A LEITURA DO PESO DA BALANCA','[ERRO]')
 		EndIF
 
 		return 0
@@ -2539,19 +2613,20 @@ Static function fnChkNFE(cSerie,cNota)
 
 			aXml2 := GetXMLNFE(cIdEnt,aNotas,@cModalidade,iif(lCTE,"57",""))
 
-			RecLock("SF2")
+			IF reclock("SF2",.F.)
 			SF2->F2_CHVNFE  := substr(NfeIdSPED(aXml2[1][2],"Id"),4)
 			MsUnlock()
+			EndIF
 
 			IF empty(SF2->F2_CHVNFE)
-				msgStop('Nota não transmitida')
+				fwAlertError('Nota não transmitida')
 			EndIF
 
 			//msgInfo(SF2->F2_CHVNFE,'Chave da Nota')
 
 		Else
 
-			aviso("Atenção",oRetorno[1]:CRECOMENDACAO,{"OK"})
+			fwAlertWarning(oRetorno[1]:CRECOMENDACAO,"Atenção")
 			cRetNF  := "000"
 
 		EndIf
@@ -2559,7 +2634,7 @@ Static function fnChkNFE(cSerie,cNota)
 	Else
 
 		cRetNF := iif( empty(getWscError(3)),getWscError(1),getWscError(3) )
-		aviso("Atenção",cRetNF,{"OK"})
+		fwAlertWarning(cRetNF,"Atenção")
 		cRetNF := "000"
 
 	EndIf
@@ -2608,7 +2683,7 @@ Static Function fnGetEnt
 	If oWs:ADMEMPRESAS()
 		cIdEnt  := oWs:cADMEMPRESASRESULT
 	Else
-		aviso("SPED",iif(empty(GetWscError(3)),GetWscError(1),GetWscError(3)),{"Ok"},3)
+		fwAlertWarning(iif(empty(GetWscError(3)),GetWscError(1),GetWscError(3)),"SPED")
 	EndIf
 
 	RestArea(aArea)
@@ -2696,11 +2771,11 @@ static function fnGetListB(cIdEnt, cUrl, aParam, nTpMonitor, cModelo, lCte, lMsg
 		next
 
 		if empty(aListBox) .and. lMsg .and. !lCte
-			aviso("SPED",'STR0106',{'STR0114'})
+			fwAlertWarning('STR0106',"SPED")
 		endIf
 
 	elseif !lCTe .and. lMsg
-		aviso("SPED", cAviso,{'STR0114'},3)
+		fwAlertWarning(cAviso,"SPED")
 	endif
 
 return aListBox
@@ -2728,7 +2803,7 @@ Static Function fnIncPed()
     pergunte("MTA410",.F.)
 
 	IF .not. empty((cArqSZ3)->Z3_PEDIDO)
-		return msgAlert('PESAGEM ENCERRADA ANTERIORMENTE','[ATENCAO]')
+		return fwAlertWarning('PESAGEM ENCERRADA ANTERIORMENTE','[ATENCAO]')
 	EndIF
 
 	SZ3->(dbSetOrder(1),dbSeek((cArqSZ3)->(Z3_FILIAL+Z3_CODIGO)))
@@ -2824,18 +2899,20 @@ Static Function fnIncPed()
 
     IF lRetorno
 
-		SZ3->(reclock(alias(),.F.))
+		IF SZ3->(reclock(alias(),.F.))
 			SZ3->Z3_PEDIDO := SC5->C5_NUM
 		SZ3->(msunlock())
+		EndIF
 
 		(cArqSZ3)->(dbSetOrder(1),dbSeek(SZ3->(Z3_FILIAL+Z3_CODIGO)))
 
-		(cArqSZ3)->(reclock(alias(),.F.))
+		IF (cArqSZ3)->(reclock(alias(),.F.))
 			(cArqSZ3)->Z3_PEDIDO := SC5->C5_NUM
 		(cArqSZ3)->(msunlock())
+		EndIF
 
 		oMarkBrw:refresh()
-		msgInfo('PEDIDO DE VENDAS NR: ' + SC5->C5_NUM,'[SUCESSO]')
+		fwAlertSuccess('PEDIDO DE VENDAS NR: ' + SC5->C5_NUM,'[SUCESSO]')
 
 		SC6->(dbSetOrder(1),dbSeek(SC5->(C5_FILIAL+C5_NUM)))
 
@@ -2843,11 +2920,12 @@ Static Function fnIncPed()
 
 			IF SC6->C6_VALDESC > 0
 
-				SC6->(reclock(alias(),.F.))
+				IF SC6->(reclock(alias(),.F.))
 					SC6->C6_VALOR  := round(SC6->(C6_PRUNIT * C6_QTDVEN),2) - SC6->C6_VALDESC
 					SC6->C6_DESCONT:= round(SC6->((C6_VALDESC / C6_VALOR) * 100),2)
 					SC6->C6_PRCVEN := round(SC6->(C6_VALOR / C6_QTDVEN),2)
 				SC6->(msunlock())
+				EndIF
 
 			EndIF
 
@@ -2855,7 +2933,7 @@ Static Function fnIncPed()
 		Enddo
 
 		IF empty(SA1->A1_TIPPER)
-			IF msgYesNo('Deseja preparar a nota de saída?','NF Saída')
+			IF fwAlertYesNo('Deseja preparar a nota de saída?','NF Saída')
 				fnProcNF()
 			EndIF
 		EndIF
@@ -2974,7 +3052,7 @@ Static Function fnCols()
                 case cCampo == 'C6_LOJA'
                     aAux[x] 	:= SA1->A1_LOJA
                 case cCampo == 'C6_ENTREG'
-                    aAux[x] 	:= ddatabase
+                    aAux[x] 	:= date()
                 case cCampo == 'C6_YPESBAL'
                     aAux[x]     := iif(alltrim(SB1->B1_UM) == 'TL',SZ4->Z4_PESO * 1000,SZ4->Z4_PESO)
                 case cCampo == 'C6_QTDVEN'
@@ -2982,7 +3060,10 @@ Static Function fnCols()
                 case cCampo == 'C6_PRCVEN'
                     aAux[x] 	:= SZ4->Z4_PRECO
                 case cCampo == 'C6_VALOR'
-					SZ4->(reclock(alias(),.F.), Z4_TOTAL := round(SZ4->(Z4_PESO * Z4_PRECO),2),msunlock())
+					IF SZ4->(reclock(alias(),.F.))
+					    SZ4->Z4_TOTAL := round(SZ4->(Z4_PESO * Z4_PRECO),2)
+					    SZ4->(msunlock())
+					EndIF
 					aAux[x] 	:= SZ4->Z4_TOTAL
 					nTotal		+= SZ4->Z4_TOTAL
                 case cCampo == 'C6_TES'
@@ -3009,9 +3090,15 @@ Static Function fnCols()
     M->C5_PESOL     := nPesoL
     M->C5_PBRUTO    := nPesoB
 
-	SZ3->(		reclock(alias(),.F.), Z3_TOTAL := nTotal,msunlock())
+	IF SZ3->(reclock(alias(),.F.))
+	    SZ3->Z3_TOTAL := nTotal
+	    SZ3->(msunlock())
+	EndIF
 
 	(cArqSZ3)->(dbSetOrder(1),dbSeek(SZ3->(Z3_FILIAL+Z3_CODIGO)))
-	(cArqSZ3)->(reclock(alias(),.F.), Z3_TOTAL := nTotal,msunlock())
+	IF (cArqSZ3)->(reclock(alias(),.F.))
+	    (cArqSZ3)->Z3_TOTAL := nTotal
+	    (cArqSZ3)->(msunlock())
+	EndIF
 
 Return aCols

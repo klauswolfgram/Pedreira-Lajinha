@@ -498,6 +498,7 @@ User Function XmlNfeSef(cTipo,cSerie,cNota,cClieFor,cLoja,cNotaOri,cSerieOri)
 	local lMV_NFSEPCC	:= SuperGetMV("MV_NFSEPCC",,.F.)
 	local cDesc99		:= "" //Descrição da forma de pagamento quando 99 - outros faturamento
 	Local cDscIcms 		:= SuperGetMv("MV_DSCICMS",, .F.,"")
+	Local cR20921		:= SuperGetMv( "MV_R20921", , "" ) // Indica a descrição especifica em produtos de nota de Complemento de ICMS "Correção de destaque de ICMS" de acordo com Resolução SEFAZ/RJ nº 209/2021, em seu art. 158, §1º, inciso V.
 	Local cTpNf 		:= ""
 	Local nValIcmsC 	:= 0
 	Local cNcmProd      := ""
@@ -597,6 +598,7 @@ User Function XmlNfeSef(cTipo,cSerie,cNota,cClieFor,cLoja,cNotaOri,cSerieOri)
 	Private lRefTribCo	:= dDataBase >= dDataRTC
 	Private lExisteDkn	:= FwAliasInDic('DKN') 
 	Private lRegB2580	:= .F.	// Resultado da regra B25-80 (Reforma Tributaria) calculado uma unica vez por nota
+	Private lEmitSemIE	:= .F.	// NT 2026.007 - Emitente contribuinte exclusivo de IBS/CBS (sem IE), calculado uma unica vez por nota
 
 	If FunName() == "SPEDNFSE"
 		DEFAULT cTipo   := PARAMIXB[1]
@@ -1933,6 +1935,7 @@ User Function XmlNfeSef(cTipo,cSerie,cNota,cClieFor,cLoja,cNotaOri,cSerieOri)
 					TssTCInteg( 1, cAliasSD2, lVldExc, @oNfTciIntg )
 
 					lRegB2580 := RegB2580(aNota, cAmbiente)
+					lEmitSemIE := EmitSemIE(cAmbiente)
 
 					While !Eof() .And. xFilial("SD2") == (cAliasSD2)->D2_FILIAL .And.;
 							SF2->F2_SERIE == (cAliasSD2)->D2_SERIE .And.;
@@ -3001,6 +3004,11 @@ User Function XmlNfeSef(cTipo,cSerie,cNota,cClieFor,cLoja,cNotaOri,cSerieOri)
 											cDescProd := SA5->A5_DESREF
 										EndIf
 									EndIf
+								EndIf
+								// Indica a descrição especifica em produtos de nota de Complemento de ICMS "Correção de destaque de ICMS" 
+								// de acordo com Resolução SEFAZ/RJ nº 209/2021, em seu art. 158, §1º, inciso V.
+								If SM0->M0_ESTENT == "RJ" .AND. !empty(cR20921) .AND.  alltrim((cAliasSD2)->D2_TIPO) == "I" .AND. (cAliasSD2)->D2_VALICM <> 0
+									cDescProd := cR20921
 								EndIf
 
 								nDescZF := (cAliasSD2)->D2_DESCZFR
@@ -5080,6 +5088,7 @@ User Function XmlNfeSef(cTipo,cSerie,cNota,cClieFor,cLoja,cNotaOri,cSerieOri)
 				lEmitMT := (IIF(!lEndFis,ConvType(SM0->M0_ESTCOB),ConvType(SM0->M0_ESTENT)) == "MT")
 
 				lRegB2580 := RegB2580(aNota, cAmbiente)
+				lEmitSemIE := EmitSemIE(cAmbiente)
 
 				While !Eof() .And. xFilial("SD1") == (cAliasSD1)->D1_FILIAL .And.;
 						SF1->F1_SERIE == (cAliasSD1)->D1_SERIE .And.;
@@ -7103,7 +7112,7 @@ User Function XmlNfeSef(cTipo,cSerie,cNota,cClieFor,cLoja,cNotaOri,cSerieOri)
 		cString += '<?xml version="1.0" encoding="UTF-8"?>'
 		cString += NfeIde(@cNFe,aNota,cNatOper,aDupl,aNfVinc,cVerAmb,aNfVincRur,aRefECF,cIndPres,aDest,aProd,aExp,aComb,cIndIntermed,lChvCdd,aNfVCdd,lExpCDL,CCST,cModalid,oNfTciIntg)
 		cString += NfeEmit(aIEST,cVerAmb,aDest, aISSQN)
-		cString += NfeDest(aDest,cVerAmb,aTransp,aCST,lBrinde,@cMunDest, aISSQN)
+		cString += NfeDest(aDest,cVerAmb,aTransp,aCST,lBrinde,@cMunDest, aISSQN, aProd)
 
 		If !Empty(cAutXml) .or. len(aCnpjPart) > 0
 			cString += NfeAutXml(cAutXml,aCnpjPart)
@@ -7332,7 +7341,8 @@ Static Function NfeIde(cChave,aNota,cNatOper,aDupl,aNfVinc,cVerAmb,aNfVincRur,aR
 
 	//Operação Interna/Interestadual, pois apesar de CFOP 3 ou 7, porem UF de cliente diferente de EX/ Rejeição 731 e 520 (NT 2013/005 v 1.10)/(NT 2010/007)
 	//Conforme entendimento com a equipe, ao analisar o campo de UF da variavel aComb, devo verificar apenas a primeira linha, sendo a mesma tratativa feita anteriormente no tocante ao codigo da CFOP
-	If cOper == "3" .And. Len(aComb) > 0 .And. aDest[9] != "EX" .And. aComb[1][4] == "EX"
+	//NT 2022.002 v1.30 - Ajuste 1: excecao para o CFOP 7667 (exportacao equiparada de combustiveis).O CFOP 7667 deve manter idDest = 3 (Exterior) mesmo com destinatario nacional.
+	If ( cOper == "3" .And. Len(aComb) > 0 .And. aDest[9] != "EX" .And. aComb[1][4] == "EX" .And. cCFOP != "7667" )
 		If aDest[9] == IIF(!GetNewPar("MV_SPEDEND",.F.),ConvType(SM0->M0_ESTCOB),ConvType(SM0->M0_ESTENT))
 			cOper:= "1"
 		Else
@@ -7379,7 +7389,7 @@ Static Function NfeIde(cChave,aNota,cNatOper,aDupl,aNfVinc,cVerAmb,aNfVincRur,aR
 		(cAliasRef)->(DbCloseArea())
 	endif
 	
-	If(!Empty(aNfVinc)	.or. !empty(aNfVCdd)) 
+	If( ( !Empty(aNfVinc) .or. !empty(aNfVCdd) ) .And. !( lExisteDkn .And. aNota[05] $ '5|6' ) )
 		if (!aNota[12] .or. !Nt2500240(cAmbiente))  .and. (cTpNota != '4' .or. !Nt250024D(cAmbiente))
  			if !lChvCdd  //preenchimento da tag usando a tabela CDD
 				cString += '<NFRef>'
@@ -7560,14 +7570,15 @@ Static Function NfeIde(cChave,aNota,cNatOper,aDupl,aNfVinc,cVerAmb,aNfVincRur,aR
 		Next nX
 
 	EndIf
-
-	If !Empty(aExp[1]) .and. !Empty(cChaveRef)
+    
+	cTPNota := NfeTpNota(aNota,aNfVinc,cVerAmb,aNfVincRur,aRefECF,aProd[1,7],aNfVCdd, cCST)
+	
+	//Se for nota de devolução, a nota de origem deve ser referenciada no grupo de referenciamento por item
+	If !Empty(aExp[1]) .and. !Empty(cChaveRef) .and. !(cTpNota == '4' .and. Nt250024D(cAmbiente))
 		cString += '<NFRef>'
 		cString += cChaveRef
 		cString += '</NFRef>'
 	EndIf
-
-	cTPNota := NfeTpNota(aNota,aNfVinc,cVerAmb,aNfVincRur,aRefECF,aProd[1,7],aNfVCdd, cCST)
 
 	/*Verificação do conteudo da tag IndIeDest para atribuir valor 1 na tag indFinal - rej 696-NT2015/003_v1.71*/
 	If ConvType(aDest[17]) <> "2" .and. !Empty(aDest[14])
@@ -7642,7 +7653,7 @@ Static Function NfeIde(cChave,aNota,cNatOper,aDupl,aNfVinc,cVerAmb,aNfVincRur,aR
 			if len(aEntGov) > 0 .and. lHasNewTrib
 				cString += CompraGov(aEntGov)
 			endIf
-		endif	
+		endif
 
 		//Nota (modelo 55) que contém pagamento antecipado
 		if !(aNota[5] $ '5|6')
@@ -7729,8 +7740,11 @@ Static Function NfeEmit(aIEST, cVerAmb, aDest, aISSQN)
 	cFoneDest := FormatTel(SM0->M0_TEL)
 	cString += NfeTag('<fone>',cFoneDest)
 	cString += '</enderEmit>'
-	cString += '<IE>'+ConvType(VldIE(SM0->M0_INSC))+'</IE>'
-	If !Empty(aIEST)
+	// NT 2026.007 - Emitente contribuinte exclusivo de IBS/CBS: nao gera emit/IE (C17) nem emit/IEST (C18-50, rej. 158)
+	If !lEmitSemIE
+		cString += '<IE>'+ConvType(VldIE(SM0->M0_INSC))+'</IE>'
+	EndIf
+	If !Empty(aIEST) .And. !lEmitSemIE
 	/*ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
 	  ³ Tratamento para acordo entre os estados preenchidos no parametro MV_STNIEUF, quando em      ³
 	  ³ um movimento com ICMS-ST nao e' necessario ter insccricao estadual, assim esse tratamento   ³
@@ -7786,16 +7800,23 @@ Static Function NfeEmit(aIEST, cVerAmb, aDest, aISSQN)
 	cString += '</emit>'
 Return(cString)
 
-Static Function NfeDest(aDest,cVerAmb,aTransp,aCST,lBrinde,cMunDest, aISSQN)
+Static Function NfeDest(aDest,cVerAmb,aTransp,aCST,lBrinde,cMunDest, aISSQN, aProd)
 	Local cString		:= ""
 	Local cMailTrans 	:= ""
 	Local cFoneDest		:= ""
 	Local cIndicador	:= ""
 	Local lMontaIM		:= .F.
 	Local nX			:= 0
+	Local lExcExport	:= .F.	//NT 2022.002 v1.30 - nota com CFOP 7552 ou 7501
 
 	Default cMunDest	:= ""
 	Default aISSQN		:= {}
+	Default aProd		:= {}
+
+	//NT 2022.002 - excecao 2 das RV E03a-10, E12-10, E14-10 e E16a-20: CFOP 7552 (v1.20) e CFOP 7501 - Considera somente o CFOP da primeira nota, mesmo criterio do cCFOP em NfeIde
+	If Len(aProd) > 0 .And. Len(aProd[01]) >= 7
+		lExcExport := AllTrim(aProd[01][07]) == "7552" .Or. AllTrim(aProd[01][07]) == "7501"
+	EndIf
 
 	cVerAmb	:= PARAMIXB[2]
 	cMunDest	:= iIf(!lBrinde,IIf(Len(aDest[07])>5,aDest[07],aUF[aScan(aUF,{|x| x[1] == aDest[09]})][02]+aDest[07]),SM0->M0_CODMUN)
@@ -7810,7 +7831,7 @@ Static Function NfeDest(aDest,cVerAmb,aTransp,aCST,lBrinde,cMunDest, aISSQN)
 				cString += '<CPF>' +iIf(!lBrinde,AllTrim(aDest[01]),SM0->M0_CGC)+'</CPF>'
 			EndIf
 		Else
-			If !Empty(aDest[21])
+			If !Empty(aDest[21]) .And. !lExcExport
 				cString += '<idEstrangeiro>'+aDest[21]+'</idEstrangeiro>'
 			Else
 				cString += '<idEstrangeiro></idEstrangeiro>'
@@ -8068,6 +8089,9 @@ Static Function NfeItem(aProd		, aICMS			, aICMSST	, aIPI			, aPIS	   		, aPISST
 	Local cDocItemId	:= ''
 	Local oItensReforma := JsonObject():new() 
 	Local cTpOpeGov		:= ''
+	Local lSemICMS		:= .F.	// NT 2026.007 - Item sem valor de ICMS/ICMSST: grupos nao gerados (RV N01-10)
+	Local lSemUFDest	:= .F.	// NT 2026.007 - Item sem valor de ICMSUFDest: grupo nao gerado (RV N01-10)
+	Local lrN0110		:= .F.	// NT 2026.007 - Regra N01-10 aplicavel (emitente sem IE, exceto finNFe=4 e tpNFCredito=03)
 
 	DEFAULT aICMS    		:= {}
 	DEFAULT aICMSST  		:= {}
@@ -8120,6 +8144,11 @@ Static Function NfeItem(aProd		, aICMS			, aICMSST	, aIPI			, aPIS	   		, aPISST
 	cArt274 	:= aProd[48]
 	cDocItemId 	:= aProd[57] //Id do tributo (F1/F2_IDTRIB)
 	cTpOpeGov	:= iif(oNfTciIntg != nil, DadosTagCG(aNota[4], oNfTciIntg)[2], '') //Tipo de operacao com ente governamental
+	// NT 2026.007: para emitente sem IE, so deixam de ser gerados os grupos sem valor (array vazio ou zerado).
+	// Imposto com valor e sempre gerado (a SEFAZ rejeita e o cliente ajusta a configuracao).
+	lrN0110			:= RegN0110(aNota)
+	lSemUFDest		:= lrN0110 .And. !VlrUFDest(aICMUFDest)
+	lSemICMS		:= lrN0110 .And. !VlrICMS(aICMS, aICMSST)
 
 	if cTipo == '1'
 		cTipoCompl := SF2->F2_TPCOMPL
@@ -8562,7 +8591,9 @@ Static Function NfeItem(aProd		, aICMS			, aICMSST	, aIPI			, aPIS	   		, aPISST
 	Endif
 
 	If  !lIssQn
-		If cMVCODREG $ "1-4" .AND. !Empty(cCsosn)
+		If lSemICMS
+			// NT 2026.007 (RV N01-10, rej. 161): emitente sem IE nao gera grupo ICMS
+		ElseIf cMVCODREG $ "1-4" .AND. !Empty(cCsosn)
 
 			If Len(aIcms)>0
 				cString += '<imposto>'
@@ -8915,6 +8946,14 @@ Static Function NfeItem(aProd		, aICMS			, aICMSST	, aIPI			, aPIS	   		, aPISST
 					EndIf
 					ElseIf (aCST[1] $ '50') .and. (alltrim(aICMS[11])) == "9"
 						cString += '<valor>'+ConvType(iIf(lIcmDevol,aICMS[15],0),15,2)+'</valor>'
+					// ZFM motivo 7 com linha ICM na CD2 (desoneracao pelo Configurador de Tributos)
+					ElseIf (aCST[1] $ '40,41,50') .And. Len(aICMSZFM) > 0 .And. AllTrim(ConvType(aICMSZFM[02])) == "7"
+						If aICMS[15] > 0
+							nValDeson := aICMS[15]
+						Else
+							nValDeson := aICMSZFM[01] - aProd[31] - aProd[32]
+						EndIf
+						cString += '<valor>'+ConvType(nValDeson,15,2)+'</valor>'
 					Else				
 						cString += '<valor>'+ConvType(iIf(lIcmDevol,aICMS[07],0),15,2)+'</valor>'					
 					EndIf
@@ -9041,7 +9080,7 @@ Static Function NfeItem(aProd		, aICMS			, aICMSST	, aIPI			, aPIS	   		, aPISST
 			cString += '</imposto>'
 		Endif
 
-		If Len(aComb) > 0 .And. cVeramb >= "4.00" .and. aCST[1] $ "60" .And. aComb[01] $ NfeProdANP()
+		If Len(aComb) > 0 .And. cVeramb >= "4.00" .and. aCST[1] $ "60" .And. aComb[01] $ NfeProdANP() .And. !lSemICMS
 			cString += '<imposto>'
 			cString += '<codigo>ICMSST'+ aCST[1] + '</codigo>'
 			cString += '<cpl>'
@@ -9095,7 +9134,9 @@ Static Function NfeItem(aProd		, aICMS			, aICMSST	, aIPI			, aPIS	   		, aPISST
 			cString += '</imposto>'
 		EndIf	
 		
-		If Len(aIcmsST)>0 .And. !aCST[01] $ "02-15-53-61"
+		If lSemICMS
+			// NT 2026.007 (RV N01-10, rej. 161): emitente sem IE nao gera grupo ICMSST
+		ElseIf Len(aIcmsST)>0 .And. !aCST[01] $ "02-15-53-61"
 			cString += '<imposto>'
 			cString += '<codigo>ICMSST</codigo>'
 			cString += '<cpl>'
@@ -9335,7 +9376,7 @@ Static Function NfeItem(aProd		, aICMS			, aICMSST	, aIPI			, aPIS	   		, aPISST
 
 		lUFDest	:= ((Len(aEntrega) > 0 .And. Upper(aEntrega[8]) <> Upper(cMVEstado)) .Or. (cTpNota == "4" .And. Upper(AllTrim(SM0->M0_INSC)) == "ISENTO")) .AND. (cIndFinal == "1" .and. cIndIEDest == "9")
 
-		If (lIdDest .And. lCamb .And. lComb) .Or. lUFDest
+		If ((lIdDest .And. lCamb .And. lComb) .Or. lUFDest)
 
 			If Len(aICMUFDest) > 0 .And. !(aNota[04] == "0" .and. aNota[5] == "N" .And. aICMUFDest[05] == 0)
 				cString += '<imposto>'
@@ -9368,7 +9409,7 @@ Static Function NfeItem(aProd		, aICMS			, aICMSST	, aIPI			, aPIS	   		, aPISST
 					Iif (empty(cMensDifal),cMensDifal += ConvType(aICMUFDest[04],6,2)+'%',cMensDifal += ', '+ ConvType(aICMUFDest[04],6,2)+'%')
 				Endif
 
-			Elseif Len(aICMUFDest) == 0
+			Elseif Len(aICMUFDest) == 0 .And. !lSemUFDest // NT 2026.007 (RV N01-10): emitente sem IE nao gera o grupo zerado
 
 				/*Para os casos em que não há calculo de Difal na CD2( ICMS Isento), o grupo ICMSUFDEST deve ser gerado com valores zerados, para
 				não apresentar a rejeição 694: Não informado o grupo de ICMS para a UF de destino [nItem:999].
@@ -9417,7 +9458,7 @@ Static Function NfeItem(aProd		, aICMS			, aICMSST	, aIPI			, aPIS	   		, aPISST
 			EndIf
 		EndIf
 
-		If Len(aIPI)>0
+	    If Len(aIPI)>0
 			cString += '<imposto>'
 			cString += '<codigo>IPI</codigo>'
 			cString += '<cpl>'
@@ -9947,7 +9988,7 @@ Static Function NfeItem(aProd		, aICMS			, aICMSST	, aIPI			, aPIS	   		, aPISST
 	if cTpNota == '4'  .and. Nt250024D(cAmbiente)
         cString += ' <DFeReferenciado>'
         cString += '     <chaveAcesso>' + aProd[61] + '</chaveAcesso>'
-        cString += '     <nItem>' + alltrim(str(val(aProd[60]),3)) + '</nItem>
+		cString += '     <nItem>' +  cValtoChar(FTNItRef(aProd[60])) + '</nItem>
         cString += ' </DFeReferenciado>'	
 	endif
 
@@ -14250,20 +14291,25 @@ Retorna o grupo gPagAntecipado
 static function GetTagPAnt(aDocDebito)
 	Local cString	:= ''
 	Local cAliasPA 	:= ''
+	Local cChvPAnt	:= ''		
+	Local cTagsRef	:= ''		
 
 	cAliasPA := GetDocRef(aDocDebito)
 
-	If (cAliasPA)->(!eof())
-		cString += '<gPagAntecipado>'
-		while (cAliasPA)->(!eof())
-			cString += '<refNFe>' + (cAliasPA)->DKN_CHVNFE + '</refNFe>'
-			(cAliasPA)->(dbSkip())
-		enddo
-		cString +='</gPagAntecipado>'
+	while (cAliasPA)->(!eof())
+		If !Empty((cAliasPA)->DKN_CHVNFE) .And. !( (cAliasPA)->DKN_CHVNFE $ cChvPAnt )
+			cTagsRef += '<refNFe>' + (cAliasPA)->DKN_CHVNFE + '</refNFe>'
+			cChvPAnt += (cAliasPA)->DKN_CHVNFE + '-'
+		EndIf
+		(cAliasPA)->(dbSkip())
+	enddo
+
+	If !Empty(cTagsRef)
+		cString := '<gPagAntecipado>' + cTagsRef + '</gPagAntecipado>'
 	EndIf
 
 	(cAliasPA)->(DbCloseArea())
-	
+
 return cString
 
 //-----------------------------------------------------------------------
@@ -14289,7 +14335,7 @@ static function GetTagRef(aNotaAjuste, cItemDoc)
 
 				//So gravar a tag de item se existir
 				if !empty((cAliasRef)->DKN_ITXML)
-					cStrRet += '<nItem>' + cValtoChar(val((cAliasRef)->DKN_ITXML)) + '</nItem>'
+					cStrRet += '<nItem>' + cValtoChar(FTNItRef((cAliasRef)->DKN_ITXML)) + '</nItem>'
 				endif
 
 				(cAliasRef)->(dbSkip())
@@ -14299,6 +14345,61 @@ static function GetTagRef(aNotaAjuste, cItemDoc)
 		(cAliasRef)->(DbCloseArea())
 	endif
 return cStrRet
+
+//-----------------------------------------------------------------------
+/*/{Protheus.doc} FTNItRef
+Converte o codigo do item gravado no DKN_ITXML
+
+@param  cItXml, Character, Codigo do item gravado no DKN_ITXML
+@return nItem,  Numeric,   Numero ordinal do item (1 a 990)
+@author Valter Silva
+@since  22/09/2026
+@version 1.0
+/*/
+//-----------------------------------------------------------------------
+Static Function FTNItRef(cItXml)
+	Local nItem   := 0
+	Local nSeq    := 0
+	Local cSeq    := ''
+	Local cCodAlv := ''
+	Local nTam    := 0
+
+	Default cItXml := ""
+
+	cCodAlv := AllTrim(cItXml)
+	nTam    := Len(cCodAlv)
+
+	//Codigo vazio nao gera item.
+	if Empty(cCodAlv)
+		return 0
+	endif
+
+	//Codigo puramente numerico (itens ate 99 e itens vindos do D1_ITXML, que ja
+	//armazena o nItem do XML de origem): o ordinal e o proprio valor, dispensando
+	//a varredura da sequencia Soma1.
+	if cCodAlv == StrZero(Val(cCodAlv), nTam)
+		return Val(cCodAlv)
+	endif
+
+	//Percorre a sequencia Soma1 a partir de "01" ate encontrar o codigo alvo,
+	//respeitando o tamanho do campo de origem. Teto de 990 (dominio do nItem).
+	cSeq := PadL('1', nTam, '0')
+	nSeq := 1
+	while nSeq <= 990
+		if cSeq == cCodAlv
+			nItem := nSeq
+			exit
+		endif
+		cSeq := Soma1(cSeq)
+		nSeq++
+	enddo
+
+	//Fallback: se nao localizou na sequencia, usa a conversao antiga.
+	if nItem == 0
+		nItem := Val(cCodAlv)
+	endif
+
+return nItem
 
 /*/{Protheus.doc} getEICTpNFEnt
 Funcao que retorna o tipo da nota de entrada (utilizado para COMEX).
@@ -14513,7 +14614,7 @@ Static Function RegB2580(aNota, cAmbiente)
         If  (aNota[05] == "5")
             lRet := !(aNota[11] $ "3|4|6")
         ElseIf  (aNota[05] $ "6")
-            lRet := !(aNota[11] == "7")
+            lRet := !(aNota[11] $ "6|7")
         Else
             lRet:=.F.
         EndIf
@@ -14523,12 +14624,146 @@ Static Function RegB2580(aNota, cAmbiente)
 
 Return lRet
 
-
 Static Function Nt2500240(cAmbiente)
 Return cAmbiente == "2" .or. Date() >= SuperGetMV("MV_2500240",,ctod("03/08/2026"))	
 
 Static Function Nt250024D(cAmbiente)
 Return cAmbiente == "2" .or. Date() >= SuperGetMV("MV_250024D",,ctod("01/09/2026"))	
+
+/*/{Protheus.doc} EmitSemIE
+    NT 2026.007 - Indica se o emitente e contribuinte exclusivo de IBS/CBS (sem IE).
+    Criterio (decisao Q-01): SM0->M0_INSC vazio. O texto "ISENTO" mantem o fluxo atual (Q-09).
+    @type function
+    @version 12.1.2510
+    @author Valter Silva
+    @since 20/10/2026
+    @param cAmbiente, character, Ambiente de transmissao (1-Producao / 2-Homologacao)
+    @return logical, .T. quando a tag emit/IE nao deve ser gerada
+/*/
+Static Function EmitSemIE(cAmbiente)
+	Local lRet := .F.
+
+	If Nt2600710(cAmbiente)
+		lRet := Empty(AllTrim(SM0->M0_INSC))
+	EndIf
+
+Return lRet
+
+/*/{Protheus.doc} Nt2600710
+    NT 2026.007 - Vigencia do tratamento de emitente sem IE (parametro MV_2600710).
+    @type function
+    @version 12.1.2510
+    @author Valter Silva
+    @since 20/10/2026
+    @param cAmbiente, character, Ambiente de transmissao (1-Producao / 2-Homologacao)
+    @return logical, .T. quando o tratamento esta vigente
+/*/
+Static Function Nt2600710(cAmbiente)
+Return NtVigente(cAmbiente, "NT26007V1-10", StoD("20261103"))
+
+/*/{Protheus.doc} NtVigente
+    Indica se o tratamento de uma Nota Tecnica esta vigente.
+    Homologacao: sempre vigente. Producao: Date() >= data da NT no parametro
+    MV_VIGNTNF (formato CHAVE=AAAAMMDD;CHAVE=AAAAMMDD) ou, se ausente/invalida, dPadrao.
+    @type function
+    @version 12.1.2510
+    @author Valter Silva
+    @since 27/10/2026
+    @param cAmbiente, character, Ambiente (1-Producao / 2-Homologacao)
+    @param cChave, character, Chave da NT (ex.: "NT26007V1-10")
+    @param dPadrao, date, Data oficial de implantacao em producao
+    @return logical, .T. quando o tratamento esta vigente
+/*/
+Static Function NtVigente(cAmbiente, cChave, dPadrao)
+	Local lRet   := .F.
+	Local dVig   := dPadrao
+	Local aItens := {}
+	Local aPar   := {}
+	Local dData  := CToD("")
+	Local nX     := 0
+
+	If cAmbiente == "2"
+		lRet := .T.
+	Else
+		aItens := StrTokArr2(AllTrim(SuperGetMV("MV_VIGNTNF",, "NT26007V1-10=20261116")), ";")
+		For nX := 1 To Len(aItens)
+			aPar := StrTokArr2(aItens[nX], "=")
+			If Len(aPar) == 2 .And. Upper(AllTrim(aPar[1])) == Upper(AllTrim(cChave))
+				dData := SToD(AllTrim(aPar[2]))
+				If !Empty(dData)
+					dVig := dData
+				EndIf
+				Exit
+			EndIf
+		Next nX
+		lRet := Date() >= dVig
+	EndIf
+
+Return lRet
+
+
+/*/{Protheus.doc} RegN0110
+    NT 2026.007 (RV N01-10, rej. 161) - Indica se a regra N01-10 se aplica ao documento:
+    emitente sem IE, exceto finNFe = 4 (devolucao) e tpNFCredito = 03.
+    A omissao de cada grupo (ICMS/ICMSST/ICMSUFDest/IPI) depende ainda do valor do imposto
+    (funcoes VlrICMS, VlrUFDest).
+    @type function
+    @version 12.1.2510
+    @author Valter Silva
+    @since 20/10/2026
+    @param aNota, array, Dados do documento (aNota[11] = tpNFCredito/tpNFDebito)
+    @return logical, .T. quando a regra N01-10 se aplica
+/*/
+Static Function RegN0110(aNota)
+	Local lRet := .F.
+
+	If lEmitSemIE
+		lRet := .T.
+		If cTPNota == "4"
+			lRet := .F.
+		ElseIf cTPNota == "5" .And. PadL(AllTrim(aNota[11]),2,"0") == "03"
+			lRet := .F.
+		EndIf
+	EndIf
+
+Return lRet
+
+/*/{Protheus.doc} VlrICMS
+    NT 2026.007 (RV N01-10) - Indica se o item possui valor de ICMS ou ICMS ST.
+    Array vazio ou valor zerado: o grupo ICMS pode ser omitido. Com valor, o grupo e gerado.
+    O ICMS ST e considerado porque, no XML, ele compoe o proprio grupo ICMS (ex.: ICMS10, ICMS30).
+    No monofasico, aICMS[07] corresponde ao vICMSMono.
+    @type function
+    @version 12.1.2510
+    @author Valter Silva
+    @since 23/10/2026
+    @param aICMS, array, Dados do ICMS do item (aICMS[07] = vICMS)
+    @param aICMSST, array, Dados do ICMS ST do item (aICMSST[07] = vICMSST)
+    @return logical, .T. quando existe valor de ICMS ou ICMS ST
+/*/
+Static Function VlrICMS(aICMS, aICMSST)
+	Local lRet := .F.
+
+	If ValType(aICMS) == "A" .And. Len(aICMS) >0
+		lRet := .T.
+	ElseIf ValType(aICMSST) == "A" .And. Len(aICMSST) >0
+		lRet := .T.
+	EndIf
+
+Return lRet
+
+/*/{Protheus.doc} VlrUFDest
+    NT 2026.007 (RV N01-10) - Indica se o item possui valor de ICMS UF destino (DIFAL/FCP).
+    Array vazio ou valores zerados: o grupo ICMSUFDest pode ser omitido. Com valor, o grupo e gerado.
+    @type function
+    @version 12.1.2510
+    @author Valter Silva
+    @since 23/10/2026
+    @param aICMUFDest, array, Dados do ICMS UF destino (aICMUFDest[06] = vFCPUFDest, aICMUFDest[07] = vICMSUFDest, aICMUFDest[08] = vICMSUFRemet)
+    @return logical, .T. quando existe valor de ICMS UF destino
+/*/
+Static Function VlrUFDest(aICMUFDest)
+Return ValType(aICMUFDest) == "A" .And. Len(aICMUFDest) >0
 
 /*{Protheus.doc} GetIndOper
 Valida se deve ou não ser gerada a tag cIndOp no XML e retorna o cnteúdo caso necessário

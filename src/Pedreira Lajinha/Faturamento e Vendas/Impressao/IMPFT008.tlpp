@@ -148,7 +148,7 @@ Static Function fnPrintCab(jOrc)
 	Local oArial14B := tFont():new('Arial',,-14,,.T.)
 	Local oArial11N := tFont():new('Arial',,-11,,.F.)
 	
-	Local cNomeCom := iif(cFilAnt == '0101','LASTTRO MIRACAO LTDA','WR ENGENHARIA LTDA')
+	Local cNomeCom := iif(cFilAnt == '0101','LASTTRO MINERACAO LTDA','WR ENGENHARIA LTDA')
 	Local cNumOrc  := 'Orçamento: ' + jOrc['NUMERO']
 	Local cEmissao := 'Emissão: ' 	+ substr(jOrc['EMISSAO' ],7,2) + '/' + substr(jOrc['EMISSAO' ],5,2) + '/' + substr(jOrc['EMISSAO' ],1,4)
 	Local cValidade:= 'Validade: ' 	+ substr(jOrc['VALIDADE'],7,2) + '/' + substr(jOrc['VALIDADE'],5,2) + '/' + substr(jOrc['VALIDADE'],1,4)
